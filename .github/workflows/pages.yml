@@ -2,7 +2,7 @@ name: Publicar Vista Pantalla Completa iPhone (GitHub Pages)
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, setup-ios-app ]
   workflow_dispatch:
 
 permissions:

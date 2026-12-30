@@ -2,7 +2,7 @@ name: Compilar iOS IPA (iPhone 15 Pro Max)
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, setup-ios-app ]
   workflow_dispatch:
 
 permissions:
@@ -51,3 +51,15 @@ jobs:
           name: SerenaCoquimbo3D-iOS-IPA
           path: dist/SerenaCoquimbo3D-iOS-unsigned.ipa
           retention-days: 30
+
+      - name: Publicar descarga directa en GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v1.0-ios >/dev/null 2>&1; then
+            gh release upload v1.0-ios dist/SerenaCoquimbo3D-iOS-unsigned.ipa --clobber
+          else
+            gh release create v1.0-ios dist/SerenaCoquimbo3D-iOS-unsigned.ipa \
+              --title "Serena & Coquimbo 3D — iOS (iPhone 15 Pro Max)" \
+              --notes "Compilación nativa iOS 17+ (SwiftUI + Metal SceneKit PBR + Apple MapKit 3D + ProMotion 120Hz). Descarga el archivo .ipa e instálalo con Sideloadly / AltStore (gratis con tu Apple ID) o fírmalo con Xcode / TestFlight."
+          fi
