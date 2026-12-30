@@ -1,0 +1,53 @@
+name: Compilar iOS IPA (iPhone 15 Pro Max)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-ios:
+    name: Compilar app nativa iOS en macOS (Xcode)
+    runs-on: macos-15
+
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Instalar XcodeGen
+        run: brew install xcodegen
+
+      - name: Generar proyecto Xcode
+        run: xcodegen generate
+
+      - name: Compilar app iOS (arm64 para iPhone)
+        run: |
+          xcodebuild \
+            -project SerenaCoquimbo3D.xcodeproj \
+            -scheme SerenaCoquimbo3D \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Empaquetar archivo .ipa
+        run: |
+          mkdir -p dist/Payload
+          cp -R build/Build/Products/Release-iphoneos/SerenaCoquimbo3D.app dist/Payload/
+          cd dist
+          zip -qr SerenaCoquimbo3D-iOS-unsigned.ipa Payload
+          ls -lh SerenaCoquimbo3D-iOS-unsigned.ipa
+
+      - name: Subir .ipa como Artefacto descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: SerenaCoquimbo3D-iOS-IPA
+          path: dist/SerenaCoquimbo3D-iOS-unsigned.ipa
+          retention-days: 30
