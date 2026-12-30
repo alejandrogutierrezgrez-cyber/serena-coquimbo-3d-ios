@@ -11,7 +11,7 @@ permissions:
 jobs:
   build-ios:
     name: Compilar app nativa iOS en macOS (Xcode)
-    runs-on: macos-15
+    runs-on: macos-latest
 
     steps:
       - name: Descargar código
