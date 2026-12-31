@@ -49,7 +49,8 @@ struct CharacterPreset: Identifiable, Equatable {
         CharacterPreset(id: "mateo", nombre: "Mateo Silva", rol: "Arquitecto Costero (+15% $CLP)", emoji: "🕶️", pielHex: "#E0AD8C", cabelloHex: "#211915", chaquetaHex: "#1E4B5E", pantalonHex: "#1C2430", hairStyle: "short", bodySlim: 1.0),
         CharacterPreset(id: "valentina", nombre: "Valentina Rojas", rol: "Piloto de Drone (+20% Vuelo)", emoji: "✈️", pielHex: "#E7BC9E", cabelloHex: "#3B2418", chaquetaHex: "#8C283E", pantalonHex: "#1E222B", hairStyle: "long", bodySlim: 0.88),
         CharacterPreset(id: "sebastian", nombre: "Sebastián Cruz", rol: "Surfista Av. del Mar (+20% Energía)", emoji: "🏄", pielHex: "#D89D76", cabelloHex: "#B88E4B", chaquetaHex: "#1F8A8E", pantalonHex: "#2C3E50", hairStyle: "wavy", bodySlim: 0.96),
-        CharacterPreset(id: "isidora", nombre: "Isidora Morales", rol: "Cronista del Elqui (+20% Social/XP)", emoji: "✨", pielHex: "#ECC6AA", cabelloHex: "#1D181A", chaquetaHex: "#D8C29D", pantalonHex: "#2D2624", hairStyle: "bun", bodySlim: 0.86)
+        CharacterPreset(id: "isidora", nombre: "Isidora Morales", rol: "Cronista del Elqui (+20% Social/XP)", emoji: "✨", pielHex: "#ECC6AA", cabelloHex: "#1D181A", chaquetaHex: "#D8C29D", pantalonHex: "#2D2624", hairStyle: "bun", bodySlim: 0.86),
+        CharacterPreset(id: "explorador", nombre: "Explorador UE5", rol: "Traje Metálico de Aventura (+15% Vel.)", emoji: "🤖", pielHex: "#9AA4B0", cabelloHex: "#727C88", chaquetaHex: "#AEB8C4", pantalonHex: "#6D7784", hairStyle: "short", bodySlim: 1.02)
     ]
 }
 
@@ -60,6 +61,7 @@ struct SectorBookmark: Identifiable, Equatable {
     let z: Float
 
     static let all: [SectorBookmark] = [
+        SectorBookmark(id: "laspenas", nombre: "🪨 Las Peñas", x: -24.0, z: 48.0),
         SectorBookmark(id: "avmar", nombre: "🌊 Av. del Mar", x: -4.5, z: -38.0),
         SectorBookmark(id: "pampa", nombre: "🏘️ Pampa Baja", x: 30.0, z: 4.0),
         SectorBookmark(id: "vista", nombre: "🌄 Vista Hermosa", x: 64.0, z: 4.0),

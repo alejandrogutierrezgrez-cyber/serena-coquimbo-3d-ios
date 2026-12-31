@@ -191,17 +191,73 @@ final class CitySceneController: NSObject, SCNSceneRendererDelegate {
         scene.rootNode.addChildNode(beach)
 
         let landGeo = SCNBox(width: 195, height: 0.8, length: 240, chamferRadius: 0.1)
-        landGeo.firstMaterial = PBRMaterialFactory.mattePBR(UIColor(red: 0.28, green: 0.32, blue: 0.34, alpha: 1), roughness: 0.88)
+        landGeo.firstMaterial = PBRMaterialFactory.mattePBR(UIColor(red: 0.78, green: 0.69, blue: 0.54, alpha: 1), roughness: 0.90)
         let land = SCNNode(geometry: landGeo)
         land.name = "GroundPlane"
         land.position = SCNVector3(88, 0.15, 10)
         scene.rootNode.addChildNode(land)
 
-        // Paseo Costero Avenida del Mar (amplia vereda soleada junto a la playa)
-        let boardwalk = SCNNode(geometry: SCNBox(width: 4.5, height: 0.14, length: 130, chamferRadius: 0.04))
+        // Paseo Costero Avenida del Mar + Ciclovía Azul Costera (como la Costanera real!)
+        let boardwalk = SCNNode(geometry: SCNBox(width: 4.2, height: 0.14, length: 130, chamferRadius: 0.04))
         boardwalk.geometry?.firstMaterial = PBRMaterialFactory.mattePBR(UIColor(red: 0.86, green: 0.84, blue: 0.79, alpha: 1), roughness: 0.72)
-        boardwalk.position = SCNVector3(-9.6, 0.56, -22)
+        boardwalk.position = SCNVector3(-10.2, 0.56, -18)
         scene.rootNode.addChildNode(boardwalk)
+
+        let bikeLane = SCNNode(geometry: SCNBox(width: 1.5, height: 0.15, length: 130, chamferRadius: 0.02))
+        bikeLane.geometry?.firstMaterial = PBRMaterialFactory.mattePBR(UIColor(red: 0.20, green: 0.50, blue: 0.88, alpha: 1), roughness: 0.65)
+        bikeLane.position = SCNVector3(-7.6, 0.57, -18)
+        scene.rootNode.addChildNode(bikeLane)
+
+        // Letras Gigantes 3D "COQUIMBO" a todo color en la Costanera (z=24) + Bandera aurinegra
+        let qBase = SCNNode(geometry: SCNBox(width: 1.8, height: 0.5, length: 11.4, chamferRadius: 0.08))
+        qBase.geometry?.firstMaterial = PBRMaterialFactory.mattePBR(UIColor(white: 0.18, alpha: 1))
+        qBase.position = SCNVector3(-11.4, 0.8, 24)
+        scene.rootNode.addChildNode(qBase)
+        let qCols: [UIColor] = [.systemTeal, .systemPurple, .systemOrange, .systemYellow, .systemGreen, .systemPink, .systemBlue, .systemRed]
+        for (i, col) in qCols.enumerated() {
+            let letter = SCNNode(geometry: SCNBox(width: 0.85, height: 2.5, length: 1.05, chamferRadius: 0.14))
+            letter.geometry?.firstMaterial = PBRMaterialFactory.carPaint(col)
+            letter.position = SCNVector3(-11.4, 2.25, 19.2 + Float(i) * 1.35)
+            scene.rootNode.addChildNode(letter)
+        }
+
+        // SECTOR LAS PEÑAS DE COQUIMBO (-24, 44..62): Escaleras con muro amarillo, Monumento y Roqueríos
+        let yellowWall = PBRMaterialFactory.mattePBR(UIColor(red: 0.88, green: 0.72, blue: 0.14, alpha: 1), roughness: 0.78)
+        let brickMat = PBRMaterialFactory.mattePBR(UIColor(red: 0.78, green: 0.50, blue: 0.40, alpha: 1), roughness: 0.82)
+        let rockMat = PBRMaterialFactory.mattePBR(UIColor(red: 0.76, green: 0.65, blue: 0.48, alpha: 1), roughness: 0.88)
+        for s in 0..<10 {
+            let sz = 44.0 + Float(s) * 0.95
+            let sy = 0.65 + Float(s) * 0.28
+            let tread = SCNNode(geometry: SCNBox(width: 3.6, height: 0.34, length: 1.0, chamferRadius: 0.04))
+            tread.geometry?.firstMaterial = brickMat
+            tread.position = SCNVector3(-24, sy, sz)
+            let wL = SCNNode(geometry: SCNBox(width: 0.36, height: 1.0, length: 1.02, chamferRadius: 0.04))
+            wL.geometry?.firstMaterial = yellowWall
+            wL.position = SCNVector3(-25.9, sy + 0.42, sz)
+            let wR = SCNNode(geometry: SCNBox(width: 0.36, height: 1.0, length: 1.02, chamferRadius: 0.04))
+            wR.geometry?.firstMaterial = yellowWall
+            wR.position = SCNVector3(-22.1, sy + 0.42, sz)
+            scene.rootNode.addChildNode(tread); scene.rootNode.addChildNode(wL); scene.rootNode.addChildNode(wR)
+        }
+        let plazaPenas = SCNNode(geometry: SCNBox(width: 8.6, height: 0.6, length: 7.8, chamferRadius: 0.12))
+        plazaPenas.geometry?.firstMaterial = brickMat
+        plazaPenas.position = SCNVector3(-24, 3.4, 56.5)
+        scene.rootNode.addChildNode(plazaPenas)
+        let pedPenas = SCNNode(geometry: SCNBox(width: 2.0, height: 2.3, length: 1.8, chamferRadius: 0.1))
+        pedPenas.geometry?.firstMaterial = yellowWall
+        pedPenas.position = SCNVector3(-24, 4.8, 59.0)
+        scene.rootNode.addChildNode(pedPenas)
+        let statue = SCNNode(geometry: SCNCapsule(capRadius: 0.34, height: 2.1))
+        statue.geometry?.firstMaterial = PBRMaterialFactory.mattePBR(UIColor(white: 0.12, alpha: 1), roughness: 0.35, metalness: 0.75)
+        statue.position = SCNVector3(-24, 7.0, 59.0)
+        scene.rootNode.addChildNode(statue)
+        for (rx, rz, rad) in [(-29, 54, 2.4), (-30, 59, 3.0), (-26, 63, 2.8), (-20, 62, 2.4)] as [(Float, Float, CGFloat)] {
+            let rock = SCNNode(geometry: SCNSphere(radius: rad))
+            rock.scale = SCNVector3(1.1, 0.8, 1.0)
+            rock.geometry?.firstMaterial = rockMat
+            rock.position = SCNVector3(rx, 2.0, rz)
+            scene.rootNode.addChildNode(rock)
+        }
 
         // Quioscos playeros, pasarelas de madera y quitasoles en Avenida del Mar (Street View)
         for (idx, kz) in [-52, -32, -14, 2].enumerated() {

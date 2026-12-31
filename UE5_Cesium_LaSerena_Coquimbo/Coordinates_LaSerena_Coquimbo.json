@@ -1,0 +1,67 @@
+{
+  "engine": "Unreal Engine 5.4+ with Cesium for Unreal + Google Photorealistic 3D Tiles",
+  "default_georeference_origin": {
+    "name": "Las Peñas de Coquimbo (Fuerte Coquimbo)",
+    "latitude": -29.9428,
+    "longitude": -71.3515,
+    "height_meters": 45.0
+  },
+  "bookmarks": [
+    {
+      "id": "las_penas_coquimbo",
+      "name": "Las Peñas de Coquimbo & Escaleras",
+      "latitude": -29.9428,
+      "longitude": -71.3515,
+      "height_meters": 45.0,
+      "megascans_assets": ["Coastal Granite Boulders", "Dry Coastal Shrubs", "Terracotta Brick Stairs", "Washingtonia Palm"]
+    },
+    {
+      "id": "letras_coquimbo_costanera",
+      "name": "Letras COQUIMBO & Ciclovía Azul Costanera",
+      "latitude": -29.9548,
+      "longitude": -71.3125,
+      "height_meters": 12.0,
+      "megascans_assets": ["Coastal Promenade Paving", "Blue Bike Lane Decal", "Palm Trees"]
+    },
+    {
+      "id": "avenida_del_mar_faro",
+      "name": "Faro Monumental & Avenida del Mar",
+      "latitude": -29.9056,
+      "longitude": -71.2747,
+      "height_meters": 14.0,
+      "megascans_assets": ["Beach Sand", "Boardwalk Wood", "Colonial Stone"]
+    },
+    {
+      "id": "pampa_baja",
+      "name": "Pampa Baja (Av. Cuatro Esquinas / Balmaceda)",
+      "latitude": -29.9331,
+      "longitude": -71.2591,
+      "height_meters": 38.0,
+      "megascans_assets": ["Chilean Residential Streets", "Concrete Utility Poles", "Asphalt Road"]
+    },
+    {
+      "id": "vista_hermosa",
+      "name": "Vista Hermosa (Av. Gabriel González Videla)",
+      "latitude": -29.9288,
+      "longitude": -71.2442,
+      "height_meters": 78.0,
+      "megascans_assets": ["Hillside Retaining Wall", "Feria Stalls", "Mirador Railings"]
+    },
+    {
+      "id": "centro_la_serena",
+      "name": "Centro de La Serena (Plaza de Armas & Catedral)",
+      "latitude": -29.9027,
+      "longitude": -71.2519,
+      "height_meters": 34.0,
+      "megascans_assets": ["Plan Serena Colonial Arches", "Limestone Masonry", "Plaza Fountain"]
+    },
+    {
+      "id": "cruz_tercer_milenio",
+      "name": "Cruz del Tercer Milenio (Cerro El Vigía)",
+      "latitude": -29.9478,
+      "longitude": -71.3474,
+      "height_meters": 185.0,
+      "megascans_assets": ["Architectural Concrete", "Hilltop Paths"]
+    }
+  ]
+}

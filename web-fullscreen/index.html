@@ -562,6 +562,7 @@
       // Terraza elevada de Vista Hermosa (Av. Gabriel González Videla / Mirador hacia la bahía)
       y += 4.2 * Math.exp(-((x - 66)**2 / 240 + (z - 4)**2 / 340));
       y += 10.5 * Math.exp(-((x + 15)**2 + (z - 60)**2) / 260); // Cerro El Vigía (Coquimbo)
+      y += 4.4 * Math.exp(-((x + 28)**2 / 95 + (z - 56)**2 / 140)); // Promontorio rocoso Las Peñas de Coquimbo
       y += 2.6 * Math.exp(-((x + 23)**2 + (z - 39)**2) / 75);   // Fuerte Lambert
       if (x > 84) { const t = Math.min(1, (x - 84)/36); y += t*7.5 + Math.sin(z*0.08)*2.5*t; }
       y += 6.2 * Math.exp(-((x - 114)**2 + (z + 20)**2) / 180); // Observatorio Elqui
@@ -569,13 +570,15 @@
     }
     function getZoneName(x, z) {
       if (x > 86) return 'Valle del Elqui · Cielos Australes';
-      if (z > 24) return Math.hypot(x+15,z-60)<22 ? 'Cerro El Vigía · Coquimbo' : (z>74 ? 'Guayacán · Coquimbo' : 'Barrio Inglés · Coquimbo');
+      if (z > 40 && x < -21 && z < 74) return 'Las Peñas · Coquimbo';
+      if (z > 24) return Math.hypot(x+15,z-60)<20 ? 'Cerro El Vigía · Coquimbo' : (z>74 ? 'Guayacán · Coquimbo' : 'Barrio Inglés · Coquimbo');
       if (z > -16 && x >= 48) return 'Vista Hermosa · La Serena';
       if (z > -16 && x >= 14 && x < 48) return 'Pampa Baja · La Serena';
       return x < 12 ? 'Avenida del Mar · La Serena' : 'Centro de La Serena';
     }
 
     const SECTORS = [
+      { id: 'laspenas', name: '🪨 Las Peñas (Coquimbo)', x: -28, z: 45 },
       { id: 'avmar', name: '🌊 Av. del Mar', x: -4.5, z: -38 },
       { id: 'pampa', name: '🏘️ Pampa Baja', x: 30, z: 4 },
       { id: 'vista', name: '🌄 Vista Hermosa', x: 64, z: 4 },
@@ -587,10 +590,12 @@
       { id: 'mateo', name: 'Mateo Silva', role: 'Arquitecto Costero (+15% $CLP)', emoji: '🕶️', skin: '#e0ad8c', hair: '#211915', top: '#1e4b5e', pants: '#1c2430', hairStyle: 'short', bodySlim: 1.0 },
       { id: 'valentina', name: 'Valentina Rojas', role: 'Piloto de Drone (+20% Vuelo)', emoji: '✈️', skin: '#e7bc9e', hair: '#3b2418', top: '#8c283e', pants: '#1e222b', hairStyle: 'long', bodySlim: 0.88 },
       { id: 'sebastian', name: 'Sebastián Cruz', role: 'Surfista de Av. del Mar (+20% Energía)', emoji: '🏄', skin: '#d89d76', hair: '#b88e4b', top: '#1f8a8e', pants: '#2c3e50', hairStyle: 'wavy', bodySlim: 0.96 },
-      { id: 'isidora', name: 'Isidora Morales', role: 'Cronista del Elqui (+20% Social/XP)', emoji: '✨', skin: '#ecc6aa', hair: '#1d181a', top: '#d8c29d', pants: '#2d2624', hairStyle: 'bun', bodySlim: 0.86 }
+      { id: 'isidora', name: 'Isidora Morales', role: 'Cronista del Elqui (+20% Social/XP)', emoji: '✨', skin: '#ecc6aa', hair: '#1d181a', top: '#d8c29d', pants: '#2d2624', hairStyle: 'bun', bodySlim: 0.86 },
+      { id: 'explorador', name: 'Explorador UE5', role: 'Traje Metálico de Aventura (+15% Vel.)', emoji: '🤖', skin: '#9aa4b0', hair: '#727c88', top: '#aeb8c4', pants: '#6d7784', hairStyle: 'short', bodySlim: 1.02 }
     ];
 
     const LIFE_SPOTS = [
+      { id: 'laspenas_mirador', name: 'Mirador Las Peñas de Coquimbo', x: -28, z: 56, icon: '🪨', action: 'Contemplar el Pacífico desde Las Peñas (+60% Diversión, +25% Energía)', effect: { di: 60, en: 25 } },
       { id: 'home', name: 'Tu Depto en Av. del Mar', x: 3, z: -28, icon: '🏡', action: 'Descansar en tu Depto (+100% Energía, +25% Diversión)', effect: { en: 100, di: 25 } },
       { id: 'pampa_almacen', name: 'Almacén & Café Pampa Baja', x: 32, z: 8, icon: '🥐', action: 'Desayuno en Pampa Baja (+55% Hambre, +25% Social)', effect: { ha: 55, so: 25 } },
       { id: 'vista_mirador', name: 'Mirador Vista Hermosa', x: 66, z: 6, icon: '🌄', action: 'Admirar el atardecer desde Vista Hermosa (+50% Diversión, +25% Energía)', effect: { di: 50, en: 25 } },
@@ -600,6 +605,15 @@
     ];
 
     const DEFAULT_MISSIONS = [
+      {
+        id: 'v0', titulo: 'Senderos de Las Peñas de Coquimbo', ciudad: 'Las Peñas · Coquimbo', npc: 'Guía Costero · Las Peñas',
+        icono: '🪨', xp: 300, cash: 75000,
+        steps: [
+          { label: 'Sube las escaleras amarillas de Las Peñas hasta el Monumento', x: -28, z: 56, type: 'talk',
+            story: '“¡Bienvenido a Las Peñas de Coquimbo! Recorre los senderos entre los roqueríos, despega en tu Drone Gigante (🛸) y vuela sobre la bahía hacia Avenida del Mar.”' },
+          { label: 'Sobrevuela el Faro Monumental en Avenida del Mar', x: -8, z: -42, type: 'reach' }
+        ]
+      },
       {
         id: 'v1', titulo: 'Ruta Barrial: Av. del Mar a Pampa Baja', ciudad: 'Pampa Baja · La Serena', npc: 'Sofía · Contacto Costero',
         icono: '🏘️', xp: 280, cash: 65000,
@@ -925,13 +939,16 @@
         if (mxY <= 0.01) continue;
         const avg=(y00+y10+y01+y11)/4;
         const cx = coastX(z+step/2);
-        const tile = x < cx+6.5 ? T.SAND : (x > 82 || avg > 3.2) ? T.ROCK : T.COBBLE;
+        const isLasPenas = (z > 36 && x < -14 && z < 76);
+        const isUrbanCenter = (x >= 20 && x <= 68 && z >= -66 && z <= -18) || (x >= 2 && x <= 28 && z >= 46 && z <= 72);
+        const tile = (x < cx + 7.0 || isLasPenas) ? T.SAND : (x > 80 || avg > 3.2) ? T.ROCK : (isUrbanCenter ? T.COBBLE : T.SAND);
+        const tint = (tile === T.SAND && !isUrbanCenter) ? [0.96, 0.90, 0.78] : (tile === T.ROCK ? [0.96, 0.86, 0.72] : [0.90, 0.89, 0.86]);
         m.quad(
           [x, y00<=0.01?-0.35:y00, z],
           [x, y01<=0.01?-0.35:y01, z+step],
           [x+step, y11<=0.01?-0.35:y11, z+step],
           [x+step, y10<=0.01?-0.35:y10, z],
-          tile, [0.92,0.92,0.90], 0.08
+          tile, tint, 0.08
         );
       }
 
@@ -946,10 +963,27 @@
       }
       addRoadRibbon(m, avMarPts, 6.4, 0.34, T.ROAD, [1,1,1], true);
 
-      // 2. Paseo Costero Avenida del Mar (cinta continua de hormigón junto a la arena)
+      // 2. Paseo Costero Avenida del Mar + Ciclovía Azul Costera (como la Costanera real de La Serena–Coquimbo!)
       const paseoPts = [];
-      for (let z = -66; z <= 22; z += 2) paseoPts.push([-9.8, z]);
-      addRoadRibbon(m, paseoPts, 4.4, 0.28, T.CONCRETE, [0.94,0.92,0.88], false);
+      const cicloPts = [];
+      for (let z = -66; z <= 34; z += 2) {
+        paseoPts.push([-10.2, z]);
+        cicloPts.push([-7.6, z]);
+      }
+      addRoadRibbon(m, paseoPts, 3.8, 0.28, T.CONCRETE, [0.94,0.91,0.85], false);
+      addRoadRibbon(m, cicloPts, 1.5, 0.30, T.SMOOTH, [0.22,0.52,0.88], false);
+
+      // Letras Gigantes 3D "COQUIMBO" a todo color en la Costanera (z=24, igual que tu captura real!) + Bandera aurinegra
+      const qy = getGroundY(-11.4, 24);
+      m.box(-11.4, qy + 0.35, 24, 1.8, 0.5, 11.4, T.CONCRETE, [0.22,0.24,0.28], 0.2);
+      const qColors = [[0.18,0.82,0.86],[0.52,0.26,0.78],[0.94,0.44,0.22],[0.96,0.78,0.18],[0.22,0.74,0.50],[0.90,0.24,0.46],[0.20,0.56,0.92],[0.96,0.54,0.20]];
+      qColors.forEach((col, i) => {
+        m.box(-11.4, qy + 1.85, 19.2 + i * 1.35, 0.85, 2.5, 1.05, T.SMOOTH, col, 0.45, 0.12);
+      });
+      // Mástil y bandera aurinegra de Coquimbo
+      m.limb(-10.0, qy, 17.4, 0.08, 0.06, 6.2, 8, T.METAL, [0.92,0.94,0.96], 0.7);
+      m.box(-10.0, qy + 5.75, 16.5, 0.08, 0.9, 1.6, T.SMOOTH, [0.96,0.78,0.14], 0.2);
+      m.box(-10.0, qy + 5.75, 15.9, 0.09, 0.9, 0.55, T.SMOOTH, [0.10,0.10,0.12], 0.2);
 
       // Quioscos playeros, pasarelas de madera a la arena y quitasoles en Avenida del Mar (Street View)
       [-52, -32, -16, 0].forEach((kz, idx) => {
@@ -1141,6 +1175,51 @@
 
       const fly = getGroundY(-22, 39);
       m.limb(-22, fly, 39, 6.4, 5.8, 2.4, 14, T.STONE);
+
+      // SECTOR LAS PEÑAS DE COQUIMBO (-28, 44..66): Escaleras con muro amarillo, Monumento/Mirador, Roqueríos de granito y Senderos (como tus fotos reales!)
+      // 1) Escaleras de adoquín terracota con muros laterales amarillos subiendo hacia el mirador
+      for (let stepIdx = 0; stepIdx < 12; stepIdx++) {
+        const sz = 43.5 + stepIdx * 0.92;
+        const sy = getGroundY(-28, sz) + 0.22;
+        m.box(-28, sy, sz, 3.6, 0.36, 0.98, T.ROOF, [0.92, 0.68, 0.56], 0.14); // Peldaño ladrillo/terracota
+        m.box(-29.95, sy + 0.45, sz, 0.38, 1.05, 1.0, T.SMOOTH, [0.88, 0.72, 0.16], 0.18); // Muro amarillo izquierdo
+        m.box(-26.05, sy + 0.45, sz, 0.38, 1.05, 1.0, T.SMOOTH, [0.88, 0.72, 0.16], 0.18); // Muro amarillo derecho
+      }
+      // Palmeras chilenas escoltando la subida de Las Peñas
+      [[-32.5, 46], [-23.5, 47], [-33.0, 52], [-23.0, 53]].forEach(([px, pz]) => addSmoothPalm(m, px, pz));
+
+      // 2) Plaza & Monumento de Las Peñas (-28, 56.5) con piso terracota, muro amarillo, rejas negras, bancas y estatua de bronce
+      const lpy = getGroundY(-28, 56.5);
+      m.box(-28, lpy + 0.35, 56.5, 8.8, 0.65, 8.2, T.ROOF, [0.94, 0.72, 0.60], 0.16);
+      m.box(-28, lpy + 1.05, 60.5, 8.8, 0.85, 0.42, T.SMOOTH, [0.86, 0.70, 0.15], 0.18);
+      m.box(-28, lpy + 1.65, 60.5, 8.4, 0.12, 0.12, T.METAL, [0.14, 0.16, 0.18], 0.6); // Baranda metálica
+      m.box(-30.5, lpy + 0.92, 54.5, 1.8, 0.16, 0.55, T.CONCRETE, [0.76, 0.74, 0.70]); // Banca izquierda
+      m.box(-25.5, lpy + 0.92, 54.5, 1.8, 0.16, 0.55, T.CONCRETE, [0.76, 0.74, 0.70]); // Banca derecha
+      // Pedestal amarillo + Estatua de bronce mirando la bahía
+      m.box(-28, lpy + 1.85, 59.2, 2.2, 2.4, 2.0, T.SMOOTH, [0.84, 0.68, 0.14], 0.22);
+      m.limb(-28, lpy + 3.05, 59.2, 0.32, 0.38, 1.75, 10, T.METAL, [0.14, 0.13, 0.12], 0.65);
+      m.sphere(-28, lpy + 5.15, 59.2, 0.28, 0.32, 0.28, 8, 10, T.METAL, [0.14, 0.13, 0.12], 0.65);
+
+      // 3) Roqueríos gigantes de granito (Las Peñas) + matorral costero árido + sendero de tierra
+      const boulders = [
+        [-34, 54, 2.8, 2.4, 2.5], [-36, 58, 3.4, 3.1, 3.0], [-33, 62, 3.0, 2.8, 2.8],
+        [-28, 65, 3.8, 3.5, 3.2], [-23, 63, 2.6, 2.3, 2.4], [-35, 48, 2.4, 1.9, 2.2],
+        [-24, 50, 2.0, 1.7, 1.9], [-31, 67, 2.9, 2.5, 2.6]
+      ];
+      boulders.forEach(([rx, rz, sx, sy, sz], i) => {
+        const by = getGroundY(rx, rz);
+        const shade = i % 2 === 0 ? [0.94, 0.82, 0.64] : [0.84, 0.72, 0.56];
+        m.sphere(rx, by + sy * 0.45, rz, sx, sy, sz, 8, 12, T.ROCK, shade, 0.12);
+      });
+      // Matorrales costeros del Norte Chico en Las Peñas y cerro El Vigía
+      [[-31,45],[-25,45],[-32,50],[-24,55],[-33,59],[-22,58],[-19,52],[-25,66],[-18,64]].forEach(([bx, bz]) => {
+        const by = getGroundY(bx, bz);
+        m.sphere(bx, by + 0.45, bz, 0.95, 0.62, 0.95, 6, 8, T.FOLIAGE, [0.58, 0.62, 0.44], 0.08);
+      });
+      // Sendero de tierra serpenteante conectando Fuerte Lambert -> Las Peñas -> Cruz del Tercer Milenio
+      const senderoPts = [[-22, 39], [-25, 41], [-28, 43], [-28, 56], [-23, 59], [-18, 60], [-15, 60]];
+      addRoadRibbon(m, senderoPts, 2.4, 0.24, T.SAND, [0.98, 0.90, 0.76], false);
+
       const gy = getGroundY(8, 85);
       m.box(8, gy+3.8, 85, 6.8, 7.6, 11.5, T.METAL, [0.88,0.95,1.0], 0.65);
       m.limb(8, gy+7.6, 80.5, 2.0, 0.12, 9.2, 12, T.METAL, [0.82,0.92,1.0], 0.7);
@@ -1698,8 +1777,17 @@
       else if (actS.type === 'talk' && distM < 11) { ib.hidden = false; ib.textContent = `${actM.icono} Hablar`; }
       else ib.hidden = true;
 
-      document.getElementById('hud-zone').textContent = getZoneName(player.x, player.z).split(' · ')[0];
+      const curZoneFull = getZoneName(player.x, player.z);
+      const curZoneShort = curZoneFull.split(' · ')[0];
+      document.getElementById('hud-zone').textContent = curZoneShort;
       document.getElementById('hud-alt').textContent = `${Math.round(Math.max(0, (player.y - getGroundY(player.x, player.z)) * 2))}m`;
+      if (!state.discovered) state.discovered = [];
+      if (!state.discovered.includes(curZoneShort)) {
+        state.discovered.push(curZoneShort);
+        state.xp += 120;
+        saveState(); refreshHud();
+        showPassed(curZoneShort.toUpperCase(), '✦ ZONA DESCUBIERTA · +120 XP');
+      }
 
       // Camera (con encuadre sobre el hombro derecho estilo GTA V cuando caminas a pie)
       const cDist = v ? ((v.kind === 'heli' || v.kind === 'drone') ? Math.max(16, cam.dist * 1.35) : Math.max(11.5, cam.dist)) : cam.dist;
@@ -1841,6 +1929,22 @@
         hudCtx.moveTo(p.x, p.y - 7); hudCtx.lineTo(p.x + 6, p.y);
         hudCtx.lineTo(p.x, p.y + 7); hudCtx.lineTo(p.x - 6, p.y); hudCtx.closePath();
         hudCtx.fill(); hudCtx.stroke();
+      }
+
+      // Brújula circular de vuelo tipo Drone (como tu referencia!) solo cuando vuelas
+      if (player.inVehicle && (player.inVehicle.kind === 'drone' || player.inVehicle.kind === 'heli')) {
+        const bx = W / 2, by = H - 72, br = 30;
+        const deg = Math.round((((-cam.yaw * 180 / Math.PI) % 360) + 360) % 360);
+        const dirLbl = ['N','NE','E','SE','S','SO','O','NO'][Math.round(deg / 45) % 8];
+        hudCtx.save();
+        hudCtx.fillStyle = 'rgba(10, 18, 26, 0.72)'; hudCtx.strokeStyle = 'rgba(75, 227, 123, 0.85)'; hudCtx.lineWidth = 2;
+        hudCtx.beginPath(); hudCtx.arc(bx, by, br, 0, Math.PI * 2); hudCtx.fill(); hudCtx.stroke();
+        // Flecha verde de rumbo
+        hudCtx.fillStyle = '#4be37b';
+        hudCtx.beginPath(); hudCtx.moveTo(bx, by - br + 4); hudCtx.lineTo(bx + 5, by - br + 13); hudCtx.lineTo(bx - 5, by - br + 13); hudCtx.closePath(); hudCtx.fill();
+        hudCtx.fillStyle = '#fff'; hudCtx.font = 'bold 11px ui-sans-serif, sans-serif'; hudCtx.textAlign = 'center'; hudCtx.textBaseline = 'middle';
+        hudCtx.fillText(`${String(deg).padStart(3,'0')}° ${dirLbl}`, bx, by + 3);
+        hudCtx.restore();
       }
 
       // Compact GTA V Rectangular GPS Minimap (tucked cleanly in bottom-left)
