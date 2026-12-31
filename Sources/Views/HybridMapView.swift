@@ -31,6 +31,20 @@ struct HybridMapView: UIViewRepresentable {
 
     func updateUIView(_ uiView: MKMapView, context: Context) {
         uiView.removeAnnotations(uiView.annotations)
+        let landmarks: [(String, String, Double, Double)] = [
+            ("🏘️ Pampa Baja", "Av. Cuatro Esquinas · La Serena", -29.9331, -71.2591),
+            ("🌄 Vista Hermosa", "Av. G. González Videla · La Serena", -29.9288, -71.2442),
+            ("🌊 Avenida del Mar", "Faro Monumental · La Serena", -29.9056, -71.2747),
+            ("🏛️ Centro de La Serena", "Plaza de Armas & Catedral", -29.9027, -71.2519),
+            ("✝️ Cruz del Tercer Milenio", "Coquimbo", -29.9478, -71.3474)
+        ]
+        for (title, sub, lat, lng) in landmarks {
+            let pin = MKPointAnnotation()
+            pin.coordinate = CLLocationCoordinate2D(latitude: lat, longitude: lng)
+            pin.title = title
+            pin.subtitle = sub
+            uiView.addAnnotation(pin)
+        }
         for m in missions {
             guard let first = m.steps.first else { continue }
             let pin = MKPointAnnotation()

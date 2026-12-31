@@ -7,21 +7,22 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Serena 3D" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <title>GTA Coquimbo & La Serena 3D — Edición Mundo Abierto</title>
+  <title>Serena & Coquimbo 3D — Vida, GTA & Vuelo</title>
   <style>
     :root {
       --bg: #050b11;
-      --panel: rgba(9, 17, 25, 0.92);
-      --card: rgba(17, 30, 42, 0.92);
-      --border: rgba(235, 186, 94, 0.36);
+      --panel: rgba(9, 17, 25, 0.90);
+      --card: rgba(18, 32, 46, 0.92);
+      --border: rgba(235, 186, 94, 0.38);
       --soft: rgba(244, 240, 232, 0.14);
-      --text: #f4f1ea;
-      --muted: #9eb3c2;
+      --text: #f5f2eb;
+      --muted: #9fb5c4;
       --gold: #ebba5e;
-      --gold-b: #ffe097;
+      --gold-b: #ffe19a;
       --teal: #34d1d4;
-      --ok: #42d684;
-      --danger: #f06e77;
+      --sims: #4be37b;
+      --warn: #f5b942;
+      --danger: #f06672;
       --font-display: "Palatino Linotype", "Book Antiqua", Georgia, serif;
       --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
@@ -41,183 +42,170 @@
     #gl-canvas, #hud-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     #hud-canvas { pointer-events: none; }
 
-    /* Top Left Quick Bar */
+    /* Top Left Bar */
     .top-bar {
-      position: fixed; top: 10px; left: 10px; z-index: 20;
-      display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100vw - 260px);
+      position: fixed; top: max(10px, env(safe-area-inset-top)); left: 10px; z-index: 20;
+      display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100vw - 265px);
     }
-    @media (max-width: 700px) { .top-bar { max-width: calc(100vw - 20px); } }
+    @media (max-width: 720px) { .top-bar { max-width: calc(100vw - 20px); } }
     .pill {
-      min-height: 36px; padding: 6px 11px; border-radius: 10px;
+      min-height: 36px; padding: 6px 10px; border-radius: 10px;
       background: var(--panel); border: 1px solid var(--border);
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
       font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;
       box-shadow: 0 6px 20px rgba(0,0,0,0.35);
     }
-    .pill:hover { background: rgba(235, 186, 94, 0.2); }
-    .pill.active { background: rgba(235, 186, 94, 0.28); border-color: var(--gold-b); color: var(--gold-b); }
+    .pill:hover { background: rgba(235, 186, 94, 0.22); }
+    .pill.active { background: rgba(235, 186, 94, 0.30); border-color: var(--gold-b); color: var(--gold-b); }
 
-    /* Top Right GTA V Status HUD */
-    .gta-status {
-      position: fixed; top: 10px; right: 12px; z-index: 20;
-      width: 242px; text-align: right;
-      background: linear-gradient(135deg, rgba(8,16,24,0.86), rgba(14,26,38,0.88));
-      border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px;
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+    /* Top Right GTA + Sims Status HUD */
+    .status-hud {
+      position: fixed; top: max(10px, env(safe-area-inset-top)); right: 10px; z-index: 20;
+      width: 248px;
+      background: linear-gradient(140deg, rgba(8,16,24,0.88), rgba(14,27,40,0.90));
+      border: 1px solid var(--border); border-radius: 14px; padding: 9px 12px;
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.52);
     }
-    @media (max-width: 700px) { .gta-status { width: 196px; top: 54px; padding: 7px 10px; } }
+    @media (max-width: 720px) { .status-hud { top: calc(max(10px, env(safe-area-inset-top)) + 44px); width: 204px; padding: 7px 9px; } }
+    .cash-row { display: flex; justify-content: space-between; align-items: center; }
     .cash-val {
-      font-family: Impact, "Arial Black", sans-serif;
-      font-size: 22px; letter-spacing: 0.03em; color: #67e69b;
-      text-shadow: 0 2px 10px rgba(0,0,0,0.7); line-height: 1.1;
+      font-family: Impact, "Arial Black", sans-serif; font-size: 20px; color: #67e69b; letter-spacing: 0.02em;
     }
-    .sub-line { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); margin-top: 3px; }
-    .lvl-chip { background: var(--gold); color: #08121a; font-weight: 800; padding: 1px 7px; border-radius: 999px; font-size: 11px; }
-    .xp-track { height: 5px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; margin: 6px 0 4px; }
-    .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--teal), var(--gold-b)); transition: width 0.35s; }
-    .zone-readout { font-size: 11px; color: var(--gold-b); font-weight: 700; letter-spacing: 0.02em; }
+    .lvl-chip { background: var(--gold); color: #08121a; font-weight: 800; padding: 2px 7px; border-radius: 999px; font-size: 11px; }
+    .mood-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; margin-top: 3px; }
+    .mood-pill { font-weight: 800; color: var(--sims); }
 
-    /* Active Mission Objective Box (GTA V bottom-center subtitle style) */
-    .objective-bar {
-      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-      z-index: 22; max-width: min(560px, calc(100vw - 24px));
-      display: flex; flex-direction: column; align-items: center; gap: 7px;
-      pointer-events: none;
-    }
-    .obj-subtitle {
-      background: rgba(6, 12, 18, 0.86); border: 1px solid rgba(235, 186, 94, 0.45);
-      border-radius: 10px; padding: 7px 14px; font-size: 12.5px; text-align: center;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.6);
-    }
-    .obj-subtitle b { color: var(--gold-b); }
-    .action-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; pointer-events: auto; }
-    .gta-cta {
-      min-height: 42px; padding: 8px 18px; border-radius: 999px;
-      background: linear-gradient(135deg, var(--gold), #c2872b);
-      color: #08121a; border: 2px solid #fff3cf; font-weight: 800; font-size: 13px;
-      box-shadow: 0 10px 26px rgba(0,0,0,0.55);
-    }
-    .gta-cta.car { background: linear-gradient(135deg, #34d1d4, #1e8f96); border-color: #d3feff; }
-    .keys-tip {
-      font-size: 11px; color: var(--muted); background: rgba(6,12,18,0.72);
-      padding: 3px 10px; border-radius: 999px; border: 1px solid var(--soft);
-    }
-    @media (max-width: 720px) { .keys-tip { display: none; } }
+    /* Sims 4 Needs Mini Bars */
+    .needs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 8px; margin-top: 7px; }
+    .need-item { font-size: 10.5px; color: var(--muted); }
+    .need-top { display: flex; justify-content: space-between; margin-bottom: 2px; }
+    .need-track { height: 5px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; }
+    .need-fill { height: 100%; border-radius: 999px; transition: width 0.3s, background 0.3s; }
+    .zone-line { margin-top: 6px; padding-top: 5px; border-top: 1px solid var(--soft); font-size: 11px; color: var(--gold-b); font-weight: 700; display: flex; justify-content: space-between; }
 
-    /* Speedometer when driving */
-    .speedo {
-      position: fixed; bottom: 18px; right: 16px; z-index: 22;
+    /* Flight / Drive Telemetry & Altitude Controls (Right Bottom) */
+    .flight-panel {
+      position: fixed; bottom: max(18px, env(safe-area-inset-bottom)); right: 12px; z-index: 23;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+    }
+    .telemetry {
       background: rgba(7, 15, 22, 0.88); border: 1px solid var(--teal);
-      border-radius: 14px; padding: 8px 14px; text-align: center;
-      display: none; min-width: 112px;
+      border-radius: 12px; padding: 7px 12px; text-align: right; min-width: 116px; display: none;
     }
-    .speedo.show { display: block; }
-    .speedo-num { font-family: Impact, sans-serif; font-size: 28px; color: var(--teal); line-height: 1; }
-    .speedo-unit { font-size: 11px; color: var(--muted); }
+    .telemetry.show { display: block; }
+    .tele-big { font-family: Impact, sans-serif; font-size: 24px; color: var(--teal); line-height: 1; }
+    .tele-sub { font-size: 11px; color: var(--muted); }
+    .alt-controls { display: none; flex-direction: column; gap: 6px; }
+    .alt-controls.show { display: flex; }
+    .alt-btn {
+      width: 54px; height: 48px; border-radius: 12px;
+      background: rgba(12, 30, 42, 0.9); border: 1px solid var(--teal);
+      color: #b7fdff; font-weight: 800; font-size: 14px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    }
+    .alt-btn:active { background: rgba(52,201,204,0.35); }
 
     /* Touch Joystick */
     .joy-zone {
-      position: fixed; bottom: 168px; left: 16px; z-index: 21;
+      position: fixed; bottom: 162px; left: 16px; z-index: 22;
       width: 96px; height: 96px; border-radius: 50%;
-      background: rgba(8, 16, 24, 0.45); border: 1px solid var(--border);
+      background: rgba(8, 16, 24, 0.48); border: 1px solid var(--border);
       display: grid; place-items: center; touch-action: none;
     }
     .joy-knob {
       width: 38px; height: 38px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--gold), var(--teal));
-      opacity: 0.85; pointer-events: none;
+      background: linear-gradient(135deg, var(--gold), var(--teal)); opacity: 0.88; pointer-events: none;
     }
     @media (min-width: 980px) { .joy-zone { opacity: 0.35; } .joy-zone:hover { opacity: 1; } }
 
-    /* GTA V Mission Passed Banner */
+    /* Bottom Center Action & Objective Bar */
+    .objective-bar {
+      position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+      z-index: 22; max-width: min(560px, calc(100vw - 24px));
+      display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none;
+    }
+    .action-row { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; pointer-events: auto; }
+    .gta-cta {
+      min-height: 40px; padding: 7px 15px; border-radius: 999px;
+      background: linear-gradient(135deg, var(--gold), #c2872b);
+      color: #08121a; border: 2px solid #fff3cf; font-weight: 800; font-size: 12.5px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.55);
+    }
+    .gta-cta.air { background: linear-gradient(135deg, #38d6d9, #1c8894); border-color: #d4feff; }
+    .gta-cta.sims { background: linear-gradient(135deg, #52e584, #28a856); border-color: #d9ffe6; }
+    .obj-sub {
+      background: rgba(6, 12, 18, 0.86); border: 1px solid rgba(235, 186, 94, 0.42);
+      border-radius: 10px; padding: 6px 13px; font-size: 12px; text-align: center;
+    }
+    .obj-sub b { color: var(--gold-b); }
+    .keys-tip { font-size: 11px; color: var(--muted); background: rgba(6,12,18,0.72); padding: 3px 10px; border-radius: 999px; }
+    @media (max-width: 720px) { .keys-tip { display: none; } }
+
+    /* Passed Banner */
     .passed-banner {
       position: fixed; top: 34%; left: 50%; transform: translate(-50%, -50%) scale(0.92);
-      z-index: 50; padding: 18px 34px; border-radius: 14px;
-      background: linear-gradient(180deg, rgba(10,18,26,0.94), rgba(6,12,18,0.96));
-      border-top: 3px solid var(--gold-b); border-bottom: 3px solid var(--gold-b);
-      text-align: center; pointer-events: none;
-      opacity: 0; transition: all 0.35s ease; box-shadow: 0 28px 80px rgba(0,0,0,0.85);
+      z-index: 50; padding: 16px 32px; border-radius: 14px;
+      background: rgba(8, 15, 22, 0.95); border-top: 3px solid var(--gold-b); border-bottom: 3px solid var(--gold-b);
+      text-align: center; pointer-events: none; opacity: 0; transition: all 0.32s ease;
     }
     .passed-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    .passed-title {
-      font-family: Impact, "Arial Black", sans-serif;
-      font-size: clamp(26px, 5vw, 44px); letter-spacing: 0.06em;
-      color: var(--gold-b); text-shadow: 0 4px 20px rgba(235, 186, 94, 0.45);
-    }
-    .passed-sub { font-size: 14px; color: #7ef2ad; font-weight: 700; margin-top: 4px; }
+    .passed-title { font-family: Impact, sans-serif; font-size: clamp(26px, 5vw, 42px); color: var(--gold-b); letter-spacing: 0.05em; }
+    .passed-sub { font-size: 14px; color: #7ef2ad; font-weight: 700; margin-top: 3px; }
 
-    /* SerenaPhone (GTA V Smartphone Drawer on Right/Left) */
+    /* SerenaPhone Slide Drawer */
     .phone {
-      position: fixed; top: 56px; left: 10px; bottom: 14px; z-index: 35;
-      width: min(378px, calc(100vw - 20px));
-      background: var(--panel); border: 1px solid var(--border); border-radius: 20px;
+      position: fixed; top: calc(max(10px, env(safe-area-inset-top)) + 44px); left: 10px; bottom: 14px; z-index: 35;
+      width: min(382px, calc(100vw - 20px));
+      background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
       display: flex; flex-direction: column; overflow: hidden;
       backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 26px 70px rgba(0,0,0,0.72);
+      box-shadow: 0 24px 65px rgba(0,0,0,0.75);
       transform: translateX(0); transition: transform 0.22s ease, opacity 0.22s ease;
     }
     .phone.closed { transform: translateX(-115%); opacity: 0; pointer-events: none; }
-    .phone-head {
-      padding: 11px 14px; border-bottom: 1px solid var(--soft);
-      display: flex; justify-content: space-between; align-items: center;
-      background: rgba(0,0,0,0.28);
-    }
-    .phone-head h2 { margin: 0; font-family: var(--font-display); font-size: 16px; color: var(--gold-b); }
-    .phone-tabs {
-      display: flex; gap: 4px; padding: 7px 10px; border-bottom: 1px solid var(--soft); overflow-x: auto;
-    }
+    .phone-head { padding: 11px 14px; border-bottom: 1px solid var(--soft); display: flex; justify-content: space-between; align-items: center; }
+    .phone-head h2 { margin: 0; font-family: var(--font-display); font-size: 15.5px; color: var(--gold-b); }
+    .phone-tabs { display: flex; gap: 4px; padding: 7px 10px; border-bottom: 1px solid var(--soft); overflow-x: auto; }
     .ptab {
-      flex: 1 0 auto; min-height: 32px; padding: 5px 9px; border-radius: 8px;
+      flex: 1 0 auto; min-height: 32px; padding: 5px 8px; border-radius: 8px;
       background: rgba(255,255,255,0.04); border: 1px solid var(--soft);
       font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap;
     }
-    .ptab.active { border-color: var(--gold); background: rgba(235,186,94,0.2); color: var(--text); }
+    .ptab.active { border-color: var(--gold); background: rgba(235,186,94,0.22); color: var(--text); }
     .phone-body { flex: 1; overflow-y: auto; padding: 11px; display: flex; flex-direction: column; gap: 9px; }
 
     .card { background: var(--card); border: 1px solid var(--soft); border-radius: 12px; padding: 10px 11px; }
     .card h3 { margin: 0 0 6px; font-family: var(--font-display); font-size: 14px; color: var(--gold-b); }
     .field { display: flex; flex-direction: column; gap: 3px; margin-bottom: 7px; }
     .field label { font-size: 11.5px; color: var(--muted); }
-    .field input[type="text"], .field input[type="number"], .field select, .field textarea {
-      width: 100%; background: #071018; border: 1px solid var(--soft); border-radius: 8px; padding: 6px 8px; font-size: 12px;
-    }
+    .field input[type="text"], .field select { width: 100%; background: #071018; border: 1px solid var(--soft); border-radius: 8px; padding: 6px 8px; font-size: 12px; }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
     .btn-gold { min-height: 36px; padding: 6px 12px; border-radius: 9px; border: none; background: linear-gradient(135deg, var(--gold), #be832a); color: #08121a; font-weight: 800; font-size: 12px; }
     .btn-teal { min-height: 36px; padding: 6px 12px; border-radius: 9px; background: rgba(52,209,212,0.2); border: 1px solid rgba(52,209,212,0.55); color: #b2fdff; font-weight: 700; font-size: 12px; }
+    .btn-sims { min-height: 36px; padding: 6px 12px; border-radius: 9px; background: rgba(75,227,123,0.18); border: 1px solid rgba(75,227,123,0.55); color: #b8ffd0; font-weight: 700; font-size: 12px; }
     .btn-ghost { min-height: 34px; padding: 5px 10px; border-radius: 8px; background: rgba(255,255,255,0.06); border: 1px solid var(--soft); font-size: 12px; font-weight: 600; }
+
+    .char-card {
+      width: 100%; text-align: left; padding: 9px 10px; border-radius: 11px;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--soft);
+      display: flex; align-items: center; gap: 10px; margin-bottom: 6px;
+    }
+    .char-card.selected { border-color: var(--gold-b); background: rgba(235,186,94,0.16); }
+    .char-dot { width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; font-size: 18px; border: 2px solid var(--gold); }
 
     .m-card {
       width: 100%; text-align: left; padding: 9px 10px; border-radius: 10px;
       background: rgba(255,255,255,0.035); border: 1px solid var(--soft);
       display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;
     }
-    .m-card:hover { border-color: var(--gold); background: rgba(235,186,94,0.1); }
-    .m-card.done { border-color: rgba(66,214,132,0.45); background: rgba(66,214,132,0.08); }
-    .m-card.active-m { border-color: var(--teal); box-shadow: inset 0 0 0 1px rgba(52,209,212,0.35); }
+    .m-card.done { border-color: rgba(75,227,123,0.45); background: rgba(75,227,123,0.08); }
+    .m-card.active-m { border-color: var(--teal); }
     .tag { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
     .tag.gold { background: rgba(235,186,94,0.22); color: var(--gold-b); }
-    .tag.ok { background: rgba(66,214,132,0.2); color: #90f5bd; }
-    .tag.teal { background: rgba(52,209,212,0.2); color: #a7fcff; }
-
-    .editor-bar {
-      position: fixed; top: 56px; left: 50%; transform: translateX(-50%); z-index: 28;
-      background: rgba(12, 34, 44, 0.94); border: 1px solid var(--teal);
-      border-radius: 999px; padding: 6px 14px; font-size: 12px; color: #b7fdff;
-      display: none; align-items: center; gap: 8px;
-    }
-    .editor-bar.show { display: flex; }
-
-    .toast {
-      position: fixed; top: 108px; right: 12px; z-index: 45;
-      background: #0d212e; border: 1px solid var(--gold); color: var(--text);
-      padding: 8px 13px; border-radius: 10px; font-size: 12px; font-weight: 600;
-      opacity: 0; transform: translateY(-8px); pointer-events: none; transition: all 0.22s;
-      max-width: min(300px, calc(100vw - 24px));
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
+    .tag.ok { background: rgba(75,227,123,0.2); color: #9effbf; }
 
     dialog {
       width: min(500px, calc(100vw - 24px)); background: #0c1923; color: var(--text);
@@ -227,6 +215,15 @@
     .dlg-h { padding: 13px 15px; border-bottom: 1px solid var(--soft); display: flex; justify-content: space-between; align-items: center; }
     .dlg-h h3 { margin: 0; font-family: var(--font-display); font-size: 18px; color: var(--gold-b); }
     .dlg-b { padding: 13px 15px; display: flex; flex-direction: column; gap: 10px; }
+
+    .toast {
+      position: fixed; top: 134px; right: 12px; z-index: 45;
+      background: #0d212e; border: 1px solid var(--gold); color: var(--text);
+      padding: 8px 13px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      opacity: 0; transform: translateY(-8px); pointer-events: none; transition: all 0.22s;
+      max-width: min(300px, calc(100vw - 24px));
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
   </style>
 </head>
 <body>
@@ -237,87 +234,109 @@
 
   <!-- TOP CONTROLS -->
   <div class="top-bar">
-    <button class="pill" id="btn-phone" type="button">📱 SerenaPhone</button>
-    <button class="pill" id="btn-time" type="button">🌅 Atardecer</button>
-    <button class="pill" id="btn-cam" type="button">🎥 3ª Persona</button>
-    <button class="pill" id="btn-tp-serena" type="button">🗼 Faro La Serena</button>
-    <button class="pill" id="btn-tp-coquimbo" type="button">⚓ Barrio Inglés</button>
-    <button class="pill" id="btn-tp-cruz" type="button">✝️ Cruz Milenio</button>
+    <button class="pill" id="btn-phone" type="button">📱 Menú &amp; Personajes</button>
+    <button class="pill" id="btn-sector" type="button">📍 Sector: Av. del Mar</button>
+    <button class="pill" id="btn-call-heli" type="button">🚁 Helicóptero</button>
+    <button class="pill" id="btn-call-drone" type="button">🛸 Drone Gigante</button>
+    <button class="pill" id="btn-time" type="button">☀️ Día</button>
+    <button class="pill" id="btn-cam" type="button">🎥 GTA Hombro</button>
     <button class="pill" id="btn-sound" type="button" aria-label="Sonido">🔊</button>
   </div>
 
-  <!-- EDITOR PLACEMENT BANNER -->
-  <div class="editor-bar" id="editor-bar">
-    <span id="editor-bar-txt">Toca el suelo 3D para colocar el objeto</span>
-    <button class="btn-ghost" id="btn-cancel-ed" type="button" style="min-height:26px;padding:2px 8px">Cancelar</button>
-  </div>
-
-  <!-- GTA V TOP-RIGHT STATUS -->
-  <aside class="gta-status">
-    <div class="cash-val" id="hud-cash">$120.000</div>
-    <div class="sub-line">
-      <span id="hud-name">Viajero</span>
+  <!-- GTA + SIMS STATUS HUD -->
+  <aside class="status-hud">
+    <div class="cash-row">
+      <span class="cash-val" id="hud-cash">$150.000</span>
       <span class="lvl-chip" id="hud-lvl">NV 1</span>
     </div>
-    <div class="xp-track"><div class="xp-fill" id="hud-xp-fill"></div></div>
-    <div class="zone-readout" id="hud-zone">Avenida del Mar · La Serena</div>
+    <div class="mood-row">
+      <span id="hud-char-name">Mateo Silva</span>
+      <span class="mood-pill" id="hud-mood">◆ Inspirado</span>
+    </div>
+    <div class="needs-grid">
+      <div class="need-item">
+        <div class="need-top"><span>⚡ Energía</span><span id="n-en-t">92%</span></div>
+        <div class="need-track"><div class="need-fill" id="n-en" style="width:92%;background:#4be37b"></div></div>
+      </div>
+      <div class="need-item">
+        <div class="need-top"><span>🍔 Hambre</span><span id="n-ha-t">86%</span></div>
+        <div class="need-track"><div class="need-fill" id="n-ha" style="width:86%;background:#4be37b"></div></div>
+      </div>
+      <div class="need-item">
+        <div class="need-top"><span>🎉 Diversión</span><span id="n-di-t">80%</span></div>
+        <div class="need-track"><div class="need-fill" id="n-di" style="width:80%;background:#34d1d4"></div></div>
+      </div>
+      <div class="need-item">
+        <div class="need-top"><span>💬 Social</span><span id="n-so-t">75%</span></div>
+        <div class="need-track"><div class="need-fill" id="n-so" style="width:75%;background:#ebba5e"></div></div>
+      </div>
+    </div>
+    <div class="zone-line">
+      <span id="hud-zone">Av. del Mar · La Serena</span>
+      <span id="hud-alt" style="color:var(--teal)">0 m</span>
+    </div>
   </aside>
 
-  <!-- SPEEDOMETER -->
-  <div class="speedo" id="speedo">
-    <div class="speedo-num" id="speedo-num">0</div>
-    <div class="speedo-unit">KM/H · [F] Bajar</div>
+  <!-- FLIGHT / DRIVE TELEMETRY + ALTITUDE BUTTONS -->
+  <div class="flight-panel">
+    <div class="alt-controls" id="alt-controls">
+      <button class="alt-btn" id="btn-alt-up" type="button" aria-label="Subir altura">▲<br><span style="font-size:9px">SUBIR</span></button>
+      <button class="alt-btn" id="btn-alt-dn" type="button" aria-label="Bajar altura">▼<br><span style="font-size:9px">BAJAR</span></button>
+    </div>
+    <div class="telemetry" id="telemetry">
+      <div class="tele-big" id="tele-spd">0</div>
+      <div class="tele-sub" id="tele-unit">KM/H · [F] Bajar</div>
+    </div>
   </div>
 
-  <!-- JOYSTICK -->
+  <!-- VIRTUAL JOYSTICK -->
   <div class="joy-zone" id="joy-zone" aria-label="Joystick">
     <div class="joy-knob" id="joy-knob"></div>
   </div>
 
-  <!-- BOTTOM MISSION SUBTITLE & ACTION BUTTONS -->
+  <!-- BOTTOM INTERACTION & OBJECTIVE -->
   <div class="objective-bar">
     <div class="action-row">
-      <button class="gta-cta car" id="btn-car" type="button" hidden>🚗 [F] Subir al Auto</button>
-      <button class="gta-cta" id="btn-interact" type="button" hidden>✦ [E] Hablar / Activar</button>
+      <button class="gta-cta air" id="btn-vehicle" type="button" hidden>🚗 [F] Subir</button>
+      <button class="gta-cta sims" id="btn-life" type="button" hidden>☕ Vida Sims</button>
+      <button class="gta-cta" id="btn-interact" type="button" hidden>✦ [E] Hablar / Misión</button>
     </div>
-    <div class="obj-subtitle" id="obj-subtitle">
-      <b>Misión activa:</b> Acércate al haz dorado en el Faro Monumental o sube al Deportivo Costero con <b>[F]</b>.
-    </div>
-    <div class="keys-tip">WASD/Flechas mover · Shift turbo · F subir/bajar auto · Espacio freno mano · Arrastra ratón gira cámara 360°</div>
+    <div class="obj-sub" id="obj-sub"><b>Objetivo:</b> Explora el Faro Monumental o sube al <b>Helicóptero / Drone Gigante</b> para sobrevolar la bahía.</div>
+    <div class="keys-tip">WASD mover · Q/Espacio subir en vuelo · Z/Ctrl bajar · F subir/bajar vehículo · Arrastra gira cámara 360°</div>
   </div>
 
-  <!-- GTA V MISSION PASSED BANNER -->
+  <!-- PASSED BANNER -->
   <div class="passed-banner" id="passed-banner">
     <div class="passed-title" id="passed-title">MISIÓN SUPERADA</div>
-    <div class="passed-sub" id="passed-sub">+$45.000 CLP · +250 XP</div>
+    <div class="passed-sub" id="passed-sub">+$55.000 CLP · +250 XP</div>
   </div>
 
   <!-- SERENAPHONE DRAWER -->
   <section class="phone closed" id="phone">
     <div class="phone-head">
-      <h2>📱 SerenaPhone · GPS &amp; Editor</h2>
-      <button class="btn-ghost" id="btn-close-phone" type="button" aria-label="Cerrar">✕</button>
+      <h2>📱 SerenaLife 3D · Personaje &amp; Ciudad</h2>
+      <button class="btn-ghost" id="btn-close-phone" type="button">✕</button>
     </div>
     <div class="phone-tabs">
-      <button class="ptab active" data-ptab="misiones" type="button">Misiones</button>
-      <button class="ptab" data-ptab="avatar" type="button">Personaje</button>
-      <button class="ptab" data-ptab="editor" type="button">Editor 3D</button>
-      <button class="ptab" data-ptab="negocio" type="button">Tienda/Negocio</button>
+      <button class="ptab active" data-ptab="personaje" type="button">🧑 Personajes</button>
+      <button class="ptab" data-ptab="vida" type="button">🏡 Vida &amp; Depto</button>
+      <button class="ptab" data-ptab="vuelo" type="button">🚁 Vehículos</button>
+      <button class="ptab" data-ptab="misiones" type="button">📜 Misiones</button>
+      <button class="ptab" data-ptab="editor" type="button">🛠 Editor</button>
     </div>
     <div class="phone-body" id="phone-body"></div>
   </section>
 
-  <!-- BRIEFING DIALOG -->
-  <dialog id="brief-dlg">
+  <!-- INTERACTION DIALOG -->
+  <dialog id="dlg">
     <div class="dlg-h">
-      <h3 id="bd-title">Contacto</h3>
-      <button class="btn-ghost" id="bd-close" type="button">✕</button>
+      <h3 id="d-title">Encuentro</h3>
+      <button class="btn-ghost" id="d-close" type="button">✕</button>
     </div>
     <div class="dlg-b">
-      <div id="bd-npc" style="font-size:12px;color:var(--teal);font-weight:700"></div>
-      <div id="bd-text" style="line-height:1.5;background:rgba(255,255,255,0.04);padding:10px;border-radius:10px"></div>
-      <div id="bd-extra"></div>
-      <div id="bd-actions" style="display:flex;flex-direction:column;gap:7px"></div>
+      <div id="d-sub" style="font-size:12px;color:var(--teal);font-weight:700"></div>
+      <div id="d-text" style="line-height:1.5;background:rgba(255,255,255,0.04);padding:10px;border-radius:10px"></div>
+      <div id="d-actions" style="display:flex;flex-direction:column;gap:7px"></div>
     </div>
   </dialog>
 
@@ -325,7 +344,7 @@
 
   <script>
     /* =========================================================================
-       1. 3D MATH + PROCEDURAL 1024x1024 TEXTURE ATLAS (16 REALISTIC TILES)
+       1. MATH + 1024x1024 PROCEDURAL REALISTIC TEXTURE ATLAS
     ========================================================================= */
     const M4 = {
       id() { return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]); },
@@ -356,11 +375,9 @@
       rz(a) { const c=Math.cos(a), s=Math.sin(a); return new Float32Array([c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]); },
       sc(x,y,z) { return new Float32Array([x,0,0,0, 0,y,0,0, 0,0,z,0, 0,0,0,1]); },
       proj(vp, x, y, z, w, h) {
-        const cx = vp[0]*x+vp[4]*y+vp[8]*z+vp[12];
-        const cy = vp[1]*x+vp[5]*y+vp[9]*z+vp[13];
-        const cw = vp[3]*x+vp[7]*y+vp[11]*z+vp[15];
+        const cx=vp[0]*x+vp[4]*y+vp[8]*z+vp[12], cy=vp[1]*x+vp[5]*y+vp[9]*z+vp[13], cw=vp[3]*x+vp[7]*y+vp[11]*z+vp[15];
         if (cw <= 0.1) return null;
-        return { x: (cx/cw*0.5+0.5)*w, y: (1-(cy/cw*0.5+0.5))*h, w: cw };
+        return { x: (cx/cw*0.5+0.5)*w, y: (1-(cy/cw*0.5+0.5))*h };
       }
     };
 
@@ -369,164 +386,89 @@
       return [((n>>16)&255)/255, ((n>>8)&255)/255, (n&255)/255];
     }
 
-    /* Tile IDs in 4x4 1024x1024 Atlas */
     const T = {
-      ROAD: 0, SAND: 1, STONE: 2, ROOF: 3,
-      TOWER: 4, COLONIAL: 5, BARRIO: 6, GRASS: 7,
-      COBBLE: 8, METAL: 9, CONCRETE: 10, ROCK: 11,
-      WOOD: 12, FOLIAGE: 13, CAR: 14, SPONSOR: 15
+      ROAD:0, SAND:1, STONE:2, ROOF:3,
+      TOWER:4, COLONIAL:5, BARRIO:6, GRASS:7,
+      COBBLE:8, METAL:9, CONCRETE:10, ROCK:11,
+      WOOD:12, FOLIAGE:13, SMOOTH:14, CAFE:15
     };
 
     function tileUV(id) {
-      const col = id % 4, row = Math.floor(id / 4);
-      const pad = 0.008;
-      return [col * 0.25 + pad, row * 0.25 + pad, (col + 1) * 0.25 - pad, (row + 1) * 0.25 - pad];
+      const c = id % 4, r = Math.floor(id / 4), pad = 0.008;
+      return [c*0.25+pad, r*0.25+pad, (c+1)*0.25-pad, (r+1)*0.25-pad];
     }
 
-    function createTextureAtlas(gl) {
-      const c = document.createElement('canvas');
-      c.width = 1024; c.height = 1024;
+    function createAtlas(gl) {
+      const c = document.createElement('canvas'); c.width = 1024; c.height = 1024;
       const g = c.getContext('2d');
-
-      function noiseRect(ox, oy, base, variance, count = 1800) {
+      function nr(ox, oy, base, v, cnt = 1600) {
         g.fillStyle = base; g.fillRect(ox, oy, 256, 256);
-        for (let i = 0; i < count; i++) {
-          const v = Math.random() > 0.5 ? 255 : 0;
-          g.fillStyle = `rgba(${v},${v},${v},${Math.random() * variance})`;
-          g.fillRect(ox + Math.random()*254, oy + Math.random()*254, 2 + Math.random()*3, 2 + Math.random()*3);
+        for (let i = 0; i < cnt; i++) {
+          const w = Math.random() > 0.5 ? 255 : 0;
+          g.fillStyle = `rgba(${w},${w},${w},${Math.random()*v})`;
+          g.fillRect(ox+Math.random()*254, oy+Math.random()*254, 2+Math.random()*2.5, 2+Math.random()*2.5);
         }
       }
-
-      // 0: Asphalt Road with double yellow centerline & white edge lines
-      noiseRect(0, 0, '#2a2f36', 0.09, 2600);
-      g.fillStyle = '#e5be4d'; g.fillRect(122, 0, 4, 256); g.fillRect(130, 0, 4, 256);
-      g.fillStyle = 'rgba(255,255,255,0.72)'; g.fillRect(14, 0, 5, 256); g.fillRect(237, 0, 5, 256);
-      g.fillStyle = 'rgba(255,255,255,0.35)';
-      for (let y = 12; y < 256; y += 52) { g.fillRect(66, y, 4, 24); g.fillRect(186, y, 4, 24); }
-
-      // 1: Coastal Beach Sand
-      noiseRect(256, 0, '#d2bd95', 0.08, 2800);
-      g.strokeStyle = 'rgba(145,118,78,0.18)'; g.lineWidth = 2;
-      for (let y = 14; y < 256; y += 22) {
-        g.beginPath(); g.moveTo(256, y); g.bezierCurveTo(320, y+6, 440, y-6, 512, y); g.stroke();
+      // 0: Asphalt
+      nr(0,0,'#272d34',0.08,2400);
+      g.fillStyle='#e8c04d'; g.fillRect(122,0,4,256); g.fillRect(130,0,4,256);
+      g.fillStyle='rgba(255,255,255,0.72)'; g.fillRect(14,0,5,256); g.fillRect(237,0,5,256);
+      // 1: Sand
+      nr(256,0,'#d5c097',0.07,2400);
+      // 2: Colonial Limestone
+      nr(512,0,'#cabda6',0.08,1800);
+      g.strokeStyle='rgba(60,50,38,0.34)'; g.lineWidth=2;
+      for (let r=0; r<8; r++) {
+        const y=r*32, off=(r%2)*32;
+        g.beginPath(); g.moveTo(512,y); g.lineTo(768,y); g.stroke();
+        for (let x=off; x<256; x+=64) { g.beginPath(); g.moveTo(512+x,y); g.lineTo(512+x,y+32); g.stroke(); }
       }
-
-      // 2: La Serena Colonial Limestone (Piedra Caliza)
-      noiseRect(512, 0, '#c8bba4', 0.09, 2000);
-      for (let row = 0; row < 8; row++) {
-        const y = row * 32, off = (row % 2) * 32;
-        g.strokeStyle = 'rgba(65,55,44,0.38)'; g.lineWidth = 2;
-        g.beginPath(); g.moveTo(512, y); g.lineTo(768, y); g.stroke();
-        for (let x = off; x < 256; x += 64) {
-          g.fillStyle = `rgba(90,78,60,${Math.random()*0.11})`;
-          g.fillRect(512 + x + 2, y + 2, 60, 28);
-          g.beginPath(); g.moveTo(512 + x, y); g.lineTo(512 + x, y + 32); g.stroke();
+      // 3: Terracotta roof
+      nr(768,0,'#a64b31',0.09,1200);
+      for (let y=0; y<256; y+=22) { g.fillStyle='rgba(30,8,4,0.3)'; g.fillRect(768,y+18,256,4); }
+      // 4: Modern Glass Tower
+      nr(0,256,'#d8e0e6',0.04,700);
+      for (let fy=12; fy<250; fy+=42) {
+        g.fillStyle='#aab6c2'; g.fillRect(0,256+fy+28,256,7);
+        for (let fx=14; fx<240; fx+=58) {
+          g.fillStyle=((fx+fy)%3===0)?'#f7d27e':'#254b66';
+          g.fillRect(fx,256+fy,44,26); g.strokeStyle='#fff'; g.lineWidth=2; g.strokeRect(fx,256+fy,44,26);
         }
       }
-
-      // 3: Terracotta Colonial Clay Roof Tiles (Tejas)
-      noiseRect(768, 0, '#a34a31', 0.1, 1400);
-      for (let y = 0; y < 256; y += 24) {
-        for (let x = 0; x < 256; x += 22) {
-          g.fillStyle = x % 44 === 0 ? 'rgba(255,190,150,0.16)' : 'rgba(55,16,8,0.22)';
-          g.fillRect(768 + x, y, 20, 21);
-          g.fillStyle = 'rgba(30,8,4,0.35)';
-          g.fillRect(768 + x, y + 20, 22, 4);
-        }
+      // 5: Colonial Wall + Windows
+      nr(256,256,'#e5d7bf',0.06,1200);
+      g.fillStyle='#9b8b75'; g.fillRect(256,256+216,256,40);
+      for (let wx=30; wx<220; wx+=96) {
+        g.fillStyle='#4a3221'; g.fillRect(256+wx-4,256+68,56,100);
+        g.fillStyle='#ffd685'; g.fillRect(256+wx+2,256+74,44,88);
       }
-
-      // 4: Modern Av. del Mar Coastal Apartment Tower Facade (Glass + Balconies)
-      noiseRect(0, 256, '#d6dde3', 0.05, 800);
-      for (let fy = 12; fy < 250; fy += 42) {
-        g.fillStyle = '#aeb9c4'; g.fillRect(0, 256 + fy + 28, 256, 7); // balcony slab
-        for (let fx = 14; fx < 240; fx += 58) {
-          const lit = ((fx + fy) % 3 === 0);
-          g.fillStyle = lit ? '#f7cf79' : '#2a516c';
-          g.fillRect(fx, 256 + fy, 44, 26);
-          g.strokeStyle = '#ffffff'; g.lineWidth = 2;
-          g.strokeRect(fx, 256 + fy, 44, 26);
-          g.fillStyle = 'rgba(255,255,255,0.24)';
-          g.fillRect(fx + 2, 256 + fy + 2, 14, 22);
-        }
+      // 6: Barrio Inglés Heritage
+      nr(512,256,'#b7a793',0.06,1100);
+      for (let wx=24; wx<230; wx+=76) {
+        g.fillStyle='#232b32'; g.fillRect(512+wx,256+38,46,74); g.fillStyle='#f3c16c'; g.fillRect(512+wx+4,256+44,38,62);
+        g.fillStyle='#232b32'; g.fillRect(512+wx,256+148,46,74); g.fillStyle='#2e526b'; g.fillRect(512+wx+4,256+154,38,62);
       }
-
-      // 5: Colonial Stucco Wall + Arched Wooden Windows (La Serena)
-      noiseRect(256, 256, '#e3d5bd', 0.07, 1500);
-      g.fillStyle = '#9f8f79'; g.fillRect(256, 256 + 216, 256, 40); // stone plinth
-      for (let wx = 30; wx < 220; wx += 96) {
-        g.fillStyle = '#4e3524'; g.fillRect(256 + wx - 4, 256 + 70, 56, 98);
-        g.fillStyle = '#ffd584'; g.fillRect(256 + wx + 2, 256 + 76, 44, 86);
-        g.strokeStyle = '#3c2516'; g.lineWidth = 3;
-        g.beginPath();
-        g.moveTo(256 + wx + 24, 256 + 76); g.lineTo(256 + wx + 24, 256 + 162);
-        g.moveTo(256 + wx + 2, 256 + 118); g.lineTo(256 + wx + 46, 256 + 118);
-        g.stroke();
-      }
-
-      // 6: Barrio Inglés Heritage Timber Facade + Port Windows
-      noiseRect(512, 256, '#b8a894', 0.07, 1200);
-      g.strokeStyle = 'rgba(30,24,20,0.22)'; g.lineWidth = 1.5;
-      for (let y = 0; y < 256; y += 12) { g.beginPath(); g.moveTo(512, 256+y); g.lineTo(768, 256+y); g.stroke(); }
-      for (let wx = 26; wx < 230; wx += 74) {
-        g.fillStyle = '#242c33'; g.fillRect(512 + wx, 256 + 38, 46, 76);
-        g.fillStyle = '#f2bf6c'; g.fillRect(512 + wx + 4, 256 + 44, 38, 64);
-        g.fillStyle = '#242c33'; g.fillRect(512 + wx, 256 + 148, 46, 76);
-        g.fillStyle = '#31546b'; g.fillRect(512 + wx + 4, 256 + 154, 38, 64);
-      }
-
-      // 7: Park Grass (Plaza de Armas / Jardín Japonés)
-      noiseRect(768, 256, '#3b6a41', 0.12, 3200);
-
-      // 8: Cobblestones & Sidewalk Pavers
-      noiseRect(0, 512, '#69727a', 0.1, 2000);
-      g.strokeStyle = 'rgba(20,24,28,0.42)'; g.lineWidth = 2;
-      for (let y = 0; y < 256; y += 24) {
-        const off = (y / 24 % 2) * 16;
-        g.beginPath(); g.moveTo(0, 512+y); g.lineTo(256, 512+y); g.stroke();
-        for (let x = off; x < 256; x += 32) {
-          g.beginPath(); g.moveTo(x, 512+y); g.lineTo(x, 512+y+24); g.stroke();
-        }
-      }
-
-      // 9: Metallic Ribbed Plates (Iglesia Guayacán)
-      noiseRect(256, 512, '#8aa0b2', 0.06, 1200);
-      for (let x = 0; x < 256; x += 14) {
-        g.fillStyle = x % 28 === 0 ? 'rgba(255,255,255,0.16)' : 'rgba(25,40,55,0.22)';
-        g.fillRect(256 + x, 512, 7, 256);
-      }
-
-      // 10: Architectural Poured Concrete (Cruz del Tercer Milenio)
-      noiseRect(512, 512, '#dde2e6', 0.05, 1400);
-      g.strokeStyle = 'rgba(70,80,90,0.25)'; g.lineWidth = 2;
-      for (let y = 0; y < 256; y += 42) { g.beginPath(); g.moveTo(512, 512+y); g.lineTo(768, 512+y); g.stroke(); }
-      g.fillStyle = 'rgba(255,232,165,0.55)'; g.fillRect(512 + 114, 512, 28, 256); // center vertical light strip
-
-      // 11: Northern Chilean Coastal & Elqui Hill Rock
-      noiseRect(768, 512, '#7d6e5a', 0.14, 3000);
-      g.strokeStyle = 'rgba(55,44,34,0.28)'; g.lineWidth = 4;
-      for (let y = 18; y < 256; y += 34) { g.beginPath(); g.moveTo(768, 512+y); g.lineTo(1024, 512+y+10); g.stroke(); }
-
-      // 12: Aged Harbor Timber / Pier Planks
-      noiseRect(0, 768, '#7d5a3b', 0.1, 1800);
-      g.strokeStyle = 'rgba(30,18,8,0.45)'; g.lineWidth = 2;
-      for (let y = 0; y < 256; y += 22) { g.beginPath(); g.moveTo(0, 768+y); g.lineTo(256, 768+y); g.stroke(); }
-
-      // 13: Palm Foliage
-      noiseRect(256, 768, '#2b6b38', 0.14, 2400);
-
-      // 14: Automotive Paint & Tinted Cabin
-      noiseRect(512, 768, '#e8edf2', 0.03, 500);
-      g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(512, 768, 256, 48);
-
-      // 15: Sponsor Cafe / Storefront
-      noiseRect(768, 768, '#1f3642', 0.05, 800);
-      // Striped coastal awning
-      for (let x = 0; x < 256; x += 28) {
-        g.fillStyle = (x/28)%2===0 ? '#e2b25c' : '#1b7a7e';
-        g.fillRect(768 + x, 768 + 64, 28, 42);
-      }
-      g.fillStyle = '#ffe29c'; g.fillRect(768 + 20, 768 + 118, 216, 114);
-      g.strokeStyle = '#12222c'; g.lineWidth = 6; g.strokeRect(768 + 20, 768 + 118, 216, 114);
+      // 7: Park Grass
+      nr(768,256,'#3a6c40',0.11,2600);
+      // 8: Cobbles
+      nr(0,512,'#6b747d',0.09,1600);
+      // 9: Metal
+      nr(256,512,'#8da3b5',0.05,1000);
+      // 10: Concrete
+      nr(512,512,'#dfe4e8',0.04,1000);
+      g.fillStyle='rgba(255,234,170,0.6)'; g.fillRect(512+114,512,28,256);
+      // 11: Rock
+      nr(768,512,'#7c6c58',0.12,2400);
+      // 12: Wood
+      nr(0,768,'#7c5a3c',0.09,1400);
+      // 13: Foliage
+      nr(256,768,'#2b6e39',0.12,2000);
+      // 14: Pure Smooth Shaded Surface (for realistic characters, helicopters, drones, sports cars!)
+      g.fillStyle='#f6f6f6'; g.fillRect(512,768,256,256);
+      // 15: Sponsor Cafe / Home Front
+      nr(768,768,'#1c3542',0.04,700);
+      for (let x=0; x<256; x+=28) { g.fillStyle=(x/28)%2===0?'#ebba5e':'#208387'; g.fillRect(768+x,768+64,28,40); }
+      g.fillStyle='#ffe49e'; g.fillRect(768+20,768+116,216,114);
 
       const tex = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -539,188 +481,212 @@
       return tex;
     }
 
-    /* Vertex format: pos(3) + norm(3) + uv(2) + tint(3) + specEmit(2) = 13 floats */
-    class TexMesh {
+    /* =========================================================================
+       2. SMOOTH SCULPTED 3D MESH BUILDER (Zero Minecraft Cubes for Characters/Air!)
+    ========================================================================= */
+    class SmoothMesh {
       constructor() { this.v = []; }
-      tri(p1, p2, p3, uv1, uv2, uv3, tint = [1,1,1], spec = 0.2, emit = 0.0) {
+      vtx(p, n, uv, tint, spec, emit) {
+        this.v.push(p[0],p[1],p[2], n[0],n[1],n[2], uv[0],uv[1], tint[0],tint[1],tint[2], spec,emit);
+      }
+      triFlat(p1, p2, p3, uv1, uv2, uv3, tint=[1,1,1], spec=0.2, emit=0) {
         const ux=p2[0]-p1[0], uy=p2[1]-p1[1], uz=p2[2]-p1[2];
         const vx=p3[0]-p1[0], vy=p3[1]-p1[1], vz=p3[2]-p1[2];
         let nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
-        const l=Math.hypot(nx,ny,nz)||1; nx/=l; ny/=l; nz/=l;
-        this.v.push(
-          p1[0],p1[1],p1[2], nx,ny,nz, uv1[0],uv1[1], tint[0],tint[1],tint[2], spec,emit,
-          p2[0],p2[1],p2[2], nx,ny,nz, uv2[0],uv2[1], tint[0],tint[1],tint[2], spec,emit,
-          p3[0],p3[1],p3[2], nx,ny,nz, uv3[0],uv3[1], tint[0],tint[1],tint[2], spec,emit
-        );
+        const l=Math.hypot(nx,ny,nz)||1; const n=[nx/l,ny/l,nz/l];
+        this.vtx(p1,n,uv1,tint,spec,emit); this.vtx(p2,n,uv2,tint,spec,emit); this.vtx(p3,n,uv3,tint,spec,emit);
       }
-      quad(a, b, c, d, tileId, tint = [1,1,1], spec = 0.2, emit = 0.0) {
+      quad(a, b, c, d, tileId, tint=[1,1,1], spec=0.2, emit=0) {
         const [u0,v0,u1,v1] = tileUV(tileId);
-        this.tri(a, b, c, [u0,v1],[u1,v1],[u1,v0], tint, spec, emit);
-        this.tri(a, c, d, [u0,v1],[u1,v0],[u0,v0], tint, spec, emit);
+        this.triFlat(a,b,c,[u0,v1],[u1,v1],[u1,v0],tint,spec,emit);
+        this.triFlat(a,c,d,[u0,v1],[u1,v0],[u0,v0],tint,spec,emit);
       }
-      box(cx, cy, cz, sx, sy, sz, tileId, tint = [1,1,1], spec = 0.2, emit = 0.0, topTile = tileId) {
-        const x0=cx-sx/2, x1=cx+sx/2, y0=cy-sy/2, y1=cy+sy/2, z0=cz-sz/2, z1=cz+sz/2;
-        this.quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1], tileId, tint, spec, emit);
-        this.quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0], tileId, tint, spec, emit);
-        this.quad([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0], topTile, tint, spec*0.5, emit*0.3);
-        this.quad([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1], tileId, tint, 0.0, 0.0);
-        this.quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1], tileId, tint, spec, emit);
-        this.quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0], tileId, tint, spec, emit);
+      box(cx, cy, cz, sx, sy, sz, tileId, tint=[1,1,1], spec=0.2, emit=0, topTile=tileId) {
+        const x0=cx-sx/2,x1=cx+sx/2,y0=cy-sy/2,y1=cy+sy/2,z0=cz-sz/2,z1=cz+sz/2;
+        this.quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],tileId,tint,spec,emit);
+        this.quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],tileId,tint,spec,emit);
+        this.quad([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],topTile,tint,spec*0.6,emit*0.3);
+        this.quad([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],tileId,tint,0,0);
+        this.quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],tileId,tint,spec,emit);
+        this.quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],tileId,tint,spec,emit);
       }
-      cyl(cx, y0, cz, rB, rT, h, segs, tileId, tint = [1,1,1], spec = 0.2, emit = 0.0) {
-        const y1 = y0 + h;
+      /* Smooth-normal ellipsoid / sphere (organic human heads, shoulders, helicopter hulls, rounded canopies) */
+      sphere(cx, cy, cz, rx, ry, rz, latS=10, lonS=14, tileId=T.SMOOTH, tint=[1,1,1], spec=0.25, emit=0) {
         const [u0,v0,u1,v1] = tileUV(tileId);
-        for (let i = 0; i < segs; i++) {
-          const a0 = (i/segs)*Math.PI*2, a1 = ((i+1)/segs)*Math.PI*2;
-          const b0=[cx+Math.cos(a0)*rB,y0,cz+Math.sin(a0)*rB];
-          const b1=[cx+Math.cos(a1)*rB,y0,cz+Math.sin(a1)*rB];
-          const t0=[cx+Math.cos(a0)*rT,y1,cz+Math.sin(a0)*rT];
-          const t1=[cx+Math.cos(a1)*rT,y1,cz+Math.sin(a1)*rT];
-          this.quad(b1, b0, t0, t1, tileId, tint, spec, emit);
-          if (rT > 0.02) this.tri([cx,y1,cz], t1, t0, [(u0+u1)/2,(v0+v1)/2],[u1,v0],[u0,v0], tint, spec, emit);
+        const uvC = [(u0+u1)/2, (v0+v1)/2];
+        for (let i = 0; i < latS; i++) {
+          const p0 = (i/latS)*Math.PI, p1 = ((i+1)/latS)*Math.PI;
+          for (let j = 0; j < lonS; j++) {
+            const t0 = (j/lonS)*Math.PI*2, t1 = ((j+1)/lonS)*Math.PI*2;
+            const pt = (p, t) => {
+              const nx = Math.sin(p)*Math.cos(t), ny = Math.cos(p), nz = Math.sin(p)*Math.sin(t);
+              return { p: [cx+nx*rx, cy+ny*ry, cz+nz*rz], n: [nx, ny, nz] };
+            };
+            const a = pt(p0, t0), b = pt(p1, t0), c = pt(p1, t1), d = pt(p0, t1);
+            this.vtx(a.p,a.n,uvC,tint,spec,emit); this.vtx(b.p,b.n,uvC,tint,spec,emit); this.vtx(c.p,c.n,uvC,tint,spec,emit);
+            this.vtx(a.p,a.n,uvC,tint,spec,emit); this.vtx(c.p,c.n,uvC,tint,spec,emit); this.vtx(d.p,d.n,uvC,tint,spec,emit);
+          }
         }
       }
-      ring(cx, y, cz, rIn, rOut, segs, tint = [1,1,1], emit = 0.8) {
+      /* Smooth-normal tapered cylinder / limb (realistic human arms, legs, waist, fuselage tail) */
+      limb(cx, y0, cz, rB, rT, h, segs=12, tileId=T.SMOOTH, tint=[1,1,1], spec=0.2, emit=0) {
+        const y1 = y0 + h;
+        const [u0,v0,u1,v1] = tileUV(tileId);
+        const uvC = [(u0+u1)/2, (v0+v1)/2];
         for (let i = 0; i < segs; i++) {
           const a0 = (i/segs)*Math.PI*2, a1 = ((i+1)/segs)*Math.PI*2;
-          const p0=[cx+Math.cos(a0)*rIn,y,cz+Math.sin(a0)*rIn];
-          const p1=[cx+Math.cos(a1)*rIn,y,cz+Math.sin(a1)*rIn];
-          const q0=[cx+Math.cos(a0)*rOut,y,cz+Math.sin(a0)*rOut];
-          const q1=[cx+Math.cos(a1)*rOut,y,cz+Math.sin(a1)*rOut];
-          this.quad(p0, p1, q1, q0, T.CAR, tint, 0.2, emit);
+          const n0 = [Math.cos(a0), 0, Math.sin(a0)], n1 = [Math.cos(a1), 0, Math.sin(a1)];
+          const b0=[cx+n0[0]*rB,y0,cz+n0[2]*rB], b1=[cx+n1[0]*rB,y0,cz+n1[2]*rB];
+          const t0=[cx+n0[0]*rT,y1,cz+n0[2]*rT], t1=[cx+n1[0]*rT,y1,cz+n1[2]*rT];
+          this.vtx(b1,n1,uvC,tint,spec,emit); this.vtx(b0,n0,uvC,tint,spec,emit); this.vtx(t0,n0,uvC,tint,spec,emit);
+          this.vtx(b1,n1,uvC,tint,spec,emit); this.vtx(t0,n0,uvC,tint,spec,emit); this.vtx(t1,n1,uvC,tint,spec,emit);
+          if (rT > 0.01) this.triFlat([cx,y1,cz], t1, t0, uvC, uvC, uvC, tint, spec, emit);
+        }
+      }
+      /* Pitched hip roof (for realistic colonial houses!) */
+      hipRoof(cx, y0, cz, sx, h, sz, tileId=T.ROOF, tint=[1,1,1]) {
+        const x0=cx-sx/2, x1=cx+sx/2, z0=cz-sz/2, z1=cz+sz/2;
+        const rX = sx * 0.24;
+        const top0 = [cx - rX, y0 + h, cz], top1 = [cx + rX, y0 + h, cz];
+        const [u0,v0,u1,v1] = tileUV(tileId);
+        this.quad([x0,y0,z1],[x1,y0,z1],top1,top0,tileId,tint,0.12);
+        this.quad([x1,y0,z0],[x0,y0,z0],top0,top1,tileId,tint,0.12);
+        this.triFlat([x1,y0,z1],[x1,y0,z0],top1,[u0,v1],[u1,v1],[(u0+u1)/2,v0],tint,0.12);
+        this.triFlat([x0,y0,z0],[x0,y0,z1],top0,[u0,v1],[u1,v1],[(u0+u1)/2,v0],tint,0.12);
+      }
+      ring(cx, y, cz, rIn, rOut, segs, tint=[1,1,1], emit=0.8) {
+        for (let i = 0; i < segs; i++) {
+          const a0=(i/segs)*Math.PI*2, a1=((i+1)/segs)*Math.PI*2;
+          this.quad(
+            [cx+Math.cos(a0)*rIn,y,cz+Math.sin(a0)*rIn],
+            [cx+Math.cos(a1)*rIn,y,cz+Math.sin(a1)*rIn],
+            [cx+Math.cos(a1)*rOut,y,cz+Math.sin(a1)*rOut],
+            [cx+Math.cos(a0)*rOut,y,cz+Math.sin(a0)*rOut], T.SMOOTH, tint, 0.2, emit
+          );
         }
       }
       build(gl) {
         const arr = new Float32Array(this.v);
-        const buf = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
         gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
         return { buf, count: arr.length / 13 };
       }
     }
 
     /* =========================================================================
-       2. GEOGRAPHY: LA SERENA + PENÍNSULA DE COQUIMBO + EXPANSIÓN ELQUI
+       3. GEOGRAPHY & 4 SELECTABLE REALISTIC CHARACTERS + SIMS LIFE SYSTEM
     ========================================================================= */
     function coastX(z) {
       const bay = Math.sin(z * 0.042) * 4.5;
       const pen = 28 * Math.exp(-Math.pow((z - 62) / 23, 2));
       return -14 + bay - pen;
     }
-
     function getGroundY(x, z) {
       const cx = coastX(z);
       if (x < cx - 3.5) return 0.0;
-      const shore = Math.min(1, Math.max(0, (x - (cx - 3.5)) / 7.5));
-      let y = 0.75 * shore;
-      // Cerro El Vigía (Cruz del Tercer Milenio)
-      y += 10.5 * Math.exp(-((x + 15) ** 2 + (z - 60) ** 2) / 260);
-      // Fuerte Lambert bluff
-      y += 2.6 * Math.exp(-((x + 23) ** 2 + (z - 39) ** 2) / 75);
-      // Eastern foothills & Valle del Elqui
-      if (x > 78) {
-        const t = Math.min(1, (x - 78) / 40);
-        y += t * 7.2 + Math.sin(z * 0.08) * 2.4 * t;
-      }
-      y += 6.2 * Math.exp(-((x - 114) ** 2 + (z + 20) ** 2) / 180);
+      const sh = Math.min(1, Math.max(0, (x - (cx - 3.5)) / 7.5));
+      let y = 0.75 * sh;
+      // Terraza elevada de Vista Hermosa (Av. Gabriel González Videla / Mirador hacia la bahía)
+      y += 4.2 * Math.exp(-((x - 66)**2 / 240 + (z - 4)**2 / 340));
+      y += 10.5 * Math.exp(-((x + 15)**2 + (z - 60)**2) / 260); // Cerro El Vigía (Coquimbo)
+      y += 2.6 * Math.exp(-((x + 23)**2 + (z - 39)**2) / 75);   // Fuerte Lambert
+      if (x > 84) { const t = Math.min(1, (x - 84)/36); y += t*7.5 + Math.sin(z*0.08)*2.5*t; }
+      y += 6.2 * Math.exp(-((x - 114)**2 + (z + 20)**2) / 180); // Observatorio Elqui
       return y;
     }
-
     function getZoneName(x, z) {
-      if (x > 84) return 'Valle del Elqui · Ruta Estelar';
-      if (z > 16) {
-        if (Math.hypot(x + 15, z - 60) < 22) return 'Cerro El Vigía · Coquimbo';
-        if (z > 74) return 'Guayacán · Coquimbo';
-        return 'Barrio Inglés · Coquimbo';
-      }
-      if (x < 7) return 'Avenida del Mar · La Serena';
-      if (z < -50 && x < 34) return 'Jardín Japonés · La Serena';
-      return 'Centro Histórico · La Serena';
+      if (x > 86) return 'Valle del Elqui · Cielos Australes';
+      if (z > 24) return Math.hypot(x+15,z-60)<22 ? 'Cerro El Vigía · Coquimbo' : (z>74 ? 'Guayacán · Coquimbo' : 'Barrio Inglés · Coquimbo');
+      if (z > -16 && x >= 48) return 'Vista Hermosa · La Serena';
+      if (z > -16 && x >= 14 && x < 48) return 'Pampa Baja · La Serena';
+      return x < 12 ? 'Avenida del Mar · La Serena' : 'Centro de La Serena';
     }
 
-    /* =========================================================================
-       3. MULTI-STAGE GTA V MISSIONS & STATE
-    ========================================================================= */
-    const STORE_KEY = 'gta_serena_coquimbo_v2';
+    const SECTORS = [
+      { id: 'avmar', name: '🌊 Av. del Mar', x: -4.5, z: -38 },
+      { id: 'pampa', name: '🏘️ Pampa Baja', x: 30, z: 4 },
+      { id: 'vista', name: '🌄 Vista Hermosa', x: 64, z: 4 },
+      { id: 'centro', name: '🏛️ Centro La Serena', x: 46, z: -42 },
+      { id: 'coquimbo', name: '⚓ Coquimbo', x: 6, z: 54 }
+    ];
+
+    const CHARACTER_PRESETS = [
+      { id: 'mateo', name: 'Mateo Silva', role: 'Arquitecto Costero (+15% $CLP)', emoji: '🕶️', skin: '#e0ad8c', hair: '#211915', top: '#1e4b5e', pants: '#1c2430', hairStyle: 'short', bodySlim: 1.0 },
+      { id: 'valentina', name: 'Valentina Rojas', role: 'Piloto de Drone (+20% Vuelo)', emoji: '✈️', skin: '#e7bc9e', hair: '#3b2418', top: '#8c283e', pants: '#1e222b', hairStyle: 'long', bodySlim: 0.88 },
+      { id: 'sebastian', name: 'Sebastián Cruz', role: 'Surfista de Av. del Mar (+20% Energía)', emoji: '🏄', skin: '#d89d76', hair: '#b88e4b', top: '#1f8a8e', pants: '#2c3e50', hairStyle: 'wavy', bodySlim: 0.96 },
+      { id: 'isidora', name: 'Isidora Morales', role: 'Cronista del Elqui (+20% Social/XP)', emoji: '✨', skin: '#ecc6aa', hair: '#1d181a', top: '#d8c29d', pants: '#2d2624', hairStyle: 'bun', bodySlim: 0.86 }
+    ];
+
+    const LIFE_SPOTS = [
+      { id: 'home', name: 'Tu Depto en Av. del Mar', x: 3, z: -28, icon: '🏡', action: 'Descansar en tu Depto (+100% Energía, +25% Diversión)', effect: { en: 100, di: 25 } },
+      { id: 'pampa_almacen', name: 'Almacén & Café Pampa Baja', x: 32, z: 8, icon: '🥐', action: 'Desayuno en Pampa Baja (+55% Hambre, +25% Social)', effect: { ha: 55, so: 25 } },
+      { id: 'vista_mirador', name: 'Mirador Vista Hermosa', x: 66, z: 6, icon: '🌄', action: 'Admirar el atardecer desde Vista Hermosa (+50% Diversión, +25% Energía)', effect: { di: 50, en: 25 } },
+      { id: 'beach', name: 'Paseo Costero Av. del Mar', x: -10, z: -26, icon: '🍔', action: 'Empanada de Queso Camarón en la playa (+55% Hambre, +20% Diversión)', effect: { ha: 55, di: 20 } },
+      { id: 'cafe', name: 'Café del Puerto (Barrio Inglés)', x: 16, z: 50, icon: '☕', action: 'Tomar Café en Barrio Inglés (+45% Hambre, +30% Energía, +20% Social)', effect: { ha: 45, en: 30, so: 20 } },
+      { id: 'jardin', name: 'Jardín Japonés', x: 22, z: -58, icon: '🌸', action: 'Relajarse frente al estanque (+45% Diversión, +25% Energía)', effect: { di: 45, en: 25 } }
+    ];
 
     const DEFAULT_MISSIONS = [
       {
-        id: 'gta1', titulo: 'Bienvenida en el Faro', ciudad: 'La Serena', npc: 'Sofía (Contacto Costero)',
-        icono: '🗼', xp: 240, cash: 45000,
+        id: 'v1', titulo: 'Ruta Barrial: Av. del Mar a Pampa Baja', ciudad: 'Pampa Baja · La Serena', npc: 'Sofía · Contacto Costero',
+        icono: '🏘️', xp: 280, cash: 65000,
         steps: [
-          { label: 'Habla con Sofía frente al Faro Monumental', x: -8, z: -42, type: 'talk',
-            story: '“Bienvenido a La Serena. Antes de recorrer la ciudad, toma el Deportivo Costero estacionado en Av. del Mar (pulsa [F]) y lleva este sobre colonial al Archivero en la Plaza de Armas.”' },
-          { label: 'Conduce o camina por Av. Francisco de Aguirre hasta la Plaza de Armas', x: 46, z: -42, type: 'reach' }
+          { label: 'Habla con Sofía en el paseo de Avenida del Mar', x: -8, z: -38, type: 'talk',
+            story: '“Recorre el paseo costero de Avenida del Mar, sube por Av. Cuatro Esquinas hasta los pasajes de Pampa Baja y entrega el encargo en el Almacén del barrio.”' },
+          { label: 'Llega a Av. Cuatro Esquinas con Pampa Baja', x: 30, z: 4, type: 'reach' },
+          { label: 'Sube hasta el Mirador de Vista Hermosa', x: 66, z: 6, type: 'reach' }
         ]
       },
       {
-        id: 'gta2', titulo: 'Carrera Costera: Av. del Mar', ciudad: 'La Serena', npc: 'Lucas (Piloto Urbano)',
-        icono: '🏎️', xp: 320, cash: 75000,
+        id: 'v2', titulo: 'Sobrevuelo: Vista Hermosa a Coquimbo', ciudad: 'Vista Hermosa · Coquimbo', npc: 'Piloto Tomás · Vista Hermosa',
+        icono: '🚁', xp: 360, cash: 95000,
         steps: [
-          { label: 'Habla con Lucas en Av. del Mar para iniciar el circuito costero', x: -4, z: -22, type: 'talk',
-            story: '“¿Crees que conoces la costanera? Pasa por los 4 puntos de control frente a la playa hasta Peñuelas antes de que caiga la camanchaca. Mejor hazlo en auto ([F]).”' },
-          { label: 'Checkpoint 1/3 — Sector Cuatro Esquinas', x: -4, z: -4, type: 'reach' },
-          { label: 'Checkpoint 2/3 — Sector Peñuelas', x: -2, z: 16, type: 'reach' },
-          { label: 'Meta — Entrada Norte de Coquimbo', x: 4, z: 36, type: 'reach' }
+          { label: 'Conversa con Tomás en el Mirador de Vista Hermosa', x: 64, z: 2, type: 'talk',
+            story: '“Desde Vista Hermosa ves toda la ciudad. Llama a tu Helicóptero o Drone Gigante (botones arriba), sube a 35m y vuela directo sobre la Cruz del Tercer Milenio.”' },
+          { label: 'Sobrevuela la cumbre de la Cruz del Tercer Milenio', x: -15, z: 60, type: 'reach' }
         ]
       },
       {
-        id: 'gta3', titulo: 'Noche de Camanchaca (Piratas 1680)', ciudad: 'Coquimbo', npc: 'Capitán Morgana',
-        icono: '🏴‍☠️', xp: 360, cash: 95000,
+        id: 'v3', titulo: 'Vida Colonial: Centro de La Serena', ciudad: 'Centro · La Serena', npc: 'Don Alberto',
+        icono: '🏛️', xp: 320, cash: 75000,
         steps: [
-          { label: 'Reúnete con Morgana en los adoquines del Barrio Inglés', x: 6, z: 58, type: 'talk',
-            story: '“El corsario Bartolomé Sharp dejó una clave en 1680. Inspecciona el Galeón en el muelle de madera y lleva la señal luminosa hasta los cañones de Fuerte Lambert.”' },
-          { label: 'Inspecciona el Muelle del Galeón Corsario', x: -16, z: 46, type: 'reach' },
-          { label: 'Activa la señal en Fuerte Lambert', x: -22, z: 39, type: 'reach' }
+          { label: 'Saluda a Don Alberto en la Plaza de Armas', x: 46, z: -42, type: 'talk',
+            story: '“El Centro de La Serena guarda siglos de historia: visita la Iglesia de San Francisco, pasa por La Recova y relájate en el Jardín Japonés.”' },
+          { label: 'Visita Iglesia de San Francisco', x: 38, z: -24, type: 'reach' },
+          { label: 'Visita La Recova', x: 54, z: -58, type: 'reach' }
         ]
       },
       {
-        id: 'gta4', titulo: 'Los Túneles de San Francisco', ciudad: 'La Serena', npc: 'Don Alberto (Archivero)',
-        icono: '🕯️', xp: 300, cash: 65000,
+        id: 'v4', titulo: 'Corsarios en el Barrio Inglés', ciudad: 'Coquimbo', npc: 'Capitán Morgana',
+        icono: '⚓', xp: 380, cash: 110000,
         steps: [
-          { label: 'Escucha el misterio en la Iglesia de San Francisco', x: 38, z: -24, type: 'talk',
-            story: '“Dicen que un pasadizo secreto unía San Francisco con La Recova y el Jardín Japonés para escapar de piratas. Recorre los 2 puntos y registra las coordenadas.”' },
-          { label: 'Revisa los arcos de La Recova', x: 54, z: -58, type: 'reach' },
-          { label: 'Cruza el puente del Jardín Japonés', x: 22, z: -58, type: 'reach' }
+          { label: 'Reúnete con Morgana en el Barrio Inglés', x: 6, z: 58, type: 'talk',
+            story: '“Inspecciona el Galeón Pirata de 1680 en la bahía con tu Drone Gigante y aterriza en Fuerte Lambert.”' },
+          { label: 'Pasa sobre el Galeón Pirata en la Bahía', x: -24, z: 34, type: 'reach' },
+          { label: 'Llega a Fuerte Lambert', x: -22, z: 39, type: 'reach' }
         ]
       },
       {
-        id: 'gta5', titulo: 'Cumbre de Dos Ciudades', ciudad: 'Coquimbo', npc: 'Vigía del Cerro El Vigía',
-        icono: '✝️', xp: 380, cash: 110000,
+        id: 'v5', titulo: 'Vuelo Estelar al Valle del Elqui', ciudad: 'Valle del Elqui', npc: 'Astrónoma del Valle',
+        icono: '✦', xp: 540, cash: 195000,
         steps: [
-          { label: 'Sube el cerro hasta la base de la Cruz del Tercer Milenio', x: -15, z: 60, type: 'talk',
-            story: '“Desde aquí dominas toda la bahía de Coquimbo y La Serena. Baja luego hacia la Iglesia Metálica de Guayacán para completar el circuito portuario.”' },
-          { label: 'Llega a la Iglesia Metálica de Guayacán (1889)', x: 8, z: 85, type: 'reach' }
-        ]
-      },
-      {
-        id: 'gta6', titulo: 'Local Aliado: Café del Puerto (Demo)', ciudad: 'Coquimbo', npc: 'Barista Mateo · Sponsor',
-        icono: '☕', xp: 200, cash: 50000,
-        sponsorCoupon: 'SERENA3D-2X1 (Demostración de negocio local patrocinado)',
-        steps: [
-          { label: 'Visita el Café del Puerto en el Barrio Inglés', x: 16, z: 50, type: 'talk',
-            story: '“Así monetizas tu mundo abierto: cafeterías y restaurantes pagan mensualidad por ser un local 3D real en el mapa. El jugador obtiene un cupón real y el local recibe clientes.”' }
-        ]
-      },
-      {
-        id: 'gta7', titulo: 'Expansión: Observatorio del Elqui', ciudad: 'Valle del Elqui', npc: 'Astrónoma del Valle',
-        icono: '✦', xp: 520, cash: 180000,
-        steps: [
-          { label: 'Conduce hacia el Este por la ruta al Valle del Elqui hasta el Observatorio', x: 114, z: -20, type: 'talk',
-            story: '“¡Llegaste a los cielos más limpios del planeta! Desde el Editor 3D puedes seguir integrando Vicuña, Montegrande, Pisco Elqui y cualquier lugar real de Chile.”' }
+          { label: 'Vuela hacia el Este hasta el Observatorio del Valle del Elqui', x: 114, z: -20, type: 'talk',
+            story: '“¡Vuelo completado! Desde tu Drone Gigante admiras toda la conurbación La Serena–Coquimbo hasta el Valle del Elqui.”' }
         ]
       }
     ];
 
+    const STORE_KEY = 'serena_sims_gta_flight_v1';
     const DEFAULT_STATE = {
-      avatar: { nombre: 'Viajero', piel: '#e6b89c', cabello: '#231b16', chaqueta: '#1b4f62', pantalon: '#1a222d', sombrero: 'sombrero' },
-      carColor: '#d6332c',
-      elquiActivo: false,
-      xp: 0, cash: 120000, sp: 1,
-      skills: { velocidad: 0, radar: 0, ingresos: 0 },
-      owned: { pase: false, turbo: false },
+      charId: 'mateo',
+      customName: 'Mateo Silva',
+      skin: '#e0ad8c', hair: '#211915', top: '#1e4b5e', pants: '#1c2430',
+      elquiActivo: true,
+      xp: 0, cash: 150000,
+      needs: { en: 92, ha: 86, di: 80, so: 75 },
+      homeUpgrades: { cama: false, cafetera: false, helipuerto: false },
+      friends: { 'Sofía': 20, 'Morgana': 15, 'Don Alberto': 10, 'Barista Mateo': 25 },
       completed: [],
-      missions: DEFAULT_MISSIONS,
       customProps: []
     };
 
@@ -729,7 +695,7 @@
         const raw = localStorage.getItem(STORE_KEY);
         if (raw) {
           const p = JSON.parse(raw);
-          return { ...DEFAULT_STATE, ...p, avatar: { ...DEFAULT_STATE.avatar, ...(p.avatar||{}) }, skills: { ...DEFAULT_STATE.skills, ...(p.skills||{}) } };
+          return { ...DEFAULT_STATE, ...p, needs: { ...DEFAULT_STATE.needs, ...(p.needs||{}) }, homeUpgrades: { ...DEFAULT_STATE.homeUpgrades, ...(p.homeUpgrades||{}) }, friends: { ...DEFAULT_STATE.friends, ...(p.friends||{}) } };
         }
       } catch {}
       return structuredClone(DEFAULT_STATE);
@@ -737,17 +703,22 @@
     let state = loadState();
     function saveState() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {} }
 
+    function currentPreset() { return CHARACTER_PRESETS.find((c) => c.id === state.charId) || CHARACTER_PRESETS[0]; }
     function calcLvl(xp) {
       let lvl = 1, need = 220, acc = 0;
       while (xp >= acc + need && lvl < 30) { acc += need; lvl++; need = Math.round(need * 1.25); }
-      return { lvl, pct: Math.min(100, Math.round(((xp - acc) / need) * 100)) };
+      return lvl;
     }
-
+    function moodInfo() {
+      const avg = (state.needs.en + state.needs.ha + state.needs.di + state.needs.so) / 4;
+      if (avg >= 72) return { label: '◆ Inspirado (+25% XP)', color: '#4be37b', rgb: [0.28, 0.94, 0.48], mult: 1.25 };
+      if (avg >= 42) return { label: '◆ Normal', color: '#f5b942', rgb: [0.96, 0.78, 0.28], mult: 1.0 };
+      return { label: '◆ Cansado (Come/Descansa)', color: '#f06672', rgb: [0.96, 0.34, 0.38], mult: 0.85 };
+    }
     function fmtCLP(n) { return '$' + Math.round(n).toLocaleString('es-CL'); }
 
-    /* Web Audio Synth (engine hum + UI chimes + mission passed fanfare) */
     let soundOn = true, actx = null;
-    function sfx(freq, dur = 0.16, vol = 0.06, type = 'triangle') {
+    function sfx(freq, dur=0.16, vol=0.055, type='sine') {
       if (!soundOn) return;
       try {
         if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
@@ -762,561 +733,550 @@
 
     let toastT = null;
     function toast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg; el.classList.add('show');
-      clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2600);
+      const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
+      clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2700);
     }
-
-    let passedT = null;
-    function showPassedBanner(title, sub) {
+    let passT = null;
+    function showPassed(t, s) {
       const b = document.getElementById('passed-banner');
-      document.getElementById('passed-title').textContent = title;
-      document.getElementById('passed-sub').textContent = sub;
+      document.getElementById('passed-title').textContent = t;
+      document.getElementById('passed-sub').textContent = s;
       b.classList.add('show');
-      [392, 493.88, 587.33, 783.99].forEach((f, i) => setTimeout(() => sfx(f, 0.38, 0.07, 'sine'), i * 95));
-      clearTimeout(passedT); passedT = setTimeout(() => b.classList.remove('show'), 3600);
+      [392, 494, 587, 784].forEach((f, i) => setTimeout(() => sfx(f, 0.34, 0.06), i * 90));
+      clearTimeout(passT); passT = setTimeout(() => b.classList.remove('show'), 3400);
     }
 
     /* =========================================================================
-       4. WEBGL CONTEXT & 3 SHADERS (SKY DOME, ANIMATED OCEAN, TEXTURED WORLD)
+       4. WEBGL SHADERS (SKY DOME + ANIMATED PACIFIC OCEAN + SMOOTH PBR-LIKE WORLD)
     ========================================================================= */
     const glCanvas = document.getElementById('gl-canvas');
     const hudCanvas = document.getElementById('hud-canvas');
     const hudCtx = hudCanvas.getContext('2d');
     const gl = glCanvas.getContext('webgl', { antialias: true, alpha: false });
-    if (!gl) {
-      document.body.innerHTML = '<div style="padding:32px;color:#fff;font-family:sans-serif"><h2>WebGL requerido</h2><p>Activa aceleración de gráficos en tu navegador para correr el mundo 3D.</p></div>';
-      throw new Error('No WebGL');
-    }
+    if (!gl) { document.body.innerHTML = '<div style="padding:28px;color:#fff">WebGL no disponible</div>'; throw new Error('No WebGL'); }
 
     function mkProg(vs, fs) {
-      const compile = (t, s) => {
-        const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh);
-        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
-        return sh;
-      };
-      const p = gl.createProgram();
-      gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
-      gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
-      gl.linkProgram(p);
-      return p;
+      const cp = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); return sh; };
+      const p = gl.createProgram(); gl.attachShader(p, cp(gl.VERTEX_SHADER, vs)); gl.attachShader(p, cp(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); return p;
     }
 
-    // SHADER 1: Atmospheric Sky Dome (gradient + glowing Sun/Moon + stars)
     const skyProg = mkProg(
-      `attribute vec3 aPos;
-       uniform mat4 uVP;
-       varying vec3 vDir;
-       void main() {
-         vDir = normalize(aPos);
-         vec4 p = uVP * vec4(aPos, 1.0);
-         gl_Position = p.xyww;
-       }`,
-      `precision mediump float;
-       varying vec3 vDir;
-       uniform vec3 uZenith;
-       uniform vec3 uHorizon;
-       uniform vec3 uSunDir;
-       uniform vec3 uSunCol;
-       uniform float uNight;
-       float hash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
-       void main() {
-         vec3 d = normalize(vDir);
-         float h = clamp(d.y * 1.45, 0.0, 1.0);
-         vec3 col = mix(uHorizon, uZenith, pow(h, 0.65));
-         float sDot = max(dot(d, normalize(uSunDir)), 0.0);
-         col += uSunCol * pow(sDot, 16.0) * 0.45;
-         col += uSunCol * smoothstep(0.996, 0.9992, sDot) * 1.35;
-         if (uNight > 0.25 && d.y > 0.08) {
-           vec3 cell = floor(d * 180.0);
-           float st = step(0.994, hash(cell)) * uNight * smoothstep(0.08, 0.35, d.y);
-           col += vec3(1.0, 0.96, 0.85) * st;
+      `attribute vec3 aPos; uniform mat4 uVP; varying vec3 vDir;
+       void main(){ vDir=normalize(aPos); vec4 p=uVP*vec4(aPos,1.0); gl_Position=p.xyww; }`,
+      `precision mediump float; varying vec3 vDir;
+       uniform vec3 uZen, uHor, uSunDir, uSunCol; uniform float uNight;
+       float hash(vec3 p){ return fract(sin(dot(p,vec3(12.989,78.233,37.719)))*43758.5453); }
+       void main(){
+         vec3 d=normalize(vDir); float h=clamp(d.y*1.45,0.0,1.0);
+         vec3 col=mix(uHor,uZen,pow(h,0.65));
+         float s=max(dot(d,normalize(uSunDir)),0.0);
+         col+=uSunCol*pow(s,16.0)*0.48 + uSunCol*smoothstep(0.996,0.9992,s)*1.35;
+         if(uNight>0.25 && d.y>0.08){
+           float st=step(0.994,hash(floor(d*180.0)))*uNight*smoothstep(0.08,0.35,d.y);
+           col+=vec3(1.0,0.96,0.85)*st;
          }
-         gl_FragColor = vec4(col, 1.0);
+         gl_FragColor=vec4(col,1.0);
        }`
     );
 
-    // SHADER 2: Animated Pacific Ocean with Blinn-Phong Sun Reflection & Foam
     const waterProg = mkProg(
-      `attribute vec3 aPos;
-       uniform mat4 uVP;
-       uniform float uTime;
-       varying vec3 vW;
-       varying float vWave;
-       void main() {
-         vec3 p = aPos;
-         float w = sin(p.x * 0.22 + uTime * 1.9) * 0.14 + cos(p.z * 0.18 - uTime * 1.4) * 0.12;
-         p.y += w;
-         vW = p; vWave = w;
-         gl_Position = uVP * vec4(p, 1.0);
+      `attribute vec3 aPos; uniform mat4 uVP; uniform float uTime; varying vec3 vW;
+       void main(){
+         vec3 p=aPos; p.y+=sin(p.x*0.22+uTime*1.9)*0.14+cos(p.z*0.18-uTime*1.4)*0.12;
+         vW=p; gl_Position=uVP*vec4(p,1.0);
        }`,
-      `precision mediump float;
-       varying vec3 vW;
-       varying float vWave;
-       uniform vec3 uCamPos;
-       uniform vec3 uSunDir;
-       uniform vec3 uSunCol;
-       uniform vec3 uDeepCol;
-       uniform vec3 uShallowCol;
-       uniform vec3 uFogCol;
-       uniform float uFogD;
-       uniform float uTime;
-       void main() {
-         float nx = cos(vW.x * 0.45 + uTime * 2.2) * 0.14 + sin(vW.z * 0.35 - uTime * 1.7) * 0.08;
-         float nz = sin(vW.z * 0.42 - uTime * 1.8) * 0.14;
-         vec3 N = normalize(vec3(nx, 1.0, nz));
-         vec3 V = normalize(uCamPos - vW);
-         vec3 L = normalize(uSunDir);
-         vec3 H = normalize(L + V);
-         float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
-         float spec = pow(max(dot(N, H), 0.0), 90.0) * 1.35;
-         float bayX = -14.0 + sin(vW.z * 0.042) * 4.5 - 28.0 * exp(-pow((vW.z - 62.0) / 23.0, 2.0));
-         float nearShore = smoothstep(-22.0, -3.5, vW.x - bayX);
-         float foam = smoothstep(-6.0, -2.5, vW.x - bayX) * (0.55 + 0.45 * sin(vW.z * 0.6 + uTime * 3.2));
-         vec3 base = mix(uDeepCol, uShallowCol, nearShore * 0.75 + fres * 0.35);
-         base = mix(base, vec3(0.92, 0.96, 0.98), clamp(foam * 0.55, 0.0, 0.65));
-         vec3 lit = base + uSunCol * spec + uSunCol * max(dot(N, L), 0.0) * 0.14;
-         float dist = length(uCamPos - vW);
-         float fogF = clamp(1.0 - exp(-dist * uFogD), 0.0, 0.92);
-         gl_FragColor = vec4(mix(lit, uFogCol, fogF), 1.0);
+      `precision mediump float; varying vec3 vW;
+       uniform vec3 uCam, uSunDir, uSunCol, uDeep, uShal, uFog; uniform float uFogD, uTime;
+       void main(){
+         vec3 N=normalize(vec3(cos(vW.x*0.45+uTime*2.1)*0.14, 1.0, sin(vW.z*0.42-uTime*1.8)*0.14));
+         vec3 V=normalize(uCam-vW), L=normalize(uSunDir), H=normalize(L+V);
+         float fres=pow(1.0-max(dot(N,V),0.0),3.0);
+         float spec=pow(max(dot(N,H),0.0),92.0)*1.4;
+         float bayX=-14.0+sin(vW.z*0.042)*4.5-28.0*exp(-pow((vW.z-62.0)/23.0,2.0));
+         float near=smoothstep(-22.0,-3.5,vW.x-bayX);
+         float foam=smoothstep(-6.0,-2.5,vW.x-bayX)*(0.55+0.45*sin(vW.z*0.6+uTime*3.2));
+         vec3 base=mix(uDeep,uShal,near*0.75+fres*0.35);
+         base=mix(base,vec3(0.92,0.96,0.98),clamp(foam*0.55,0.0,0.65));
+         vec3 lit=base+uSunCol*spec+uSunCol*max(dot(N,L),0.0)*0.15;
+         float fogF=clamp(1.0-exp(-length(uCam-vW)*uFogD),0.0,0.92);
+         gl_FragColor=vec4(mix(lit,uFog,fogF),1.0);
        }`
     );
 
-    // SHADER 3: Textured Physically-Inspired World Shader
     const worldProg = mkProg(
-      `attribute vec3 aPos;
-       attribute vec3 aNorm;
-       attribute vec2 aUv;
-       attribute vec3 aTint;
-       attribute vec2 aSpecEmit;
-       uniform mat4 uMVP;
-       uniform mat4 uModel;
-       varying vec3 vNorm;
-       varying vec2 vUv;
-       varying vec3 vTint;
-       varying vec2 vSE;
-       varying vec3 vWorld;
-       void main() {
-         vec4 wp = uModel * vec4(aPos, 1.0);
-         vWorld = wp.xyz;
-         vNorm = normalize(mat3(uModel) * aNorm);
-         vUv = aUv; vTint = aTint; vSE = aSpecEmit;
-         gl_Position = uMVP * vec4(aPos, 1.0);
+      `attribute vec3 aPos, aNorm, aTint; attribute vec2 aUv, aSE;
+       uniform mat4 uMVP, uModel;
+       varying vec3 vN, vTint, vW; varying vec2 vUv, vSE;
+       void main(){
+         vec4 wp=uModel*vec4(aPos,1.0); vW=wp.xyz;
+         vN=normalize(mat3(uModel)*aNorm); vUv=aUv; vTint=aTint; vSE=aSE;
+         gl_Position=uMVP*vec4(aPos,1.0);
        }`,
-      `precision mediump float;
-       varying vec3 vNorm;
-       varying vec2 vUv;
-       varying vec3 vTint;
-       varying vec2 vSE;
-       varying vec3 vWorld;
-       uniform sampler2D uAtlas;
-       uniform vec3 uSunDir;
-       uniform vec3 uSunCol;
-       uniform vec3 uSkyCol;
-       uniform vec3 uGroundCol;
-       uniform vec3 uFogCol;
-       uniform float uFogD;
-       uniform vec3 uCamPos;
-       uniform float uNightBoost;
-       uniform float uExtraEmit;
-       void main() {
-         vec3 tex = texture2D(uAtlas, vUv).rgb * vTint;
-         vec3 N = normalize(vNorm);
-         vec3 L = normalize(uSunDir);
-         vec3 V = normalize(uCamPos - vWorld);
-         vec3 H = normalize(L + V);
-         float diff = max(dot(N, L), 0.0);
-         float spec = pow(max(dot(N, H), 0.0), 36.0) * vSE.x * 0.45;
-         vec3 hemi = mix(uGroundCol, uSkyCol, N.y * 0.5 + 0.5);
-         float emitAmt = vSE.y * (0.28 + uNightBoost * 0.95) + uExtraEmit;
-         vec3 lit = tex * (hemi * 0.62 + uSunCol * diff * 0.85) + uSunCol * spec + tex * emitAmt;
-         float dist = length(uCamPos - vWorld);
-         float fogF = clamp(1.0 - exp(-dist * uFogD), 0.0, 0.92);
-         gl_FragColor = vec4(mix(lit, uFogCol, fogF), 1.0);
+      `precision mediump float; varying vec3 vN, vTint, vW; varying vec2 vUv, vSE;
+       uniform sampler2D uAtlas; uniform vec3 uSunDir, uSunCol, uSky, uGrd, uFog, uCam;
+       uniform float uFogD, uNight, uEmit;
+       void main(){
+         vec3 tex=texture2D(uAtlas,vUv).rgb*vTint;
+         vec3 N=normalize(vN), L=normalize(uSunDir), V=normalize(uCam-vW), H=normalize(L+V);
+         float diff=max(dot(N,L),0.0);
+         float spec=pow(max(dot(N,H),0.0),42.0)*vSE.x*0.52;
+         vec3 hemi=mix(uGrd,uSky,N.y*0.5+0.5);
+         float em=vSE.y*(0.28+uNight*0.95)+uEmit;
+         vec3 lit=tex*(hemi*0.64+uSunCol*diff*0.84)+uSunCol*spec+tex*em;
+         float fogF=clamp(1.0-exp(-length(uCam-vW)*uFogD),0.0,0.92);
+         gl_FragColor=vec4(mix(lit,uFog,fogF),1.0);
        }`
     );
 
-    const atlasTex = createTextureAtlas(gl);
+    const atlasTex = createAtlas(gl);
 
-    // Sky Cube Mesh
     const skyBuf = (() => {
-      const s = 180, v = [];
-      const q = (a,b,c,d) => v.push(...a,...b,...c,...a,...c,...d);
+      const s=240, v=[]; const q=(a,b,c,d)=>v.push(...a,...b,...c,...a,...c,...d);
       q([-s,-s,s],[s,-s,s],[s,s,s],[-s,s,s]); q([s,-s,-s],[-s,-s,-s],[-s,s,-s],[s,s,-s]);
       q([-s,s,s],[s,s,s],[s,s,-s],[-s,s,-s]); q([-s,-s,-s],[s,-s,-s],[s,-s,s],[-s,-s,s]);
       q([s,-s,s],[s,-s,-s],[s,s,-s],[s,s,s]); q([-s,-s,-s],[-s,-s,s],[-s,s,s],[-s,s,-s]);
-      const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
-      return { buf, count: v.length / 3 };
+      const buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
+      return { buf, count: v.length/3 };
     })();
 
-    // Subdivided Pacific Ocean Plane
     const waterBuf = (() => {
-      const v = [], step = 4;
-      for (let x = -115; x < 12; x += step) {
-        for (let z = -100; z < 120; z += step) {
-          v.push(x,0.16,z, x,0.16,z+step, x+step,0.16,z+step, x,0.16,z, x+step,0.16,z+step, x+step,0.16,z);
-        }
-      }
-      const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
-      return { buf, count: v.length / 3 };
+      const v=[], step=4;
+      for (let x=-125; x<14; x+=step) for (let z=-105; z<125; z+=step)
+        v.push(x,0.16,z, x,0.16,z+step, x+step,0.16,z+step, x,0.16,z, x+step,0.16,z+step, x+step,0.16,z);
+      const buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
+      return { buf, count: v.length/3 };
     })();
 
     /* =========================================================================
-       5. DETAILED 3D ARCHITECTURE BUILDER (La Serena + Coquimbo)
+       5. SMOOTH ARCHITECTURAL WORLD + HELICOPTER + GIANT DRONE + REALISTIC HUMANS
     ========================================================================= */
-    function addPalm(m, x, z) {
+    function addSmoothPalm(m, x, z) {
       const y = getGroundY(x, z);
-      m.cyl(x, y, z, 0.34, 0.17, 5.2, 7, T.WOOD, [0.95,0.88,0.80], 0.05);
-      for (let i = 0; i < 7; i++) {
-        const a = (i / 7) * Math.PI * 2;
-        const lx = x + Math.cos(a) * 1.9, lz = z + Math.sin(a) * 1.9;
-        m.box(lx, y + 5.25, lz, 2.5, 0.24, 0.78, T.FOLIAGE, [0.9,1.0,0.9], 0.1);
-      }
+      m.limb(x, y, z, 0.30, 0.16, 5.4, 8, T.WOOD, [0.92,0.86,0.78], 0.08);
+      m.sphere(x, y + 5.6, z, 2.3, 0.95, 2.3, 6, 10, T.FOLIAGE, [0.85,1.0,0.85], 0.12);
+      m.sphere(x, y + 6.2, z, 1.5, 0.75, 1.5, 5, 8, T.FOLIAGE, [0.95,1.0,0.9], 0.12);
     }
 
-    function addLamp(m, x, z) {
+    function addColonial(m, x, z, w, h, d, tint=[1,0.96,0.9]) {
       const y = getGroundY(x, z);
-      m.cyl(x, y, z, 0.15, 0.10, 4.8, 6, T.METAL, [0.22,0.26,0.30], 0.5);
-      m.box(x, y + 4.95, z, 0.65, 0.65, 0.65, T.CAR, [1.0, 0.88, 0.52], 0.4, 0.95);
-    }
-
-    function addColonial(m, x, z, w, h, d, tint = [1, 0.96, 0.9]) {
-      const y = getGroundY(x, z);
-      m.box(x, y + h/2, z, w, h, d, T.COLONIAL, tint, 0.22, 0.32, T.ROOF);
-      // Overhanging terracotta roof + eaves
-      m.box(x, y + h + 0.35, z, w + 0.8, 0.72, d + 0.8, T.ROOF, [1,1,1], 0.12);
-      m.box(x, y + h + 0.85, z, w * 0.76, 0.55, d * 0.76, T.ROOF, [0.95,0.92,0.90], 0.12);
-    }
-
-    function addBarrioHouse(m, x, z, w, h, d, tint) {
-      const y = getGroundY(x, z);
-      m.box(x, y + h/2, z, w, h, d, T.BARRIO, tint, 0.24, 0.35, T.METAL);
-      // Upper wooden balcony ledge
-      m.box(x, y + h * 0.52, z - d/2 - 0.35, w + 0.2, 0.28, 0.8, T.WOOD, [0.9,0.85,0.8]);
-      m.box(x, y + h + 0.35, z, w + 0.5, 0.65, d + 0.5, T.METAL, [0.55,0.62,0.68], 0.45);
-    }
-
-    function addCoastalTower(m, x, z, w, h, d, tint = [0.96, 0.98, 1.0]) {
-      const y = getGroundY(x, z);
-      m.box(x, y + h/2, z, w, h, d, T.TOWER, tint, 0.75, 0.38, T.CONCRETE);
-      m.box(x, y + h + 0.4, z, w * 0.55, 0.8, d * 0.55, T.CONCRETE, [0.85,0.88,0.92], 0.2);
+      m.box(x, y + h/2, z, w, h, d, T.COLONIAL, tint, 0.22, 0.30, T.ROOF);
+      m.hipRoof(x, y + h, z, w + 0.9, 1.9, d + 0.9, T.ROOF);
     }
 
     function buildWorldMesh() {
-      const m = new TexMesh();
-
-      // 1) Textured Terrain
+      const m = new SmoothMesh();
       const step = 4;
-      for (let x = -56; x < 128; x += step) {
-        for (let z = -88; z < 108; z += step) {
-          const y00=getGroundY(x,z), y10=getGroundY(x+step,z), y01=getGroundY(x,z+step), y11=getGroundY(x+step,z+step);
-          const avg = (y00+y10+y01+y11)/4;
-          if (avg < 0.05) continue; // Ocean shader handles water!
-          const cx = coastX(z + step/2);
-          let tile = T.COBBLE, tint = [0.86, 0.88, 0.90];
-          if (x < cx + 6.5) { tile = T.SAND; tint = [1, 0.98, 0.92]; }
-          else if (x > 78 || avg > 3.0) { tile = T.ROCK; tint = [0.95, 0.92, 0.88]; }
-          else if (z < 14) { tile = T.COBBLE; tint = [0.88, 0.86, 0.82]; }
-          m.quad([x,y00,z],[x,y01,z+step],[x+step,y11,z+step],[x+step,y10,z], tile, tint, 0.08);
-        }
+      for (let x=-56; x<128; x+=step) for (let z=-88; z<108; z+=step) {
+        const y00=getGroundY(x,z),y10=getGroundY(x+step,z),y01=getGroundY(x,z+step),y11=getGroundY(x+step,z+step);
+        const avg=(y00+y10+y01+y11)/4; if (avg < 0.05) continue;
+        const cx = coastX(z+step/2);
+        const tile = x < cx+6.5 ? T.SAND : (x > 78 || avg > 3.0) ? T.ROCK : T.COBBLE;
+        m.quad([x,y00,z],[x,y01,z+step],[x+step,y11,z+step],[x+step,y10,z], tile, [0.92,0.92,0.90], 0.08);
       }
 
-      // 2) Detailed Paved Avenues with Lane Markings + Sidewalks
-      // Av. del Mar & Costanera Coquimbo (North-South highway)
-      for (let z = -72; z <= 84; z += 4) {
-        const rx = z < 32 ? -4 : Math.min(10, Math.max(-4, coastX(z) + 14));
+      // Avenues: Av. del Mar + Av. Francisco de Aguirre + Balmaceda + Cuatro Esquinas + Gabriel González Videla
+      for (let z=-72; z<=84; z+=4) {
+        const rx = z < 32 ? -4 : Math.min(10, Math.max(-4, coastX(z)+14));
         const ry = getGroundY(rx, z) + 0.1;
         m.box(rx, ry, z, 6.4, 0.16, 4.1, T.ROAD, [1,1,1], 0.35);
-        m.box(rx - 4.1, ry + 0.05, z, 1.8, 0.22, 4.1, T.COBBLE, [0.95,0.93,0.88], 0.1);
-        m.box(rx + 4.1, ry + 0.05, z, 1.8, 0.22, 4.1, T.COBBLE, [0.95,0.93,0.88], 0.1);
       }
-      // Av. Francisco de Aguirre (Faro -> Plaza de Armas -> Elqui Highway)
-      for (let x = -4; x <= 110; x += 4) {
+      // Paseo Costero Avenida del Mar (amplio paseo peatonal de hormigón junto a la playa)
+      for (let z=-64; z<=20; z+=4) {
+        const px = -9.5, py = getGroundY(px, z) + 0.12;
+        m.box(px, py, z, 4.4, 0.18, 4.1, T.CONCRETE, [0.94,0.92,0.88], 0.18);
+      }
+      // Quioscos playeros y bancas en el paseo de Avenida del Mar
+      [-52, -32, -16, 0].forEach((kz, idx) => {
+        const ky = getGroundY(-11.4, kz);
+        m.box(-11.4, ky + 1.4, kz, 2.8, 2.6, 3.6, T.CAFE, [1, 0.98, 0.94], 0.35, 0.25);
+        m.box(-10.4, ky + 2.75, kz, 3.6, 0.18, 4.0, T.ROOF, idx%2===0?[0.92,0.45,0.25]:[0.18,0.68,0.72], 0.2);
+      });
+      // Av. Francisco de Aguirre (Faro -> Centro -> Valle del Elqui)
+      for (let x=-4; x<=112; x+=4) {
         if (x > 74 && !state.elquiActivo) continue;
-        const ry = getGroundY(x, -42) + 0.11;
-        m.box(x, ry, -42, 4.1, 0.16, 6.2, T.ROAD, [1,1,1], 0.35);
+        m.box(x, getGroundY(x,-42)+0.11, -42, 4.1, 0.16, 6.2, T.ROAD, [1,1,1], 0.35);
       }
-      // Cross streets in La Serena
-      for (let z = -66; z <= -18; z += 4) {
-        m.box(46, getGroundY(46, z) + 0.1, z, 5.2, 0.15, 4.1, T.ROAD, [1,1,1], 0.35);
-        m.box(22, getGroundY(22, z) + 0.1, z, 4.8, 0.15, 4.1, T.ROAD, [1,1,1], 0.35);
+      // Av. Cuatro Esquinas (Av. del Mar -> Pampa Baja -> Vista Hermosa)
+      for (let x=-4; x<=76; x+=4) {
+        m.box(x, getGroundY(x, 4)+0.12, 4, 4.1, 0.16, 5.8, T.ROAD, [1,1,1], 0.35);
+      }
+      // Eje Centro + Balmaceda (Pampa Baja) + Av. Gabriel González Videla (Vista Hermosa)
+      for (let z=-66; z<=-18; z+=4) {
+        m.box(46, getGroundY(46,z)+0.1, z, 5.2, 0.15, 4.1, T.ROAD, [1,1,1], 0.35);
+      }
+      for (let z=-20; z<=24; z+=4) {
+        m.box(26, getGroundY(26,z)+0.1, z, 5.0, 0.15, 4.1, T.ROAD, [1,1,1], 0.35);
+        m.box(58, getGroundY(58,z)+0.11, z, 5.2, 0.15, 4.1, T.ROAD, [1,1,1], 0.35);
       }
 
-      // 3) LANDMARK: FARO MONUMENTAL DE LA SERENA (-8, -42) — High Detail
+      // Helper para postes eléctricos chilenos con cables aéreos y mobiliario urbano de barrio
+      function addUtilityPole(x, z, nextX, nextZ) {
+        const y = getGroundY(x, z);
+        m.limb(x, y, z, 0.16, 0.11, 6.4, 8, T.CONCRETE, [0.72,0.72,0.70], 0.1);
+        m.box(x, y + 6.0, z, 1.5, 0.14, 0.16, T.WOOD, [0.55,0.45,0.35]);
+        if (nextX !== undefined) {
+          const y2 = getGroundY(nextX, nextZ);
+          const mx = (x + nextX) / 2, mz = (z + nextZ) / 2, my = (y + y2) / 2 + 5.75;
+          const dx = nextX - x, dz = nextZ - z, len = Math.hypot(dx, dz);
+          if (Math.abs(dx) >= Math.abs(dz)) m.box(mx, my, mz, len, 0.05, 0.05, T.SMOOTH, [0.12,0.13,0.15]);
+          else m.box(mx, my, mz, 0.05, 0.05, len, T.SMOOTH, [0.12,0.13,0.15]);
+        }
+      }
+      function addAlleyProps(x, z) {
+        const y = getGroundY(x, z);
+        m.box(x, y + 0.55, z, 1.35, 1.1, 0.95, T.METAL, [0.22,0.38,0.28], 0.35); // Contenedor urbano
+        m.box(x + 2.2, y + 0.35, z, 1.6, 0.14, 0.55, T.WOOD, [0.78,0.58,0.40], 0.15); // Banca de madera
+      }
+
+      // SECTOR PAMPA BAJA (x=18..46, z=-12..20): Casas chilenas, pasajes urbanos, Plaza Vecinal y Almacén
+      const pby = getGroundY(32, 8);
+      m.box(32, pby + 2.2, 10, 6.2, 4.4, 5.4, T.CAFE, [0.98,0.92,0.82], 0.35, 0.42); // Almacén Pampa Baja
+      m.hipRoof(32, pby + 4.4, 10, 6.6, 1.3, 5.8, T.ROOF);
+      m.box(36, getGroundY(36,-4)+0.12, -4, 9.5, 0.22, 8.5, T.GRASS); // Plaza Vecinal Pampa Baja
+      addSmoothPalm(m, 34, -4); addSmoothPalm(m, 39, -5);
+      [
+        [20,-8,5.6,3.8,5.2,[0.96,0.90,0.80]], [20,12,5.8,4.0,5.2,[0.90,0.84,0.78]],
+        [32,-12,6.0,3.8,5.0,[0.95,0.86,0.76]], [42,-10,5.8,4.2,5.4,[0.88,0.92,0.94]],
+        [42,12,6.2,4.0,5.4,[0.96,0.88,0.82]], [21,19,5.6,3.6,5.0,[0.92,0.85,0.75]],
+        [34,19,6.0,4.2,5.2,[0.94,0.91,0.86]]
+      ].forEach(([hx,hz,w,h,d,t]) => addColonial(m, hx, hz, w, h, d, t));
+      addUtilityPole(22.5, -10, 22.5, 2); addUtilityPole(22.5, 2, 22.5, 14); addUtilityPole(22.5, 14);
+      addUtilityPole(30, 0.8, 42, 0.8); addUtilityPole(42, 0.8, 54, 0.8);
+      addAlleyProps(29, 12); addAlleyProps(39, -1);
+
+      // SECTOR VISTA HERMOSA (x=52..78, z=-16..22): Terraza alta, Mirador, Feria Figari y casas con vista al mar
+      const vmy = getGroundY(66, 6);
+      m.box(66, vmy + 0.35, 6, 11.5, 0.7, 9.5, T.CONCRETE, [0.88,0.86,0.82], 0.22); // Plataforma Mirador Vista Hermosa
+      m.box(60.4, vmy + 1.15, 6, 0.25, 0.9, 9.4, T.METAL, [0.30,0.34,0.38], 0.6);   // Baranda mirando a la bahía
+      // Feria Libre Figari (puestos coloridos típicos de Vista Hermosa)
+      [-6, -2, 2, 6].forEach((off, i) => {
+        const fy = getGroundY(53, -6 + off);
+        const col = [[0.92,0.32,0.26],[0.24,0.72,0.44],[0.94,0.76,0.24],[0.24,0.58,0.88]][i%4];
+        m.box(53, fy + 2.2, -6 + off, 2.8, 0.16, 2.8, T.SMOOTH, col, 0.18, 0.12);
+        m.limb(52, fy, -6 + off, 0.08, 0.08, 2.2, 6, T.METAL, [0.4,0.4,0.45]);
+        m.limb(54, fy, -6 + off, 0.08, 0.08, 2.2, 6, T.METAL, [0.4,0.4,0.45]);
+      });
+      [
+        [64,-12,6.2,4.4,5.4,[0.96,0.92,0.84]], [73,-8,6.4,4.6,5.6,[0.90,0.88,0.86]],
+        [74,4,6.4,4.8,5.6,[0.96,0.86,0.78]],  [73,16,6.2,4.4,5.4,[0.86,0.92,0.94]],
+        [63,17,6.0,4.2,5.2,[0.95,0.90,0.82]], [52,14,5.8,4.0,5.2,[0.94,0.86,0.80]]
+      ].forEach(([hx,hz,w,h,d,t]) => addColonial(m, hx, hz, w, h, d, t));
+      addUtilityPole(54.5, -12, 54.5, 0); addUtilityPole(54.5, 0, 54.5, 14); addUtilityPole(54.5, 14);
+      addAlleyProps(62, 11); addSmoothPalm(m, 69, 10);
+
+      // Helipad next to Faro Monumental (-10, -52)
+      const hpy = getGroundY(-10, -52);
+      m.limb(-10, hpy, -52, 5.2, 5.2, 0.25, 20, T.CONCRETE, [0.35,0.40,0.46], 0.2);
+      m.ring(-10, hpy + 0.28, -52, 3.8, 4.4, 24, [0.98,0.82,0.32], 0.55);
+
+      // Faro Monumental (-8, -42)
       const fy = getGroundY(-8, -42);
-      m.box(-8, fy + 1.6, -42, 9.6, 3.2, 9.6, T.STONE, [0.96,0.93,0.88], 0.2);
-      // Crenellations / battlements around base
-      for (let bx = -12; bx <= -4; bx += 2.6) {
-        m.box(bx, fy + 3.55, -37.5, 1.3, 0.9, 0.9, T.ROOF);
-        m.box(bx, fy + 3.55, -46.5, 1.3, 0.9, 0.9, T.ROOF);
-      }
-      m.box(-8, fy + 3.9, -42, 6.8, 1.6, 6.8, T.ROOF, [1,0.95,0.9]);
-      m.box(-8, fy + 10.6, -42, 3.6, 12.2, 3.6, T.STONE, [1.0,0.99,0.96], 0.25);
-      m.box(-8, fy + 17.2, -42, 4.8, 1.2, 4.8, T.ROOF);
-      m.cyl(-8, fy + 17.8, -42, 1.45, 1.45, 2.3, 10, T.CAR, [1.0,0.94,0.62], 0.9, 0.95);
-      m.cyl(-8, fy + 20.1, -42, 1.7, 0.1, 2.1, 10, T.ROOF);
+      m.box(-8, fy+1.6, -42, 9.8, 3.2, 9.8, T.STONE, [0.96,0.93,0.88], 0.2);
+      m.box(-8, fy+3.9, -42, 6.8, 1.5, 6.8, T.ROOF);
+      m.box(-8, fy+10.5, -42, 3.6, 12.2, 3.6, T.STONE, [1,0.99,0.96], 0.25);
+      m.limb(-8, fy+16.8, -42, 2.5, 2.5, 0.9, 14, T.ROOF);
+      m.limb(-8, fy+17.7, -42, 1.45, 1.45, 2.3, 14, T.SMOOTH, [1.0,0.94,0.62], 0.9, 0.95);
+      m.limb(-8, fy+20.0, -42, 1.75, 0.08, 2.2, 14, T.ROOF);
 
-      // 4) LANDMARK: PLAZA DE ARMAS & CATEDRAL (46, -42)
+      // Plaza de Armas & Catedral (46, -42)
       const py = getGroundY(46, -42);
-      m.box(46, py + 0.14, -42, 16, 0.28, 16, T.GRASS);
-      m.cyl(46, py + 0.28, -42, 3.1, 2.7, 1.0, 12, T.STONE);
-      m.cyl(46, py + 1.15, -42, 2.3, 2.3, 0.2, 12, T.CAR, [0.22,0.78,0.88], 0.9, 0.25);
-      m.cyl(46, py + 1.3, -42, 0.45, 0.3, 1.8, 8, T.STONE);
-      // Catedral
-      m.box(60, py + 4.8, -42, 11, 9.6, 15, T.STONE, [0.96,0.94,0.90], 0.2, 0.25, T.ROOF);
-      m.box(55.5, py + 12.2, -42, 4.0, 8.8, 4.0, T.STONE, [1,0.98,0.94], 0.2);
-      m.cyl(55.5, py + 16.6, -42, 2.4, 0.15, 3.8, 8, T.ROOF);
+      m.box(46, py+0.14, -42, 16, 0.28, 16, T.GRASS);
+      m.limb(46, py+0.28, -42, 3.2, 2.7, 1.0, 16, T.STONE);
+      m.limb(46, py+1.15, -42, 2.3, 2.3, 0.2, 16, T.SMOOTH, [0.22,0.78,0.88], 0.9, 0.25);
+      m.box(60, py+4.8, -42, 11, 9.6, 15, T.STONE, [0.96,0.94,0.90], 0.2, 0.25);
+      m.hipRoof(60, py+9.6, -42, 11.6, 2.6, 15.6, T.ROOF);
+      m.box(55.5, py+12.2, -42, 3.8, 8.6, 3.8, T.STONE);
+      m.sphere(55.5, py+16.8, -42, 2.1, 2.4, 2.1, 8, 12, T.ROOF);
 
-      // 5) LANDMARK: IGLESIA SAN FRANCISCO (38, -24) & LA RECOVA (54, -58)
+      // San Francisco + Jardín Japonés + La Recova
       const sfy = getGroundY(38, -24);
-      m.box(38, sfy + 3.6, -24, 10.5, 7.2, 8.2, T.STONE, [0.94,0.88,0.80], 0.2, 0.2, T.ROOF);
-      m.box(34.2, sfy + 9.2, -24, 3.1, 5.8, 3.1, T.STONE, [0.95,0.90,0.82]);
-      m.box(38, sfy + 7.4, -24, 11.2, 0.7, 8.8, T.ROOF);
-      // La Recova colonial market courtyard
-      addColonial(m, 54, -58, 12, 4.6, 10, [1.0,0.93,0.82]);
-
-      // 6) LANDMARK: JARDÍN JAPONÉS (22, -58)
+      m.box(38, sfy+3.6, -24, 10.5, 7.2, 8.2, T.STONE, [0.94,0.88,0.80]);
+      m.hipRoof(38, sfy+7.2, -24, 11.0, 2.2, 8.8, T.ROOF);
+      addColonial(m, 54, -58, 12, 4.6, 10);
       const jjy = getGroundY(22, -58);
-      m.box(22, jjy + 0.12, -58, 14, 0.24, 12, T.GRASS);
-      m.box(22, jjy + 0.22, -58, 6.4, 0.18, 4.8, T.CAR, [0.18,0.62,0.74], 0.9, 0.15);
-      m.cyl(19.2, jjy + 0.2, -52.5, 0.24, 0.2, 4.2, 8, T.CAR, [0.85,0.16,0.14], 0.3);
-      m.cyl(24.8, jjy + 0.2, -52.5, 0.24, 0.2, 4.2, 8, T.CAR, [0.85,0.16,0.14], 0.3);
-      m.box(22, jjy + 4.4, -52.5, 7.4, 0.5, 0.55, T.CAR, [0.88,0.18,0.15], 0.3);
-      m.box(22, jjy + 3.4, -52.5, 6.0, 0.32, 0.4, T.CAR, [0.88,0.18,0.15], 0.3);
-      // Sakura blossoms
-      m.cyl(16.5, jjy+0.2, -61, 0.26, 0.18, 3.0, 6, T.WOOD);
-      m.box(16.5, jjy+3.9, -61, 3.4, 2.3, 3.4, T.FOLIAGE, [1.0,0.72,0.82]);
+      m.box(22, jjy+0.12, -58, 14, 0.24, 12, T.GRASS);
+      m.box(22, jjy+0.22, -58, 6.4, 0.18, 4.8, T.SMOOTH, [0.18,0.62,0.74], 0.9, 0.15);
+      m.limb(19.2, jjy+0.2, -52.5, 0.24, 0.20, 4.2, 10, T.SMOOTH, [0.85,0.16,0.14]);
+      m.limb(24.8, jjy+0.2, -52.5, 0.24, 0.20, 4.2, 10, T.SMOOTH, [0.85,0.16,0.14]);
+      m.box(22, jjy+4.4, -52.5, 7.4, 0.5, 0.55, T.SMOOTH, [0.88,0.18,0.15]);
+      m.limb(16.5, jjy+0.2, -61, 0.26, 0.18, 3.0, 8, T.WOOD);
+      m.sphere(16.5, jjy+4.0, -61, 2.2, 1.5, 2.2, 7, 10, T.FOLIAGE, [1.0,0.72,0.82]);
 
-      // 7) LANDMARK: CRUZ DEL TERCER MILENIO (-15, 60) — Monumental Architectural Cross
+      // Cruz del Tercer Milenio (-15, 60)
       const cy = getGroundY(-15, 60);
-      m.box(-15, cy + 1.8, 60, 10.5, 3.6, 10.5, T.CONCRETE, [0.95,0.96,0.98], 0.2);
-      m.box(-15, cy + 14.5, 60, 3.2, 24.0, 3.2, T.CONCRETE, [1,1,1], 0.3, 0.45);
-      m.box(-15, cy + 20.0, 60, 15.5, 2.8, 2.8, T.CONCRETE, [1,1,1], 0.3, 0.55);
+      m.box(-15, cy+1.8, 60, 10.5, 3.6, 10.5, T.CONCRETE);
+      m.box(-15, cy+14.5, 60, 3.2, 24.0, 3.2, T.CONCRETE, [1,1,1], 0.3, 0.48);
+      m.box(-15, cy+20.0, 60, 15.5, 2.8, 2.8, T.CONCRETE, [1,1,1], 0.3, 0.55);
 
-      // 8) LANDMARK: BARRIO INGLÉS, SPONSOR CAFE & HARBOR PIER
-      const pierY = 1.15;
-      m.box(-8, pierY, 46, 18, 0.5, 4.0, T.WOOD, [0.95,0.9,0.82], 0.1);
-      for (let px = -15; px <= -1; px += 4.5) m.cyl(px, 0, 46, 0.26, 0.26, 1.2, 6, T.WOOD, [0.55,0.45,0.35]);
-      // Historic Colorful Heritage Port Buildings
-      const bTints = [[1.0,0.78,0.62],[0.68,0.92,0.96],[1.0,0.92,0.68],[0.96,0.70,0.68],[0.86,0.94,0.82]];
-      [[6,54],[15,58],[6,64],[16,66],[24,54],[24,64]].forEach(([bx,bz], i) => {
-        addBarrioHouse(m, bx, bz, 6.0, 5.2 + (i%2)*1.8, 5.4, bTints[i % bTints.length]);
+      // Barrio Inglés + Pier + Sponsor Cafe + Guayacán + Observatorio Elqui
+      m.box(-8, 1.15, 46, 18, 0.5, 4.0, T.WOOD);
+      [[6,54],[15,58],[6,64],[16,66],[24,54]].forEach(([bx,bz],i) => {
+        const y = getGroundY(bx,bz), h = 5.4+(i%2)*1.6;
+        const bt = [[1,0.78,0.62],[0.68,0.92,0.96],[1,0.92,0.68],[0.96,0.70,0.68]][i%4];
+        m.box(bx, y+h/2, bz, 6.0, h, 5.4, T.BARRIO, bt, 0.25, 0.35);
+        m.hipRoof(bx, y+h, bz, 6.4, 1.5, 5.8, T.METAL, [0.55,0.62,0.68]);
       });
-      // Sponsor Cafe Building (16, 50)
       const scy = getGroundY(16, 50);
-      m.box(16, scy + 2.5, 50, 6.4, 5.0, 5.6, T.SPONSOR, [1,1,1], 0.45, 0.55, T.ROOF);
+      m.box(16, scy+2.5, 50, 6.4, 5.0, 5.6, T.CAFE, [1,1,1], 0.45, 0.55);
+      m.hipRoof(16, scy+5.0, 50, 6.8, 1.4, 6.0, T.ROOF);
 
-      // 9) LANDMARK: FUERTE LAMBERT (-22, 39) & IGLESIA METÁLICA GUAYACÁN (8, 85)
       const fly = getGroundY(-22, 39);
-      m.cyl(-22, fly, 39, 6.4, 5.8, 2.4, 10, T.STONE, [0.88,0.84,0.78]);
-      m.cyl(-25.5, fly + 2.6, 39, 0.36, 0.26, 2.6, 8, T.METAL, [0.22,0.24,0.26], 0.6);
-
+      m.limb(-22, fly, 39, 6.4, 5.8, 2.4, 14, T.STONE);
       const gy = getGroundY(8, 85);
-      m.box(8, gy + 3.8, 85, 6.8, 7.6, 11.5, T.METAL, [0.88,0.95,1.0], 0.65, 0.15);
-      m.cyl(8, gy + 7.6, 80.5, 2.0, 0.12, 9.2, 8, T.METAL, [0.82,0.92,1.0], 0.7);
+      m.box(8, gy+3.8, 85, 6.8, 7.6, 11.5, T.METAL, [0.88,0.95,1.0], 0.65);
+      m.limb(8, gy+7.6, 80.5, 2.0, 0.12, 9.2, 12, T.METAL, [0.82,0.92,1.0], 0.7);
 
-      // 10) OBSERVATORIO VALLE DEL ELQUI (114, -20)
+      // Observatorio Elqui (smooth white hemisphere dome!)
       const ey = getGroundY(114, -20);
-      m.cyl(114, ey, -20, 5.8, 5.8, 4.5, 14, T.CONCRETE);
-      m.cyl(114, ey + 4.5, -20, 5.6, 3.0, 3.0, 14, T.CONCRETE, [1,1,1], 0.45, 0.25);
-      m.cyl(114, ey + 7.5, -20, 3.0, 0.2, 1.3, 14, T.CONCRETE, [1,1,1], 0.45, 0.25);
+      m.limb(114, ey, -20, 5.8, 5.8, 4.4, 18, T.CONCRETE);
+      m.sphere(114, ey+4.4, -20, 5.6, 4.5, 5.6, 10, 18, T.SMOOTH, [0.96,0.97,1.0], 0.45, 0.25);
 
-      // 11) LA SERENA COLONIAL NEIGHBORHOOD & AV. DEL MAR TOWERS
-      [[14,-30],[28,-30],[14,-54],[34,-54],[56,-26],[46,-68],[32,-68],[26,-16],[14,-16]].forEach(([hx,hz], i) => {
-        const tints = [[1,0.96,0.88],[0.98,0.86,0.74],[0.94,0.92,0.86]];
-        addColonial(m, hx, hz, 6.4, 4.2 + (i%2)*1.4, 5.8, tints[i%3]);
-      });
-      [[3,-56],[3,-28],[4,-4],[5,14],[10,28]].forEach(([tx,tz], i) => {
-        addCoastalTower(m, tx, tz, 6.4, 11 + (i%3)*4.2, 6.2);
+      // Player's Coastal Apartment Tower (3, -28) + Other Av. del Mar Towers
+      [[3,-56,14],[3,-28,16],[4,-4,13],[5,14,17]].forEach(([tx,tz,h]) => {
+        const ty = getGroundY(tx, tz);
+        m.box(tx, ty+h/2, tz, 6.6, h, 6.4, T.TOWER, [0.96,0.98,1.0], 0.75, 0.38, T.CONCRETE);
+        if (tx === 3 && tz === -28 && state.homeUpgrades.helipuerto) {
+          m.ring(tx, ty + h + 0.15, tz, 2.2, 2.8, 20, [0.3,0.95,0.96], 0.8);
+        }
       });
 
-      // 12) BEACH UMBRELLAS, PALMS & STREETLAMPS
-      for (let z = -64; z <= 54; z += 14) {
-        addPalm(m, Math.max(coastX(z) + 5.4, -7.8), z);
-        addLamp(m, Math.max(coastX(z) + 11.5, 0.4), z + 6);
+      [[14,-30],[28,-30],[14,-54],[34,-54],[56,-26],[46,-68]].forEach(([hx,hz]) => addColonial(m, hx, hz, 6.4, 4.4, 5.8));
+
+      // Smooth Palms & Streetlamps
+      for (let z=-64; z<=54; z+=14) {
+        addSmoothPalm(m, Math.max(coastX(z)+5.4, -7.8), z);
+        const lx = Math.max(coastX(z)+11.2, 0.4), ly = getGroundY(lx, z+6);
+        m.limb(lx, ly, z+6, 0.13, 0.09, 4.8, 8, T.METAL, [0.22,0.26,0.3]);
+        m.sphere(lx, ly+4.95, z+6, 0.4, 0.4, 0.4, 6, 8, T.SMOOTH, [1.0,0.88,0.52], 0.4, 0.95);
       }
-      for (let x = 2; x <= 42; x += 12) {
-        addPalm(m, x, -37.2);
-        addLamp(m, x + 5, -46.8);
-      }
-      // Colorful beach umbrellas along La Serena beach
-      [[-11,-50],[-12,-34],[-11,-18],[-11,0]].forEach(([ux,uz], i) => {
-        const uy = getGroundY(ux, uz);
-        const uCols = [[0.92,0.28,0.26],[0.20,0.72,0.80],[0.95,0.76,0.22],[0.26,0.74,0.44]];
-        m.cyl(ux, uy, uz, 0.08, 0.08, 2.3, 6, T.WOOD);
-        m.cyl(ux, uy + 2.0, uz, 1.8, 0.1, 0.6, 8, T.CAR, uCols[i%4], 0.2);
-      });
 
-      // 13) USER EDITOR PROPS
+      // User Editor Props
       (state.customProps || []).forEach((p) => {
         if (p.kind === 'colonial') addColonial(m, p.x, p.z, 6.4, 4.6, 5.8);
-        else if (p.kind === 'tower') addCoastalTower(m, p.x, p.z, 6.2, 14, 6.0);
-        else if (p.kind === 'sponsor') {
-          const sy = getGroundY(p.x, p.z);
-          m.box(p.x, sy + 2.5, p.z, 6.4, 5.0, 5.6, T.SPONSOR, [1,1,1], 0.45, 0.55, T.ROOF);
-        } else if (p.kind === 'palm') addPalm(m, p.x, p.z);
-        else if (p.kind === 'lamp') addLamp(m, p.x, p.z);
+        else if (p.kind === 'palm') addSmoothPalm(m, p.x, p.z);
+        else if (p.kind === 'tower') { const ty = getGroundY(p.x,p.z); m.box(p.x, ty+7.5, p.z, 6.4, 15, 6.2, T.TOWER, [1,1,1], 0.75, 0.35); }
       });
 
       return m.build(gl);
     }
 
     let worldMesh = buildWorldMesh();
-    function rebuildWorld() {
-      if (worldMesh?.buf) gl.deleteBuffer(worldMesh.buf);
-      worldMesh = buildWorldMesh();
-    }
+    function rebuildWorld() { if (worldMesh?.buf) gl.deleteBuffer(worldMesh.buf); worldMesh = buildWorldMesh(); }
 
-    /* Dynamic Meshes (Cars, Galleon, NPCs, Checkpoints, Avatar) */
-    function mkBox(sx, sy, sz, tile, tint, spec = 0.3, emit = 0) {
-      const m = new TexMesh(); m.box(0,0,0,sx,sy,sz,tile,tint,spec,emit); return m.build(gl);
-    }
-    function mkCarMesh(bodyTint) {
-      const m = new TexMesh();
-      // Sleek GTA sports/coastal coupe
-      m.box(0, 0.62, 0, 2.05, 0.68, 4.5, T.CAR, bodyTint, 0.9, 0.05); // Chassis
-      m.box(0, 1.18, -0.25, 1.72, 0.58, 2.35, T.CAR, [0.14,0.22,0.30], 0.95, 0.05); // Glass cabin
-      // Headlights & red taillights
-      m.box(-0.68, 0.66, 2.27, 0.42, 0.2, 0.08, T.CAR, [1.0,0.96,0.75], 0.5, 0.95);
-      m.box( 0.68, 0.66, 2.27, 0.42, 0.2, 0.08, T.CAR, [1.0,0.96,0.75], 0.5, 0.95);
-      m.box(-0.68, 0.66,-2.27, 0.44, 0.18, 0.08, T.CAR, [1.0,0.18,0.16], 0.5, 0.95);
-      m.box( 0.68, 0.66,-2.27, 0.44, 0.18, 0.08, T.CAR, [1.0,0.18,0.16], 0.5, 0.95);
-      // 4 wheels
-      [[-1.02,0.36,1.38],[1.02,0.36,1.38],[-1.02,0.36,-1.38],[1.02,0.36,-1.38]].forEach(([wx,wy,wz]) => {
-        m.box(wx, wy, wz, 0.34, 0.72, 0.72, T.METAL, [0.12,0.13,0.15], 0.2);
+    /* =========================================================================
+       6. SCULPTED HUMAN CHARACTERS, SPORTS CAR, HELICOPTER & GIANT DRONE
+    ========================================================================= */
+    function makeSmoothCar(tint) {
+      const m = new SmoothMesh();
+      // Smooth curved aerodynamic hull (spheres + sculpted fenders, NOT a box!)
+      m.sphere(0, 0.65, 0, 1.12, 0.44, 2.35, 10, 16, T.SMOOTH, tint, 0.92, 0.04);
+      m.sphere(0, 1.05, -0.22, 0.88, 0.42, 1.25, 10, 14, T.SMOOTH, [0.12,0.20,0.28], 0.96, 0.06); // Glass dome cabin
+      // LED headlights & taillights
+      m.sphere(-0.62, 0.68, 2.15, 0.18, 0.10, 0.12, 6, 8, T.SMOOTH, [1.0,0.96,0.78], 0.5, 0.95);
+      m.sphere( 0.62, 0.68, 2.15, 0.18, 0.10, 0.12, 6, 8, T.SMOOTH, [1.0,0.96,0.78], 0.5, 0.95);
+      m.sphere(-0.62, 0.70,-2.15, 0.22, 0.10, 0.10, 6, 8, T.SMOOTH, [1.0,0.16,0.14], 0.5, 0.95);
+      m.sphere( 0.62, 0.70,-2.15, 0.22, 0.10, 0.10, 6, 8, T.SMOOTH, [1.0,0.16,0.14], 0.5, 0.95);
+      // 4 smooth wheels
+      [[-0.96,0.38,1.32],[0.96,0.38,1.32],[-0.96,0.38,-1.32],[0.96,0.38,-1.32]].forEach(([wx,wy,wz]) => {
+        m.sphere(wx, wy, wz, 0.22, 0.38, 0.38, 8, 10, T.SMOOTH, [0.12,0.13,0.15], 0.2);
+        m.sphere(wx+(wx>0?0.12:-0.12), wy, wz, 0.12, 0.22, 0.22, 6, 8, T.SMOOTH, [0.85,0.88,0.92], 0.9);
       });
       return m.build(gl);
     }
-    function mkGalleon() {
-      const m = new TexMesh();
-      m.box(0, 1.3, 0, 4.8, 2.6, 13.0, T.WOOD, [0.68,0.52,0.38], 0.15);
-      m.box(0, 3.0, 4.2, 4.4, 1.8, 4.2, T.WOOD, [0.75,0.58,0.42], 0.15);
-      m.box(0, 3.4, 6.4, 0.8, 0.8, 0.4, T.CAR, [1.0,0.84,0.40], 0.5, 0.95); // Stern lantern
-      m.cyl(0, 2.5, 0, 0.24, 0.16, 10.5, 8, T.WOOD, [0.55,0.42,0.30]);
-      m.cyl(0, 2.5, -4.0, 0.2, 0.14, 8.2, 8, T.WOOD, [0.55,0.42,0.30]);
-      m.box(0, 8.0, -0.35, 6.0, 4.6, 0.2, T.CAR, [0.95,0.90,0.80], 0.1);
-      m.box(0, 6.8, -4.3, 4.4, 3.4, 0.2, T.CAR, [0.93,0.87,0.77], 0.1);
+
+    function makeHelicopterBody() {
+      const m = new SmoothMesh();
+      // Sleek teardrop fuselage + panoramic curved cockpit glass
+      m.sphere(0, 1.85, 0.3, 1.38, 1.15, 2.95, 12, 18, T.SMOOTH, [0.92,0.94,0.97], 0.82, 0.05);
+      m.sphere(0, 1.98, 1.55, 1.16, 0.86, 1.55, 10, 16, T.SMOOTH, [0.10,0.22,0.34], 0.95, 0.08); // Cockpit glass
+      // Gold coastal stripe accent
+      m.sphere(0, 1.65, 0.2, 1.42, 0.24, 2.75, 8, 14, T.SMOOTH, [0.90,0.68,0.26], 0.7);
+      // Tail boom + vertical fin
+      m.sphere(0, 2.05, -3.5, 0.36, 0.36, 2.8, 8, 12, T.SMOOTH, [0.88,0.90,0.94], 0.6);
+      m.box(0, 2.75, -5.8, 0.16, 1.55, 0.95, T.SMOOTH, [0.90,0.68,0.26], 0.6);
+      // Landing skids
+      [-1.15, 1.15].forEach((sx) => {
+        m.box(sx, 0.22, 0.2, 0.16, 0.14, 4.2, T.SMOOTH, [0.20,0.22,0.26], 0.7);
+        m.limb(sx, 0.25, 1.1, 0.08, 0.08, 1.1, 6, T.SMOOTH, [0.22,0.25,0.3]);
+        m.limb(sx, 0.25,-0.9, 0.08, 0.08, 1.1, 6, T.SMOOTH, [0.22,0.25,0.3]);
+      });
+      // Rotor mast + navigation beacon
+      m.limb(0, 2.8, 0.2, 0.18, 0.14, 0.75, 8, T.SMOOTH, [0.18,0.20,0.24], 0.8);
+      m.sphere(0, 3.6, -5.8, 0.18, 0.18, 0.18, 6, 8, T.SMOOTH, [1.0,0.22,0.20], 0.4, 0.95);
       return m.build(gl);
     }
-    function mkRing(rIn, rOut, tint) {
-      const m = new TexMesh(); m.ring(0, 0.18, 0, rIn, rOut, 30, tint, 0.85); return m.build(gl);
+
+    function makeRotorBlade(len) {
+      const m = new SmoothMesh();
+      m.box(0, 0, 0, len, 0.06, 0.28, T.SMOOTH, [0.14,0.16,0.20], 0.6);
+      m.box(0, 0, 0, 0.28, 0.06, len, T.SMOOTH, [0.14,0.16,0.20], 0.6);
+      m.sphere(0, 0.06, 0, 0.25, 0.14, 0.25, 6, 8, T.SMOOTH, [0.92,0.74,0.32], 0.8);
+      return m.build(gl);
     }
-    function mkPillar(tint) {
-      const m = new TexMesh(); m.cyl(0, 0, 0, 0.35, 0.35, 16, 8, T.CAR, tint, 0.2, 0.9); return m.build(gl);
+
+    function makeGiantDroneBody() {
+      const m = new SmoothMesh();
+      // Futuristic passenger quad-drone cabin (sleek glass pod + 4 carbon arms + glowing LED thruster rings!)
+      m.sphere(0, 1.55, 0, 1.45, 0.95, 1.95, 12, 18, T.SMOOTH, [0.14,0.18,0.24], 0.88, 0.06);
+      m.sphere(0, 1.72, 0.35, 1.18, 0.72, 1.35, 10, 16, T.SMOOTH, [0.14,0.32,0.44], 0.96, 0.12);
+      const arms = [[-2.4, 2.2],[2.4, 2.2],[-2.4,-2.2],[2.4,-2.2]];
+      arms.forEach(([ax, az]) => {
+        // Arm strut from center to motor pod
+        m.box(ax*0.5, 1.45, az*0.5, Math.abs(ax)+0.5, 0.22, 0.28, T.SMOOTH, [0.22,0.26,0.32], 0.75);
+        m.limb(ax, 1.2, az, 0.36, 0.36, 0.55, 10, T.SMOOTH, [0.18,0.22,0.28], 0.8);
+        m.ring(ax, 1.55, az, 0.95, 1.18, 18, [0.22,0.92,0.95], 0.95); // Neon cyan thruster shroud!
+      });
+      // Landing feet
+      m.box(-1.2, 0.22, 0, 0.18, 0.16, 3.0, T.SMOOTH, [0.25,0.28,0.34], 0.6);
+      m.box( 1.2, 0.22, 0, 0.18, 0.16, 3.0, T.SMOOTH, [0.25,0.28,0.34], 0.6);
+      return m.build(gl);
+    }
+
+    function makeGalleon() {
+      const m = new SmoothMesh();
+      m.sphere(0, 1.5, 0, 2.8, 1.8, 6.8, 10, 16, T.WOOD, [0.68,0.52,0.38], 0.15);
+      m.box(0, 3.0, 4.0, 4.2, 1.8, 4.0, T.WOOD, [0.75,0.58,0.42]);
+      m.limb(0, 2.4, 0, 0.22, 0.14, 10.5, 8, T.WOOD, [0.55,0.42,0.30]);
+      m.limb(0, 2.4,-4.0, 0.18, 0.12, 8.2, 8, T.WOOD, [0.55,0.42,0.30]);
+      m.box(0, 8.0,-0.35, 6.0, 4.6, 0.18, T.SMOOTH, [0.95,0.90,0.80], 0.1);
+      m.box(0, 6.8,-4.3, 4.4, 3.4, 0.18, T.SMOOTH, [0.93,0.87,0.77], 0.1);
+      return m.build(gl);
+    }
+
+    function makePlumbob(rgb) {
+      const m = new SmoothMesh();
+      m.limb(0, 0, 0, 0.26, 0.01, 0.42, 6, T.SMOOTH, rgb, 0.8, 0.95);
+      m.limb(0,-0.42, 0, 0.01, 0.26, 0.42, 6, T.SMOOTH, rgb, 0.8, 0.95);
+      return m.build(gl);
+    }
+
+    /* Sculpted Realistic-Proportion Humanoid Builder (ZERO cubes!) */
+    function buildSculptedHuman(skinHex, hairHex, topHex, pantsHex, hairStyle, slim = 1.0) {
+      const skin = hexRgb(skinHex), hair = hexRgb(hairHex), top = hexRgb(topHex), pants = hexRgb(pantsHex);
+      const shoe = [0.14, 0.15, 0.18], eye = [0.12, 0.12, 0.14];
+
+      // Sculpted Upper Body (hips -> tapered waist -> athletic chest -> rounded shoulders -> neck -> oval head + face + styled hair)
+      const upper = new SmoothMesh();
+      upper.sphere(0, 0.02, 0, 0.25*slim, 0.16, 0.18, 8, 12, T.SMOOTH, pants, 0.15); // Hips
+      upper.limb(0, 0.06, 0, 0.22*slim, 0.28*slim, 0.56, 14, T.SMOOTH, top, 0.25); // Tapered torso
+      upper.sphere(0, 0.60, 0, 0.30*slim, 0.16, 0.20, 8, 12, T.SMOOTH, top, 0.25); // Rounded shoulders
+      upper.limb(0, 0.68, 0, 0.095, 0.09, 0.16, 10, T.SMOOTH, skin, 0.2); // Neck
+      // Sculpted oval head + nose + eyes
+      upper.sphere(0, 0.98, 0.01, 0.19, 0.23, 0.21, 12, 16, T.SMOOTH, skin, 0.22);
+      upper.sphere(-0.07, 1.00, 0.19, 0.025, 0.022, 0.02, 6, 8, T.SMOOTH, eye, 0.8);
+      upper.sphere( 0.07, 1.00, 0.19, 0.025, 0.022, 0.02, 6, 8, T.SMOOTH, eye, 0.8);
+      upper.sphere( 0.0,  0.95, 0.21, 0.024, 0.032, 0.03, 6, 8, T.SMOOTH, skin, 0.2);
+      // Styled Hair
+      upper.sphere(0, 1.08, -0.02, 0.205, 0.17, 0.215, 10, 14, T.SMOOTH, hair, 0.28);
+      if (hairStyle === 'long') {
+        upper.limb(0, 0.62, -0.10, 0.16, 0.20, 0.44, 10, T.SMOOTH, hair, 0.28);
+      } else if (hairStyle === 'bun') {
+        upper.sphere(0, 1.24, -0.14, 0.11, 0.11, 0.11, 8, 10, T.SMOOTH, hair, 0.28);
+      } else if (hairStyle === 'wavy') {
+        upper.sphere(0, 1.14, 0.04, 0.22, 0.13, 0.22, 8, 12, T.SMOOTH, hair, 0.28);
+      }
+
+      const leg = new SmoothMesh();
+      leg.sphere(0, 0, 0, 0.11*slim, 0.11, 0.11, 8, 10, T.SMOOTH, pants, 0.15);
+      leg.limb(0, -0.78, 0, 0.085*slim, 0.115*slim, 0.78, 10, T.SMOOTH, pants, 0.15);
+      leg.sphere(0, -0.82, 0.06, 0.095, 0.075, 0.16, 8, 10, T.SMOOTH, shoe, 0.35);
+
+      const arm = new SmoothMesh();
+      arm.sphere(0, 0, 0, 0.085*slim, 0.085, 0.085, 8, 10, T.SMOOTH, top, 0.2);
+      arm.limb(0, -0.58, 0, 0.065*slim, 0.085*slim, 0.58, 10, T.SMOOTH, top, 0.2);
+      arm.sphere(0, -0.62, 0, 0.07, 0.07, 0.07, 8, 10, T.SMOOTH, skin, 0.2);
+
+      return { upper: upper.build(gl), leg: leg.build(gl), arm: arm.build(gl) };
     }
 
     const dyn = {
-      galleon: mkGalleon(),
-      beam: (() => { const m = new TexMesh(); m.cyl(0,0,0,0.45,4.8,48,8,T.CAR,[1.0,0.93,0.58],0,0.85); return m.build(gl); })(),
-      ringGold: mkRing(2.4, 3.1, [1.0, 0.82, 0.32]),
-      ringTeal: mkRing(2.2, 2.75, [0.22, 0.90, 0.92]),
-      pillarGold: mkPillar([1.0, 0.82, 0.34]),
-      pillarTeal: mkPillar([0.24, 0.92, 0.94]),
-      npcBody: mkBox(0.84, 1.32, 0.52, T.COLONIAL, [0.28,0.62,0.72], 0.2),
-      npcHead: mkBox(0.64, 0.64, 0.64, T.CAR, [0.92,0.76,0.62], 0.1),
-      pedBody: mkBox(0.76, 1.24, 0.48, T.CAR, [0.74,0.46,0.36], 0.15),
-      carPlayer: mkCarMesh(hexRgb(state.carColor)),
-      carColectivo: mkCarMesh([0.14, 0.15, 0.18]),
-      carSilver: mkCarMesh([0.82, 0.86, 0.90]),
-      carTeal: mkCarMesh([0.16, 0.64, 0.70])
+      galleon: makeGalleon(),
+      beam: (() => { const m=new SmoothMesh(); m.limb(0,0,0,0.45,4.8,48,10,T.SMOOTH,[1,0.93,0.58],0,0.85); return m.build(gl); })(),
+      carRed: makeSmoothCar([0.84,0.18,0.18]),
+      carSilver: makeSmoothCar([0.82,0.86,0.90]),
+      carDark: makeSmoothCar([0.14,0.16,0.20]),
+      carTeal: makeSmoothCar([0.14,0.62,0.68]),
+      heliBody: makeHelicopterBody(),
+      heliRotor: makeRotorBlade(7.4),
+      tailRotor: makeRotorBlade(1.5),
+      droneBody: makeGiantDroneBody(),
+      droneRotor: makeRotorBlade(1.85),
+      ringGold: (() => { const m=new SmoothMesh(); m.ring(0,0.18,0,2.4,3.1,30,[1,0.82,0.32],0.9); return m.build(gl); })(),
+      ringSims: (() => { const m=new SmoothMesh(); m.ring(0,0.16,0,2.0,2.5,28,[0.30,0.92,0.52],0.9); return m.build(gl); })(),
+      pillarGold: (() => { const m=new SmoothMesh(); m.limb(0,0,0,0.32,0.32,20,10,T.SMOOTH,[1,0.84,0.35],0.2,0.9); return m.build(gl); })(),
+      plumbobGreen: makePlumbob([0.28,0.94,0.48]),
+      plumbobYellow: makePlumbob([0.96,0.78,0.28]),
+      plumbobRed: makePlumbob([0.96,0.34,0.38]),
+      npcHuman: buildSculptedHuman('#ddb092', '#2c221d', '#246672', '#222833', 'long', 0.92)
     };
 
-    let avM = null;
-    function rebuildAvatar() {
-      if (avM) Object.values(avM).forEach((b) => b && gl.deleteBuffer(b.buf));
-      const a = state.avatar;
-      avM = {
-        torso: mkBox(0.9, 1.24, 0.52, T.CAR, hexRgb(a.chaqueta), 0.25),
-        head: mkBox(0.66, 0.66, 0.66, T.CAR, hexRgb(a.piel), 0.12),
-        hair: mkBox(0.72, 0.32, 0.72, T.CAR, hexRgb(a.cabello), 0.1),
-        arm: mkBox(0.26, 1.02, 0.26, T.CAR, hexRgb(a.chaqueta), 0.2),
-        leg: mkBox(0.32, 1.04, 0.32, T.CAR, hexRgb(a.pantalon), 0.15),
-        hatB: mkBox(1.32, 0.14, 1.32, T.CAR, [0.12,0.13,0.16], 0.2),
-        hatT: mkBox(0.74, 0.40, 0.74, T.CAR, hexRgb(a.chaqueta), 0.2),
-        crown: mkBox(0.74, 0.30, 0.74, T.CAR, [1.0,0.84,0.28], 0.8, 0.65)
-      };
-      if (dyn.carPlayer?.buf) gl.deleteBuffer(dyn.carPlayer.buf);
-      dyn.carPlayer = mkCarMesh(hexRgb(state.carColor));
+    let playerMesh = null;
+    function rebuildPlayerAvatar() {
+      if (playerMesh) { gl.deleteBuffer(playerMesh.upper.buf); gl.deleteBuffer(playerMesh.leg.buf); gl.deleteBuffer(playerMesh.arm.buf); }
+      const pre = currentPreset();
+      playerMesh = buildSculptedHuman(state.skin, state.hair, state.top, state.pants, pre.hairStyle, pre.bodySlim);
     }
-    rebuildAvatar();
+    rebuildPlayerAvatar();
 
     /* =========================================================================
-       6. WORLD ENTITIES: PLAYER, DRIVABLE CARS, AI TRAFFIC & PEDESTRIANS
+       7. ENTITIES: PLAYER, CAR, HELICOPTER, GIANT PASSENGER DRONE, TRAFFIC
     ========================================================================= */
-    const player = { x: -4.5, z: -38, y: getGroundY(-4.5, -38), yaw: 0, walk: 0, moving: false, inCar: null };
+    const player = { x: -4.5, y: getGroundY(-4.5, -38), z: -38, yaw: 0, walk: 0, moving: false, inVehicle: null };
 
-    // 2 Drivable Player Cars (1 at Faro La Serena, 1 at Barrio Inglés Coquimbo)
-    const cars = [
-      { id: 'c1', name: 'Deportivo Costero', x: -4, z: -32, yaw: 0, speed: 0 },
-      { id: 'c2', name: '4x4 del Puerto', x: 6, z: 50, yaw: Math.PI, speed: 0 }
+    const vehicles = [
+      { id: 'car1', kind: 'car', name: 'Deportivo Costero', x: -4, y: getGroundY(-4,-32), z: -32, yaw: 0, speed: 0, vy: 0 },
+      { id: 'heli1', kind: 'heli', name: 'Helicóptero Elqui Air', x: -10, y: getGroundY(-10,-52)+0.25, z: -52, yaw: 0.5, speed: 0, vy: 0 },
+      { id: 'drone1', kind: 'drone', name: 'Drone Gigante Sky-Quad', x: -3, y: getGroundY(-3,-48), z: -48, yaw: 0.2, speed: 0, vy: 0 }
     ];
 
-    // Live AI Traffic cruising Av. del Mar & Av. Francisco de Aguirre
     const traffic = [
-      { axis: 'z', x: -5.4, z: -55, dir:  1, spd: 13, mesh: dyn.carColectivo },
-      { axis: 'z', x: -5.4, z: -15, dir:  1, spd: 15, mesh: dyn.carSilver },
-      { axis: 'z', x: -5.4, z:  22, dir:  1, spd: 12, mesh: dyn.carTeal },
-      { axis: 'z', x: -2.4, z:  30, dir: -1, spd: 14, mesh: dyn.carColectivo },
-      { axis: 'z', x: -2.4, z: -10, dir: -1, spd: 16, mesh: dyn.carSilver },
-      { axis: 'z', x: -2.4, z: -48, dir: -1, spd: 13, mesh: dyn.carTeal },
-      { axis: 'x', x:  8, z: -40.5, dir:  1, spd: 11, mesh: dyn.carColectivo },
-      { axis: 'x', x: 42, z: -43.5, dir: -1, spd: 12, mesh: dyn.carSilver }
+      { x: -5.4, z: -55, dir:  1, spd: 13, mesh: dyn.carDark },
+      { x: -5.4, z: -12, dir:  1, spd: 15, mesh: dyn.carSilver },
+      { x: -2.4, z:  28, dir: -1, spd: 14, mesh: dyn.carTeal },
+      { x: -2.4, z: -26, dir: -1, spd: 15, mesh: dyn.carDark }
     ];
 
-    // Ambient Pedestrians strolling sidewalks
-    const peds = Array.from({ length: 14 }, (_, i) => ({
-      x: i < 8 ? (i % 2 === 0 ? -8.2 : 0.2) : 6 + (i - 8) * 3.5,
-      z: i < 8 ? -58 + i * 14 : 52 + (i % 3) * 5,
-      dir: i % 2 === 0 ? 1 : -1,
-      spd: 2.2 + (i % 3) * 0.5,
-      phase: i * 1.1
-    }));
+    const pedestrians = [
+      { x: -9.2, z: -46, minZ: -58, maxZ: -12, dir:  1, spd: 2.2, axis: 'z', phase: 0.0 },
+      { x: -8.6, z: -18, minZ: -54, maxZ:   6, dir: -1, spd: 2.0, axis: 'z', phase: 1.7 },
+      { x: 28.5, z:   1, minZ: -10, maxZ:  16, dir:  1, spd: 1.9, axis: 'z', phase: 2.9 },
+      { x: 61.5, z:  -4, minZ: -14, maxZ:  14, dir:  1, spd: 1.8, axis: 'z', phase: 4.1 },
+      { x: 43.0, z: -48, minZ: -56, maxZ: -28, dir:  1, spd: 1.9, axis: 'z', phase: 5.2 }
+    ];
 
-    // Mission progression state
-    let activeMissionId = state.missions.find((m) => !state.completed.includes(m.id))?.id || state.missions[0].id;
+    let activeMissionId = DEFAULT_MISSIONS.find((m) => !state.completed.includes(m.id))?.id || DEFAULT_MISSIONS[0].id;
     let activeStepIdx = 0;
+    function getMission() { return DEFAULT_MISSIONS.find((m) => m.id === activeMissionId) || DEFAULT_MISSIONS[0]; }
+    function getStep() { const m = getMission(); return m.steps[Math.min(activeStepIdx, m.steps.length-1)]; }
 
-    function getActiveMission() {
-      const vis = state.missions.filter((m) => state.elquiActivo || m.ciudad !== 'Valle del Elqui');
-      return vis.find((m) => m.id === activeMissionId) || vis[0];
-    }
-    function getActiveStep() {
-      const m = getActiveMission();
-      return m?.steps?.[activeStepIdx] || m?.steps?.[0];
-    }
-
-    /* Lighting & Camera */
     const TIMES = [
-      { label: '🌅 Atardecer', zen: [0.10,0.16,0.34], hor: [0.82,0.44,0.26], sun: [1.0,0.72,0.38], sky: [0.36,0.30,0.42], grd: [0.14,0.12,0.16], fog: [0.46,0.34,0.34], fogD: 0.0052, deep: [0.04,0.17,0.28], shal: [0.14,0.42,0.48], dir: [-0.82,0.24,0.35], night: 0.65 },
-      { label: '☀️ Día',       zen: [0.18,0.52,0.88], hor: [0.68,0.84,0.95], sun: [1.0,0.98,0.90], sky: [0.58,0.76,0.92], grd: [0.30,0.32,0.32], fog: [0.64,0.80,0.90], fogD: 0.0036, deep: [0.04,0.26,0.46], shal: [0.12,0.58,0.66], dir: [0.35,0.85,0.35], night: 0.0 },
-      { label: '🌙 Noche',     zen: [0.01,0.03,0.09], hor: [0.05,0.10,0.20], sun: [0.48,0.60,0.86], sky: [0.07,0.11,0.22], grd: [0.04,0.05,0.09], fog: [0.04,0.08,0.16], fogD: 0.0068, deep: [0.01,0.06,0.13], shal: [0.04,0.14,0.22], dir: [0.30,0.62,-0.55], night: 1.0 }
+      { label: '☀️ Día',       zen:[0.18,0.52,0.88], hor:[0.68,0.84,0.95], sun:[1.0,0.98,0.90], sky:[0.58,0.76,0.92], grd:[0.30,0.32,0.32], fog:[0.64,0.80,0.90], fogD:0.0026, deep:[0.04,0.26,0.46], shal:[0.12,0.58,0.66], dir:[0.35,0.85,0.35], night:0.0 },
+      { label: '🌅 Atardecer', zen:[0.10,0.16,0.34], hor:[0.84,0.45,0.26], sun:[1.0,0.72,0.38], sky:[0.38,0.32,0.44], grd:[0.14,0.12,0.16], fog:[0.46,0.34,0.34], fogD:0.0042, deep:[0.04,0.17,0.28], shal:[0.14,0.42,0.48], dir:[-0.82,0.26,0.35], night:0.62 },
+      { label: '🌙 Noche',     zen:[0.01,0.03,0.09], hor:[0.05,0.10,0.20], sun:[0.48,0.60,0.86], sky:[0.07,0.11,0.22], grd:[0.04,0.05,0.09], fog:[0.04,0.08,0.16], fogD:0.0056, deep:[0.01,0.06,0.13], shal:[0.04,0.14,0.22], dir:[0.30,0.62,-0.55], night:1.0 }
     ];
     let timeIdx = 0;
 
     const CAMS = [
-      { label: '🎥 3ª Persona', dist: 14, pitch: 0.36 },
-      { label: '🛰 Aérea', dist: 34, pitch: 0.90 },
-      { label: '🎬 Baja GTA', dist: 9.5, pitch: 0.22 }
+      { label: '🎥 GTA Hombro', dist: 8.2, pitch: 0.22 },
+      { label: '🎥 3ª Persona', dist: 12.8, pitch: 0.34 },
+      { label: '🛰 Panorámica', dist: 28.0, pitch: 0.68 }
     ];
     let camIdx = 0;
-    const cam = { yaw: 0.15, pitch: 0.36, dist: 14 };
+    const cam = { yaw: 0.22, pitch: 0.22, dist: 8.2 };
     const keys = {};
     const joy = { active: false, dx: 0, dy: 0 };
+    let altUpHeld = false, altDnHeld = false;
     let placeKind = null;
 
     /* =========================================================================
-       7. INPUTS: KEYBOARD, CAR ENTER/EXIT [F], MOUSE ORBIT, JOYSTICK
+       8. INPUTS, FLIGHT CONTROLS & VEHICLE BOARDING
     ========================================================================= */
     let dragging = false, dragMoved = false, lx = 0, ly = 0;
     window.addEventListener('keydown', (e) => {
-      if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)) return;
-      const k = e.key.toLowerCase();
-      keys[k] = true;
-      if (k === 'f') toggleCar();
-      if (k === 'e') triggerInteract();
-      if (k === 'tab') { e.preventDefault(); togglePhone(); }
+      if (['INPUT','SELECT'].includes(document.activeElement?.tagName)) return;
+      const k = e.key.toLowerCase(); keys[k] = true;
+      if (k === 'f') toggleBoardVehicle();
+      if (k === 'e') triggerMissionAction();
     });
     window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
 
@@ -1325,167 +1285,219 @@
       if (!dragging) return;
       const dx = e.clientX - lx, dy = e.clientY - ly;
       if (Math.hypot(dx, dy) > 4) dragMoved = true;
-      cam.yaw -= dx * 0.006;
-      cam.pitch = Math.max(0.14, Math.min(1.20, cam.pitch + dy * 0.005));
+      cam.yaw -= dx * 0.006; cam.pitch = Math.max(0.10, Math.min(1.22, cam.pitch + dy * 0.005));
       lx = e.clientX; ly = e.clientY;
     });
     window.addEventListener('pointerup', (e) => {
-      if (dragging && !dragMoved && placeKind) placeEditorObject(e.clientX, e.clientY);
+      if (dragging && !dragMoved && placeKind) placeProp(e.clientX, e.clientY);
       dragging = false;
     });
-    glCanvas.addEventListener('wheel', (e) => { cam.dist = Math.max(7, Math.min(48, cam.dist + e.deltaY * 0.02)); }, { passive: true });
+    glCanvas.addEventListener('wheel', (e) => { cam.dist = Math.max(6, Math.min(48, cam.dist + e.deltaY * 0.02)); }, { passive: true });
 
-    const joyZone = document.getElementById('joy-zone'), joyKnob = document.getElementById('joy-knob');
-    joyZone.addEventListener('pointerdown', (e) => { e.stopPropagation(); joy.active = true; joyZone.setPointerCapture(e.pointerId); updJoy(e); });
-    joyZone.addEventListener('pointermove', (e) => { if (joy.active) updJoy(e); });
-    ['pointerup','pointercancel'].forEach((ev) => joyZone.addEventListener(ev, () => { joy.active = false; joy.dx = 0; joy.dy = 0; joyKnob.style.transform = 'translate(0,0)'; }));
+    const joyZ = document.getElementById('joy-zone'), joyK = document.getElementById('joy-knob');
+    joyZ.addEventListener('pointerdown', (e) => { e.stopPropagation(); joy.active = true; joyZ.setPointerCapture(e.pointerId); updJoy(e); });
+    joyZ.addEventListener('pointermove', (e) => { if (joy.active) updJoy(e); });
+    ['pointerup','pointercancel'].forEach((ev) => joyZ.addEventListener(ev, () => { joy.active = false; joy.dx = 0; joy.dy = 0; joyK.style.transform = 'translate(0,0)'; }));
     function updJoy(e) {
-      const r = joyZone.getBoundingClientRect();
+      const r = joyZ.getBoundingClientRect();
       let dx = e.clientX - (r.left + r.width/2), dy = e.clientY - (r.top + r.height/2);
       const d = Math.hypot(dx, dy), max = 32;
       if (d > max) { dx = dx/d*max; dy = dy/d*max; }
-      joy.dx = dx/max; joy.dy = dy/max;
-      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+      joy.dx = dx/max; joy.dy = dy/max; joyK.style.transform = `translate(${dx}px,${dy}px)`;
     }
 
-    function toggleCar() {
-      if (player.inCar) {
-        const c = player.inCar;
-        c.speed *= 0.3;
-        player.x = c.x + Math.cos(c.yaw) * 2.4;
-        player.z = c.z - Math.sin(c.yaw) * 2.4;
-        player.inCar = null;
-        document.getElementById('speedo').classList.remove('show');
-        sfx(240, 0.14);
-        toast('Bajaste del vehículo.');
+    const bUp = document.getElementById('btn-alt-up'), bDn = document.getElementById('btn-alt-dn');
+    bUp.addEventListener('pointerdown', (e) => { e.stopPropagation(); altUpHeld = true; });
+    bDn.addEventListener('pointerdown', (e) => { e.stopPropagation(); altDnHeld = true; });
+    ['pointerup','pointerleave','pointercancel'].forEach((ev) => {
+      bUp.addEventListener(ev, () => { altUpHeld = false; });
+      bDn.addEventListener(ev, () => { altDnHeld = false; });
+    });
+
+    function boardVehicle(v) {
+      player.inVehicle = v;
+      player.x = v.x; player.y = v.y; player.z = v.z;
+      const isAir = v.kind === 'heli' || v.kind === 'drone';
+      document.getElementById('telemetry').classList.add('show');
+      document.getElementById('alt-controls').classList.toggle('show', isAir);
+      if (isAir) {
+        v.y = Math.max(v.y, getGroundY(v.x, v.z) + 5.5); // Instant cinematic takeoff lift!
+        state.needs.di = Math.min(100, state.needs.di + 12);
+        sfx(240, 0.35, 0.07, 'sawtooth');
+        toast(`🚁 ¡Despegaste en ${v.name}! Usa ▲ SUBIR / ▼ BAJAR (o Q / Z) para volar.`);
+      } else {
+        sfx(160, 0.25, 0.07, 'sawtooth');
+        toast(`🚗 Conduciendo ${v.name}`);
+      }
+      saveState(); refreshHud();
+    }
+
+    function toggleBoardVehicle() {
+      if (player.inVehicle) {
+        const v = player.inVehicle;
+        const gy = getGroundY(v.x, v.z);
+        if ((v.kind === 'heli' || v.kind === 'drone') && v.y > gy + 3.5) {
+          v.y = gy + 0.25; // Safe auto-land when exiting aircraft!
+        }
+        v.speed = 0; v.vy = 0;
+        player.x = v.x + 2.8; player.z = v.z; player.y = getGroundY(player.x, player.z);
+        player.inVehicle = null;
+        document.getElementById('telemetry').classList.remove('show');
+        document.getElementById('alt-controls').classList.remove('show');
+        sfx(320, 0.14); toast('Aterrizaste y bajaste del vehículo.');
         return;
       }
-      const near = cars.find((c) => Math.hypot(c.x - player.x, c.z - player.z) < 6.5);
-      if (near) {
-        player.inCar = near;
-        document.getElementById('speedo').classList.add('show');
-        sfx(150, 0.25, 0.08, 'sawtooth');
-        toast(`🚗 Conduciendo ${near.name} — WASD maneja, Espacio frena.`);
-      }
+      const near = vehicles.find((v) => Math.hypot(v.x - player.x, v.z - player.z) < 7.5);
+      if (near) boardVehicle(near);
     }
-    document.getElementById('btn-car').addEventListener('click', toggleCar);
 
-    /* Mission Interaction & Step Completion */
-    const briefDlg = document.getElementById('brief-dlg');
-    document.getElementById('bd-close').addEventListener('click', () => briefDlg.close());
+    document.getElementById('btn-vehicle').addEventListener('click', toggleBoardVehicle);
+    document.getElementById('btn-call-heli').addEventListener('click', () => {
+      const h = vehicles.find((v) => v.id === 'heli1');
+      h.x = player.x; h.z = player.z; h.y = getGroundY(player.x, player.z) + 0.3;
+      boardVehicle(h);
+    });
+    document.getElementById('btn-call-drone').addEventListener('click', () => {
+      const d = vehicles.find((v) => v.id === 'drone1');
+      d.x = player.x; d.z = player.z; d.y = getGroundY(player.x, player.z) + 0.3;
+      boardVehicle(d);
+    });
 
-    function triggerInteract() {
-      const m = getActiveMission(), st = getActiveStep();
-      if (!m || !st) return;
-      if (Math.hypot(st.x - player.x, st.z - player.z) < 9.5) {
-        if (st.type === 'talk') openBriefing(m, st);
+    /* Life Actions (Los Sims!) */
+    let nearLifeSpot = null;
+    document.getElementById('btn-life').addEventListener('click', () => {
+      if (!nearLifeSpot) return;
+      const e = nearLifeSpot.effect;
+      if (e.en) state.needs.en = Math.min(100, state.needs.en + e.en);
+      if (e.ha) state.needs.ha = Math.min(100, state.needs.ha + e.ha);
+      if (e.di) state.needs.di = Math.min(100, state.needs.di + e.di);
+      if (e.so) state.needs.so = Math.min(100, state.needs.so + e.so);
+      sfx(620, 0.22);
+      toast(`${nearLifeSpot.icon} ${nearLifeSpot.action}`);
+      saveState(); refreshHud();
+    });
+
+    /* Missions & Social Dialog */
+    const dlg = document.getElementById('dlg');
+    document.getElementById('d-close').addEventListener('click', () => dlg.close());
+
+    function triggerMissionAction() {
+      const m = getMission(), st = getStep();
+      if (Math.hypot(st.x - player.x, st.z - player.z) < 12) {
+        if (st.type === 'talk') openMissionDlg(m, st);
         else advanceStep(m);
       }
     }
-    document.getElementById('btn-interact').addEventListener('click', triggerInteract);
+    document.getElementById('btn-interact').addEventListener('click', triggerMissionAction);
 
-    function openBriefing(m, st) {
-      document.getElementById('bd-title').textContent = `${m.icono} ${m.titulo}`;
-      document.getElementById('bd-npc').textContent = `${m.npc} · ${m.ciudad}`;
-      document.getElementById('bd-text').textContent = st.story || 'Objetivo listo para continuar.';
-      document.getElementById('bd-extra').innerHTML = m.sponsorCoupon
-        ? `<div style="border:1px dashed var(--gold-b);border-radius:10px;padding:9px;text-align:center;background:rgba(52,209,212,0.14)"><strong>🎟 Cupón Real de Local Aliado (Demo)</strong><div style="font-family:monospace;color:var(--gold-b);margin-top:3px">${m.sponsorCoupon}</div></div>`
-        : '';
-      const act = document.getElementById('bd-actions');
-      act.innerHTML = `<button class="btn-gold" type="button" id="bd-accept">${activeStepIdx + 1 < m.steps.length ? '▶ Aceptar y marcar ruta GPS' : '✓ Completar Misión'}</button>`;
-      document.getElementById('bd-accept').addEventListener('click', () => {
-        briefDlg.close();
-        advanceStep(m);
+    function openMissionDlg(m, st) {
+      document.getElementById('d-title').textContent = `${m.icono} ${m.titulo}`;
+      document.getElementById('d-sub').textContent = `${m.npc} · ${m.ciudad}`;
+      document.getElementById('d-text').textContent = st.story || 'Objetivo listo.';
+      document.getElementById('d-actions').innerHTML = `
+        <button class="btn-gold" id="da-go" type="button">${activeStepIdx+1<m.steps.length?'▶ Aceptar misión y marcar GPS':'✓ Completar misión'}</button>
+        <button class="btn-sims" id="da-chat" type="button">💬 Charlar estilo Los Sims (+25% Social & Amistad)</button>`;
+      document.getElementById('da-go').addEventListener('click', () => { dlg.close(); advanceStep(m); });
+      document.getElementById('da-chat').addEventListener('click', () => {
+        state.needs.so = Math.min(100, state.needs.so + 25);
+        state.needs.di = Math.min(100, state.needs.di + 10);
+        const k = m.npc.split(' ')[0];
+        state.friends[k] = Math.min(100, (state.friends[k] || 10) + 15);
+        saveState(); refreshHud(); sfx(680, 0.2);
+        toast(`💬 Buena conversación con ${m.npc} (+Social y +Amistad)`);
       });
-      briefDlg.showModal();
+      dlg.showModal();
     }
 
     function advanceStep(m) {
       if (activeStepIdx + 1 < m.steps.length) {
-        activeStepIdx++;
-        sfx(587, 0.2);
-        toast(`📍 Nuevo punto GPS: ${m.steps[activeStepIdx].label}`);
+        activeStepIdx++; sfx(587, 0.2);
+        toast(`📍 Siguiente punto: ${m.steps[activeStepIdx].label}`);
       } else {
-        const mult = 1 + (state.skills.ingresos || 0) * 0.2;
-        const first = !state.completed.includes(m.id);
-        if (first) {
-          state.completed.push(m.id);
-          const gXp = Math.round(m.xp * mult), gCash = Math.round(m.cash * mult);
-          const oldL = calcLvl(state.xp).lvl;
-          state.xp += gXp; state.cash += gCash;
-          const newL = calcLvl(state.xp).lvl;
-          if (newL > oldL) state.sp += (newL - oldL);
-          saveState();
-          showPassedBanner('MISIÓN SUPERADA', `+${fmtCLP(gCash)} CLP · +${gXp} XP${newL > oldL ? ` · ¡NIVEL ${newL}!` : ''}`);
-        } else {
-          showPassedBanner('MISIÓN REPETIDA', '¡Excelente recorrido!');
-        }
-        const vis = state.missions.filter((x) => state.elquiActivo || x.ciudad !== 'Valle del Elqui');
-        const nextM = vis.find((x) => !state.completed.includes(x.id)) || vis[0];
-        activeMissionId = nextM.id; activeStepIdx = 0;
-        refreshStatus();
-        if (!phoneEl.classList.contains('closed')) renderPhone();
+        const mood = moodInfo();
+        const pre = currentPreset();
+        const cashBonus = pre.id === 'mateo' ? 1.15 : 1.0;
+        const xpBonus = pre.id === 'isidora' ? 1.20 : 1.0;
+        const gXp = Math.round(m.xp * mood.mult * xpBonus);
+        const gCash = Math.round(m.cash * mood.mult * cashBonus);
+        if (!state.completed.includes(m.id)) state.completed.push(m.id);
+        state.xp += gXp; state.cash += gCash;
+        state.needs.di = Math.min(100, state.needs.di + 20);
+        saveState(); refreshHud();
+        showPassed('MISIÓN SUPERADA', `+${fmtCLP(gCash)} CLP · +${gXp} XP`);
+        const nxt = DEFAULT_MISSIONS.find((x) => !state.completed.includes(x.id)) || DEFAULT_MISSIONS[0];
+        activeMissionId = nxt.id; activeStepIdx = 0;
       }
     }
 
     /* =========================================================================
-       8. RENDER HELPERS & MAIN 60 FPS LOOP
+       9. RENDERING & 60 FPS MAIN LOOP
     ========================================================================= */
-    function bindWorldAttribs(prog, buf) {
-      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      const aPos = gl.getAttribLocation(prog, 'aPos');
-      const aNorm = gl.getAttribLocation(prog, 'aNorm');
-      const aUv = gl.getAttribLocation(prog, 'aUv');
-      const aTint = gl.getAttribLocation(prog, 'aTint');
-      const aSE = gl.getAttribLocation(prog, 'aSpecEmit');
-      gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 52, 0); gl.enableVertexAttribArray(aPos);
-      gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, 52, 12); gl.enableVertexAttribArray(aNorm);
-      gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 52, 24); gl.enableVertexAttribArray(aUv);
-      gl.vertexAttribPointer(aTint, 3, gl.FLOAT, false, 52, 32); gl.enableVertexAttribArray(aTint);
-      gl.vertexAttribPointer(aSE, 2, gl.FLOAT, false, 52, 44); gl.enableVertexAttribArray(aSE);
-    }
-
     const wLoc = {
-      uMVP: gl.getUniformLocation(worldProg, 'uMVP'),
-      uModel: gl.getUniformLocation(worldProg, 'uModel'),
-      uAtlas: gl.getUniformLocation(worldProg, 'uAtlas'),
-      uSunDir: gl.getUniformLocation(worldProg, 'uSunDir'),
-      uSunCol: gl.getUniformLocation(worldProg, 'uSunCol'),
-      uSkyCol: gl.getUniformLocation(worldProg, 'uSkyCol'),
-      uGroundCol: gl.getUniformLocation(worldProg, 'uGroundCol'),
-      uFogCol: gl.getUniformLocation(worldProg, 'uFogCol'),
-      uFogD: gl.getUniformLocation(worldProg, 'uFogD'),
-      uCamPos: gl.getUniformLocation(worldProg, 'uCamPos'),
-      uNightBoost: gl.getUniformLocation(worldProg, 'uNightBoost'),
-      uExtraEmit: gl.getUniformLocation(worldProg, 'uExtraEmit')
+      uMVP: gl.getUniformLocation(worldProg,'uMVP'), uModel: gl.getUniformLocation(worldProg,'uModel'),
+      uAtlas: gl.getUniformLocation(worldProg,'uAtlas'), uSunDir: gl.getUniformLocation(worldProg,'uSunDir'),
+      uSunCol: gl.getUniformLocation(worldProg,'uSunCol'), uSky: gl.getUniformLocation(worldProg,'uSky'),
+      uGrd: gl.getUniformLocation(worldProg,'uGrd'), uFog: gl.getUniformLocation(worldProg,'uFog'),
+      uFogD: gl.getUniformLocation(worldProg,'uFogD'), uCam: gl.getUniformLocation(worldProg,'uCam'),
+      uNight: gl.getUniformLocation(worldProg,'uNight'), uEmit: gl.getUniformLocation(worldProg,'uEmit')
     };
 
-    function drawWorldObj(mesh, model, vp, extraEmit = 0) {
+    function drawObj(mesh, model, vp, emit = 0) {
       gl.uniformMatrix4fv(wLoc.uMVP, false, M4.mul(vp, model));
       gl.uniformMatrix4fv(wLoc.uModel, false, model);
-      gl.uniform1f(wLoc.uExtraEmit, extraEmit);
-      bindWorldAttribs(worldProg, mesh.buf);
+      gl.uniform1f(wLoc.uEmit, emit);
+      gl.bindBuffer(gl.ARRAY_BUFFER, mesh.buf);
+      const ap=gl.getAttribLocation(worldProg,'aPos'), an=gl.getAttribLocation(worldProg,'aNorm');
+      const au=gl.getAttribLocation(worldProg,'aUv'), at=gl.getAttribLocation(worldProg,'aTint'), as=gl.getAttribLocation(worldProg,'aSE');
+      gl.vertexAttribPointer(ap,3,gl.FLOAT,false,52,0); gl.enableVertexAttribArray(ap);
+      gl.vertexAttribPointer(an,3,gl.FLOAT,false,52,12); gl.enableVertexAttribArray(an);
+      gl.vertexAttribPointer(au,2,gl.FLOAT,false,52,24); gl.enableVertexAttribArray(au);
+      gl.vertexAttribPointer(at,3,gl.FLOAT,false,52,32); gl.enableVertexAttribArray(at);
+      gl.vertexAttribPointer(as,2,gl.FLOAT,false,52,44); gl.enableVertexAttribArray(as);
       gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
+    }
+
+    function drawSculptedHuman(mesh, x, y, z, yaw, walk, moving, vp, showPlumbob) {
+      const base = M4.mul(M4.tr(x, y, z), M4.ry(yaw));
+      const sw = moving ? Math.sin(walk) * 0.55 : 0;
+      const bob = moving ? Math.abs(Math.sin(walk)) * 0.08 : 0;
+      drawObj(mesh.leg, M4.mul(base, M4.mul(M4.tr(-0.14, 0.85, 0), M4.rx(sw))), vp);
+      drawObj(mesh.leg, M4.mul(base, M4.mul(M4.tr( 0.14, 0.85, 0), M4.rx(-sw))), vp);
+      drawObj(mesh.upper, M4.mul(base, M4.tr(0, 0.88 + bob, 0)), vp);
+      drawObj(mesh.arm, M4.mul(base, M4.mul(M4.tr(-0.32, 1.46 + bob, 0), M4.rx(-sw * 0.85))), vp);
+      drawObj(mesh.arm, M4.mul(base, M4.mul(M4.tr( 0.32, 1.46 + bob, 0), M4.rx( sw * 0.85))), vp);
+      if (showPlumbob) {
+        const avg = (state.needs.en + state.needs.ha + state.needs.di + state.needs.so) / 4;
+        const pb = avg >= 72 ? dyn.plumbobGreen : avg >= 42 ? dyn.plumbobYellow : dyn.plumbobRed;
+        drawObj(pb, M4.mul(M4.tr(x, y + 2.68 + Math.sin(elapsed * 3.5) * 0.12, z), M4.ry(elapsed * 2.2)), vp, 0.55);
+      }
     }
 
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      glCanvas.width = Math.round(window.innerWidth * dpr);
-      glCanvas.height = Math.round(window.innerHeight * dpr);
-      hudCanvas.width = Math.round(window.innerWidth * dpr);
-      hudCanvas.height = Math.round(window.innerHeight * dpr);
+      glCanvas.width = Math.round(window.innerWidth * dpr); glCanvas.height = Math.round(window.innerHeight * dpr);
+      hudCanvas.width = Math.round(window.innerWidth * dpr); hudCanvas.height = Math.round(window.innerHeight * dpr);
       gl.viewport(0, 0, glCanvas.width, glCanvas.height);
     }
-    window.addEventListener('resize', resize);
-    resize();
+    window.addEventListener('resize', resize); resize();
 
-    let lastT = performance.now(), elapsed = 0;
+    let lastT = performance.now(), elapsed = 0, needTick = 0;
 
     function loop(now) {
       const dt = Math.min(0.05, (now - lastT) / 1000);
-      lastT = now; elapsed += dt;
+      lastT = now; elapsed += dt; needTick += dt;
 
-      // 1) Player On-Foot vs Driving Physics
+      // Gentle Sims needs decay every 3 seconds
+      if (needTick > 3.0) {
+        needTick = 0;
+        const enDrain = currentPreset().id === 'sebastian' ? 0.55 : 0.8;
+        state.needs.en = Math.max(8, state.needs.en - enDrain);
+        state.needs.ha = Math.max(8, state.needs.ha - 0.65);
+        state.needs.di = Math.max(10, state.needs.di - (player.inVehicle ? -0.5 : 0.45));
+        state.needs.so = Math.max(10, state.needs.so - 0.35);
+        refreshHud();
+      }
+
       let ix = 0, iz = 0;
       if (keys['w'] || keys['arrowup']) iz -= 1;
       if (keys['s'] || keys['arrowdown']) iz += 1;
@@ -1493,309 +1505,249 @@
       if (keys['d'] || keys['arrowright']) ix += 1;
       if (joy.active) { ix += joy.dx; iz += joy.dy; }
 
-      if (player.inCar) {
-        const c = player.inCar;
-        const maxSpd = (34 + (state.skills.velocidad || 0) * 5) * (state.owned.turbo ? 1.25 : 1) * (keys['shift'] ? 1.28 : 1);
-        const accel = -iz;
-        if (accel > 0.05) c.speed = Math.min(maxSpd, c.speed + 26 * dt);
-        else if (accel < -0.05) c.speed = Math.max(-12, c.speed - 24 * dt);
-        else c.speed *= Math.pow(0.18, dt);
-        if (keys[' ']) c.speed *= Math.pow(0.02, dt);
+      const v = player.inVehicle;
+      if (v) {
+        const isAir = v.kind === 'heli' || v.kind === 'drone';
+        const pilotMult = currentPreset().id === 'valentina' ? 1.2 : 1.0;
+        if (isAir) {
+          // Smooth 3D Flight Physics (Helicopter & Giant Drone!)
+          const flySpd = (v.kind === 'heli' ? 32 : 28) * pilotMult * (keys['shift'] ? 1.35 : 1);
+          const mag = Math.hypot(ix, iz);
+          if (mag > 0.08) {
+            const nx = ix/mag, nz = iz/mag;
+            const sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw);
+            const wx = nx*cy + nz*sy, wz = -nx*sy + nz*cy;
+            v.x = Math.max(-52, Math.min(120, v.x + wx * flySpd * dt));
+            v.z = Math.max(-80, Math.min(98, v.z + wz * flySpd * dt));
+            v.yaw = Math.atan2(wx, wz);
+            v.speed = flySpd * mag;
+          } else v.speed *= 0.88;
 
-        if (Math.abs(c.speed) > 0.4) {
-          c.yaw -= ix * 2.2 * dt * Math.sign(c.speed);
+          const climb = (altUpHeld || keys['q'] || keys[' ']) ? 1 : ((altDnHeld || keys['z'] || keys['control']) ? -1 : 0);
+          const gy = getGroundY(v.x, v.z);
+          v.y = Math.max(gy + 0.3, Math.min(68, v.y + climb * 18 * dt));
+          player.x = v.x; player.y = v.y; player.z = v.z; player.yaw = v.yaw;
+          document.getElementById('tele-spd').textContent = Math.round(v.speed * 3.5);
+          document.getElementById('tele-unit').textContent = `KM/H · ALT ${Math.round(Math.max(0, (v.y - gy) * 2))}m`;
+        } else {
+          // Ground Sports Car Physics
+          const maxS = 34 * (keys['shift'] ? 1.3 : 1);
+          if (-iz > 0.08) v.speed = Math.min(maxS, v.speed + 24 * dt);
+          else if (-iz < -0.08) v.speed = Math.max(-12, v.speed - 22 * dt);
+          else v.speed *= Math.pow(0.18, dt);
+          if (Math.abs(v.speed) > 0.4) v.yaw -= ix * 2.2 * dt * Math.sign(v.speed);
+          const nx = Math.max(-28, Math.min(118, v.x + Math.sin(v.yaw) * v.speed * dt));
+          const nz = Math.max(-74, Math.min(92, v.z + Math.cos(v.yaw) * v.speed * dt));
+          if (getGroundY(nx, nz) > 0.2) { v.x = nx; v.z = nz; } else v.speed *= -0.25;
+          v.y = getGroundY(v.x, v.z);
+          player.x = v.x; player.y = v.y; player.z = v.z; player.yaw = v.yaw;
+          document.getElementById('tele-spd').textContent = Math.round(Math.abs(v.speed) * 3.2);
+          document.getElementById('tele-unit').textContent = 'KM/H · [F] Bajar';
         }
-        const nx = Math.max(-28, Math.min(state.elquiActivo ? 118 : 74, c.x + Math.sin(c.yaw) * c.speed * dt));
-        const nz = Math.max(-74, Math.min(92, c.z + Math.cos(c.yaw) * c.speed * dt));
-        if (getGroundY(nx, nz) > 0.2) { c.x = nx; c.z = nz; } else c.speed *= -0.25;
-        player.x = c.x; player.z = c.z; player.yaw = c.yaw;
-        // Smooth follow camera behind car when moving
-        if (!dragging && Math.abs(c.speed) > 3) {
-          const targetYaw = c.yaw + Math.PI;
-          let diff = ((targetYaw - cam.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-          cam.yaw += diff * Math.min(1, dt * 2.6);
-        }
-        document.getElementById('speedo-num').textContent = Math.round(Math.abs(c.speed) * 3.2);
       } else {
-        const spd = (12.5 + (state.skills.velocidad || 0) * 2.5) * (keys['shift'] ? 1.55 : 1);
-        if (Math.hypot(ix, iz) > 0.08) {
-          const m = Math.hypot(ix, iz); const nx = ix/m, nz = iz/m;
-          const sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw);
-          const wx = nx * cy + nz * sy, wz = -nx * sy + nz * cy;
-          const tx = Math.max(-28, Math.min(state.elquiActivo ? 118 : 74, player.x + wx * spd * dt));
+        const spd = 11.5 * (keys['shift'] ? 1.55 : 1);
+        const mag = Math.hypot(ix, iz);
+        if (mag > 0.08) {
+          const nx = ix/mag, nz = iz/mag, sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw);
+          const wx = nx*cy + nz*sy, wz = -nx*sy + nz*cy;
+          const tx = Math.max(-28, Math.min(118, player.x + wx * spd * dt));
           const tz = Math.max(-74, Math.min(92, player.z + wz * spd * dt));
           if (getGroundY(tx, tz) > 0.18) { player.x = tx; player.z = tz; }
-          player.yaw = Math.atan2(wx, wz);
-          player.moving = true; player.walk += dt * (keys['shift'] ? 13 : 9);
-        } else {
-          player.moving = false;
-        }
+          player.yaw = Math.atan2(wx, wz); player.moving = true; player.walk += dt * (keys['shift'] ? 12 : 8.5);
+        } else player.moving = false;
+        player.y = getGroundY(player.x, player.z);
       }
-      player.y = getGroundY(player.x, player.z);
 
-      // 2) Update AI Traffic & Pedestrians
-      traffic.forEach((tc) => {
-        if (tc.axis === 'z') {
-          tc.z += tc.dir * tc.spd * dt;
-          if (tc.z > 55) tc.z = -66; if (tc.z < -66) tc.z = 55;
-        } else {
-          tc.x += tc.dir * tc.spd * dt;
-          if (tc.x > 66) tc.x = -2; if (tc.x < -2) tc.x = 66;
-        }
-      });
-      peds.forEach((p) => {
-        p.z += p.dir * p.spd * dt;
-        if (p.z > 70 || p.z < -64) p.dir *= -1;
-      });
+      // Traffic update
+      traffic.forEach((tc) => { tc.z += tc.dir * tc.spd * dt; if (tc.z > 55) tc.z = -66; if (tc.z < -66) tc.z = 55; });
 
-      // 3) Check Vehicle & Mission Proximity
-      const nearCar = !player.inCar && cars.find((c) => Math.hypot(c.x - player.x, c.z - player.z) < 6.5);
-      const carBtn = document.getElementById('btn-car');
-      carBtn.hidden = !nearCar;
-      if (nearCar) carBtn.textContent = `🚗 [F] Subir a ${nearCar.name}`;
+      // Contextual UI buttons
+      const nearV = !v && vehicles.find((vh) => Math.hypot(vh.x - player.x, vh.z - player.z) < 7.5);
+      const vb = document.getElementById('btn-vehicle');
+      if (v) { vb.hidden = false; vb.textContent = v.kind === 'car' ? '🚪 [F] Bajar del Auto' : '🛬 [F] Aterrizar y Bajar'; }
+      else if (nearV) { vb.hidden = false; vb.textContent = `${nearV.kind==='heli'?'🚁':nearV.kind==='drone'?'🛸':'🚗'} [F] Subir a ${nearV.name}`; }
+      else vb.hidden = true;
 
-      const actM = getActiveMission(), actS = getActiveStep();
-      const ibtn = document.getElementById('btn-interact');
-      if (actM && actS) {
-        const dist = Math.hypot(actS.x - player.x, actS.z - player.z);
-        document.getElementById('obj-subtitle').innerHTML = `<b>${actM.titulo}:</b> ${actS.label} <span style="color:var(--teal)">(${Math.round(dist * 3)} m)</span>`;
-        if (actS.type === 'reach' && dist < 5.5) {
-          advanceStep(actM);
-        } else if (actS.type === 'talk' && dist < 8.5) {
-          ibtn.hidden = false; ibtn.textContent = `${actM.icono} [E] Hablar con ${actM.npc}`;
-        } else {
-          ibtn.hidden = true;
-        }
-      }
+      nearLifeSpot = !v && LIFE_SPOTS.find((ls) => Math.hypot(ls.x - player.x, ls.z - player.z) < 8.5);
+      const lb = document.getElementById('btn-life');
+      if (nearLifeSpot) { lb.hidden = false; lb.textContent = `${nearLifeSpot.icon} ${nearLifeSpot.name}`; }
+      else lb.hidden = true;
+
+      const actM = getMission(), actS = getStep();
+      const distM = Math.hypot(actS.x - player.x, actS.z - player.z);
+      document.getElementById('obj-sub').innerHTML = `<b>${actM.titulo}:</b> ${actS.label} <span style="color:var(--teal)">(${Math.round(distM * 3)} m)</span>`;
+      const ib = document.getElementById('btn-interact');
+      if (actS.type === 'reach' && distM < (v ? 11 : 6.5)) advanceStep(actM);
+      else if (actS.type === 'talk' && distM < 11) { ib.hidden = false; ib.textContent = `${actM.icono} [E] ${actM.npc}`; }
+      else ib.hidden = true;
 
       document.getElementById('hud-zone').textContent = getZoneName(player.x, player.z);
+      document.getElementById('hud-alt').textContent = `${Math.round(Math.max(0, (player.y - getGroundY(player.x, player.z)) * 2))} m`;
 
-      // 4) Camera Matrices
-      const cDist = player.inCar ? Math.max(11.5, cam.dist * 0.92 + Math.abs(player.inCar.speed) * 0.12) : cam.dist;
+      // Camera (con encuadre sobre el hombro derecho estilo GTA V cuando caminas a pie)
+      const cDist = v ? ((v.kind === 'heli' || v.kind === 'drone') ? Math.max(16, cam.dist * 1.35) : Math.max(11.5, cam.dist)) : cam.dist;
+      const shOff = (!v && camIdx === 0) ? 0.65 : 0;
+      const aimX = player.x + Math.cos(cam.yaw) * shOff;
+      const aimZ = player.z - Math.sin(cam.yaw) * shOff;
       const eye = [
-        player.x + Math.sin(cam.yaw) * Math.cos(cam.pitch) * cDist,
-        Math.max(player.y + 1.8, player.y + 2.5 + Math.sin(cam.pitch) * cDist),
-        player.z + Math.cos(cam.yaw) * Math.cos(cam.pitch) * cDist
+        aimX + Math.sin(cam.yaw) * Math.cos(cam.pitch) * cDist,
+        Math.max(player.y + 1.5, player.y + 2.1 + Math.sin(cam.pitch) * cDist),
+        aimZ + Math.cos(cam.yaw) * Math.cos(cam.pitch) * cDist
       ];
-      const proj = M4.persp(Math.PI / 3.2, glCanvas.width / glCanvas.height, 0.5, 340);
-      const view = M4.lookAt(eye, [player.x, player.y + 2.0, player.z], [0, 1, 0]);
+      const proj = M4.persp(Math.PI / 3.1, glCanvas.width / glCanvas.height, 0.4, 390);
+      const view = M4.lookAt(eye, [aimX, player.y + 1.55, aimZ], [0, 1, 0]);
       const vp = M4.mul(proj, view);
       const tm = TIMES[timeIdx];
 
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST);
 
-      // PASS 1: Atmospheric Sky Dome
-      gl.depthMask(false);
-      gl.useProgram(skyProg);
-      const skyView = M4.lookAt([0,0,0], [player.x-eye[0], player.y+2-eye[1], player.z-eye[2]], [0,1,0]);
-      gl.uniformMatrix4fv(gl.getUniformLocation(skyProg,'uVP'), false, M4.mul(proj, skyView));
-      gl.uniform3fv(gl.getUniformLocation(skyProg,'uZenith'), tm.zen);
-      gl.uniform3fv(gl.getUniformLocation(skyProg,'uHorizon'), tm.hor);
-      gl.uniform3fv(gl.getUniformLocation(skyProg,'uSunDir'), tm.dir);
-      gl.uniform3fv(gl.getUniformLocation(skyProg,'uSunCol'), tm.sun);
+      // PASS 1: Sky Dome
+      gl.depthMask(false); gl.useProgram(skyProg);
+      const sv = M4.lookAt([0,0,0], [aimX-eye[0], player.y+1.55-eye[1], aimZ-eye[2]], [0,1,0]);
+      gl.uniformMatrix4fv(gl.getUniformLocation(skyProg,'uVP'), false, M4.mul(proj, sv));
+      gl.uniform3fv(gl.getUniformLocation(skyProg,'uZen'), tm.zen); gl.uniform3fv(gl.getUniformLocation(skyProg,'uHor'), tm.hor);
+      gl.uniform3fv(gl.getUniformLocation(skyProg,'uSunDir'), tm.dir); gl.uniform3fv(gl.getUniformLocation(skyProg,'uSunCol'), tm.sun);
       gl.uniform1f(gl.getUniformLocation(skyProg,'uNight'), tm.night);
       gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf.buf);
-      const sa = gl.getAttribLocation(skyProg, 'aPos');
-      gl.vertexAttribPointer(sa, 3, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(sa);
+      const sa = gl.getAttribLocation(skyProg,'aPos'); gl.vertexAttribPointer(sa,3,gl.FLOAT,false,0,0); gl.enableVertexAttribArray(sa);
       gl.drawArrays(gl.TRIANGLES, 0, skyBuf.count);
       gl.depthMask(true);
 
-      // PASS 2: Animated Pacific Ocean
+      // PASS 2: Ocean
       gl.useProgram(waterProg);
       gl.uniformMatrix4fv(gl.getUniformLocation(waterProg,'uVP'), false, vp);
       gl.uniform1f(gl.getUniformLocation(waterProg,'uTime'), elapsed);
-      gl.uniform3fv(gl.getUniformLocation(waterProg,'uCamPos'), eye);
-      gl.uniform3fv(gl.getUniformLocation(waterProg,'uSunDir'), tm.dir);
-      gl.uniform3fv(gl.getUniformLocation(waterProg,'uSunCol'), tm.sun);
-      gl.uniform3fv(gl.getUniformLocation(waterProg,'uDeepCol'), tm.deep);
-      gl.uniform3fv(gl.getUniformLocation(waterProg,'uShallowCol'), tm.shal);
-      gl.uniform3fv(gl.getUniformLocation(waterProg,'uFogCol'), tm.fog);
-      gl.uniform1f(gl.getUniformLocation(waterProg,'uFogD'), tm.fogD);
+      gl.uniform3fv(gl.getUniformLocation(waterProg,'uCam'), eye);
+      gl.uniform3fv(gl.getUniformLocation(waterProg,'uSunDir'), tm.dir); gl.uniform3fv(gl.getUniformLocation(waterProg,'uSunCol'), tm.sun);
+      gl.uniform3fv(gl.getUniformLocation(waterProg,'uDeep'), tm.deep); gl.uniform3fv(gl.getUniformLocation(waterProg,'uShal'), tm.shal);
+      gl.uniform3fv(gl.getUniformLocation(waterProg,'uFog'), tm.fog); gl.uniform1f(gl.getUniformLocation(waterProg,'uFogD'), tm.fogD);
       gl.bindBuffer(gl.ARRAY_BUFFER, waterBuf.buf);
-      const wa = gl.getAttribLocation(waterProg, 'aPos');
-      gl.vertexAttribPointer(wa, 3, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(wa);
+      const wa = gl.getAttribLocation(waterProg,'aPos'); gl.vertexAttribPointer(wa,3,gl.FLOAT,false,0,0); gl.enableVertexAttribArray(wa);
       gl.drawArrays(gl.TRIANGLES, 0, waterBuf.count);
 
-      // PASS 3: Textured 3D World + Vehicles + NPCs + Avatar
+      // PASS 3: Smooth 3D World
       gl.useProgram(worldProg);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, atlasTex);
       gl.uniform1i(wLoc.uAtlas, 0);
-      gl.uniform3fv(wLoc.uSunDir, tm.dir);
-      gl.uniform3fv(wLoc.uSunCol, tm.sun);
-      gl.uniform3fv(wLoc.uSkyCol, tm.sky);
-      gl.uniform3fv(wLoc.uGroundCol, tm.grd);
-      gl.uniform3fv(wLoc.uFogCol, tm.fog);
-      gl.uniform1f(wLoc.uFogD, tm.fogD);
-      gl.uniform3fv(wLoc.uCamPos, eye);
-      gl.uniform1f(wLoc.uNightBoost, tm.night);
+      gl.uniform3fv(wLoc.uSunDir, tm.dir); gl.uniform3fv(wLoc.uSunCol, tm.sun);
+      gl.uniform3fv(wLoc.uSky, tm.sky); gl.uniform3fv(wLoc.uGrd, tm.grd);
+      gl.uniform3fv(wLoc.uFog, tm.fog); gl.uniform1f(wLoc.uFogD, tm.fogD);
+      gl.uniform3fv(wLoc.uCam, eye); gl.uniform1f(wLoc.uNight, tm.night);
 
-      // Static textured cities
-      drawWorldObj(worldMesh, M4.id(), vp);
+      drawObj(worldMesh, M4.id(), vp);
 
-      // Animated Pirate Galleon
-      const gMat = M4.mul(M4.tr(-26, 0.22 + Math.sin(elapsed * 1.4) * 0.2, 34), M4.mul(M4.ry(0.5), M4.rz(Math.sin(elapsed * 1.1) * 0.045)));
-      drawWorldObj(dyn.galleon, gMat, vp);
+      // Pirate Galleon & Lighthouse Beam
+      drawObj(dyn.galleon, M4.mul(M4.tr(-26, 0.2 + Math.sin(elapsed*1.4)*0.18, 34), M4.ry(0.5)), vp);
+      if (tm.night > 0.2) drawObj(dyn.beam, M4.mul(M4.tr(-8, getGroundY(-8,-42)+18.8, -42), M4.mul(M4.ry(elapsed*0.65), M4.rz(Math.PI/2))), vp, 0.35);
 
-      // Lighthouse Beam
-      if (tm.night > 0.2) {
-        const bMat = M4.mul(M4.tr(-8, getGroundY(-8,-42) + 18.8, -42), M4.mul(M4.ry(elapsed * 0.65), M4.rz(Math.PI / 2)));
-        drawWorldObj(dyn.beam, bMat, vp, 0.35);
-      }
-
-      // Drivable Player Cars
-      cars.forEach((c, i) => {
-        const cy = getGroundY(c.x, c.z);
-        drawWorldObj(i === 0 ? dyn.carPlayer : dyn.carTeal, M4.mul(M4.tr(c.x, cy, c.z), M4.ry(c.yaw)), vp);
-      });
-
-      // Live AI Traffic
-      traffic.forEach((tc) => {
-        const ty = getGroundY(tc.x, tc.z);
-        const yaw = tc.axis === 'z' ? (tc.dir > 0 ? 0 : Math.PI) : (tc.dir > 0 ? Math.PI/2 : -Math.PI/2);
-        drawWorldObj(tc.mesh, M4.mul(M4.tr(tc.x, ty, tc.z), M4.ry(yaw)), vp);
-      });
-
-      // Ambient Pedestrians
-      peds.forEach((p) => {
-        const py = getGroundY(p.x, p.z);
-        const bob = Math.abs(Math.sin(elapsed * 5 + p.phase)) * 0.1;
-        drawWorldObj(dyn.pedBody, M4.tr(p.x, py + 0.72 + bob, p.z), vp);
-        drawWorldObj(dyn.npcHead, M4.tr(p.x, py + 1.68 + bob, p.z), vp);
-      });
-
-      // Active Mission Checkpoint Ring + Vertical Beacon + NPC
-      if (actM && actS) {
-        const sy = getGroundY(actS.x, actS.z);
-        const pulse = 1 + Math.sin(elapsed * 4) * 0.14;
-        drawWorldObj(dyn.ringGold, M4.mul(M4.tr(actS.x, sy + 0.08, actS.z), M4.sc(pulse, 1, pulse)), vp, 0.4);
-        drawWorldObj(dyn.pillarGold, M4.tr(actS.x, sy, actS.z), vp, 0.25);
-        if (actS.type === 'talk') {
-          drawWorldObj(dyn.npcBody, M4.tr(actS.x + 1.3, sy + 0.7, actS.z), vp);
-          drawWorldObj(dyn.npcHead, M4.tr(actS.x + 1.3, sy + 1.72, actS.z), vp);
+      // Vehicles (Sports Car, Helicopter with spinning rotors, Giant 4-Rotor Drone!)
+      vehicles.forEach((vh) => {
+        const hover = (vh.kind !== 'car' && player.inVehicle === vh) ? Math.sin(elapsed * 4.5) * 0.14 : 0;
+        const base = M4.mul(M4.tr(vh.x, vh.y + hover, vh.z), M4.ry(vh.yaw));
+        if (vh.kind === 'car') {
+          drawObj(dyn.carRed, base, vp);
+        } else if (vh.kind === 'heli') {
+          drawObj(dyn.heliBody, base, vp);
+          const rSpd = player.inVehicle === vh ? elapsed * 24 : elapsed * 3.5;
+          drawObj(dyn.heliRotor, M4.mul(base, M4.mul(M4.tr(0, 3.55, 0.2), M4.ry(rSpd))), vp);
+          drawObj(dyn.tailRotor, M4.mul(base, M4.mul(M4.tr(0.24, 2.7, -5.8), M4.mul(M4.rz(Math.PI/2), M4.ry(rSpd * 1.4)))), vp);
+        } else {
+          drawObj(dyn.droneBody, base, vp);
+          const rSpd = player.inVehicle === vh ? elapsed * 28 : elapsed * 4.5;
+          [[-2.4,2.2],[2.4,2.2],[-2.4,-2.2],[2.4,-2.2]].forEach(([ax, az]) => {
+            drawObj(dyn.droneRotor, M4.mul(base, M4.mul(M4.tr(ax, 1.82, az), M4.ry(rSpd))), vp, 0.2);
+          });
         }
-      }
+      });
 
-      // Player Avatar (visible when on foot) + Pokémon GO Radar Ring
-      if (!player.inCar) {
-        const base = M4.mul(M4.tr(player.x, player.y, player.z), M4.ry(player.yaw));
-        const sw = player.moving ? Math.sin(player.walk) * 0.55 : 0;
-        const bob = player.moving ? Math.abs(Math.sin(player.walk)) * 0.12 : 0;
-        drawWorldObj(avM.leg, M4.mul(base, M4.mul(M4.tr(-0.22, 0.54, 0), M4.rx(sw))), vp);
-        drawWorldObj(avM.leg, M4.mul(base, M4.mul(M4.tr( 0.22, 0.54, 0), M4.rx(-sw))), vp);
-        drawWorldObj(avM.torso, M4.mul(base, M4.tr(0, 1.62 + bob, 0)), vp);
-        drawWorldObj(avM.arm, M4.mul(base, M4.mul(M4.tr(-0.6, 1.58 + bob, 0), M4.rx(-sw))), vp);
-        drawWorldObj(avM.arm, M4.mul(base, M4.mul(M4.tr( 0.6, 1.58 + bob, 0), M4.rx(sw))), vp);
-        drawWorldObj(avM.head, M4.mul(base, M4.tr(0, 2.64 + bob, 0)), vp);
-        drawWorldObj(avM.hair, M4.mul(base, M4.tr(0, 2.88 + bob, 0)), vp);
-        if (state.avatar.sombrero === 'sombrero') {
-          drawWorldObj(avM.hatB, M4.mul(base, M4.tr(0, 2.98 + bob, 0)), vp);
-          drawWorldObj(avM.hatT, M4.mul(base, M4.tr(0, 3.18 + bob, 0)), vp);
-        } else if (state.avatar.sombrero === 'corona' || state.owned.pase) {
-          drawWorldObj(avM.crown, M4.mul(base, M4.tr(0, 3.10 + bob, 0)), vp, 0.35);
-        }
-        const rs = 0.85 + (state.skills.radar || 0) * 0.2 + ((elapsed * 0.55) % 0.65);
-        drawWorldObj(dyn.ringTeal, M4.mul(M4.tr(player.x, player.y + 0.06, player.z), M4.sc(rs, 1, rs)), vp, 0.35);
-      }
+      // Traffic
+      traffic.forEach((tc) => drawObj(tc.mesh, M4.mul(M4.tr(tc.x, getGroundY(tc.x,tc.z), tc.z), M4.ry(tc.dir > 0 ? 0 : Math.PI)), vp));
 
-      // PASS 4: GTA V Rectangular GPS Minimap + 3D Labels
+      // Ambient Strolling Pedestrians (Av. del Mar boardwalk, Pampa Baja, Vista Hermosa, Centro)
+      pedestrians.forEach((pd) => {
+        pd.z += pd.dir * pd.spd * dt;
+        if (pd.z > pd.maxZ) pd.dir = -1;
+        if (pd.z < pd.minZ) pd.dir = 1;
+        drawSculptedHuman(dyn.npcHuman, pd.x, getGroundY(pd.x, pd.z), pd.z, pd.dir > 0 ? 0 : Math.PI, elapsed * 5.2 + pd.phase, true, vp, false);
+      });
+
+      // Sims Life Spot Rings
+      LIFE_SPOTS.forEach((ls) => drawObj(dyn.ringSims, M4.tr(ls.x, getGroundY(ls.x,ls.z)+0.08, ls.z), vp, 0.4));
+
+      // Active Mission Beacon + Sculpted Human NPC
+      const sy = getGroundY(actS.x, actS.z);
+      drawObj(dyn.ringGold, M4.tr(actS.x, sy+0.08, actS.z), vp, 0.45);
+      drawObj(dyn.pillarGold, M4.tr(actS.x, sy, actS.z), vp, 0.3);
+      if (actS.type === 'talk') drawSculptedHuman(dyn.npcHuman, actS.x+1.6, sy, actS.z, -player.yaw, 0, false, vp, false);
+
+      // Sculpted Human Player + Sims Plumbob (when on foot!)
+      if (!v) drawSculptedHuman(playerMesh, player.x, player.y, player.z, player.yaw, player.walk, player.moving, vp, true);
+
+      // PASS 4: HUD Overlay & GTA V Rectangular GPS Minimap
       drawHud(vp, actM, actS);
       requestAnimationFrame(loop);
     }
 
     function drawHud(vp, actM, actS) {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const W = hudCanvas.width / dpr, H = hudCanvas.height / dpr;
-      hudCtx.save();
-      hudCtx.scale(dpr, dpr);
-      hudCtx.clearRect(0, 0, W, H);
+      const W = hudCanvas.width/dpr, H = hudCanvas.height/dpr;
+      hudCtx.save(); hudCtx.scale(dpr, dpr); hudCtx.clearRect(0, 0, W, H);
 
-      // Projected Floating Waypoint Label
-      if (actM && actS) {
-        const sy = getGroundY(actS.x, actS.z) + 5.5;
-        const p = M4.proj(vp, actS.x, sy, actS.z, W, H);
-        if (p && p.x > 16 && p.x < W - 16 && p.y > 54 && p.y < H - 40) {
-          const dm = Math.round(Math.hypot(actS.x - player.x, actS.z - player.z) * 3);
-          const lbl = `${actM.icono} ${actM.titulo} · ${dm}m`;
-          hudCtx.font = 'bold 11.5px ui-sans-serif, system-ui, sans-serif';
-          const tw = hudCtx.measureText(lbl).width + 16;
-          hudCtx.fillStyle = 'rgba(8,16,24,0.86)';
-          hudCtx.strokeStyle = '#ebba5e'; hudCtx.lineWidth = 1.4;
-          hudCtx.beginPath(); hudCtx.roundRect(p.x - tw/2, p.y - 12, tw, 24, 12); hudCtx.fill(); hudCtx.stroke();
-          hudCtx.fillStyle = '#ffe097'; hudCtx.textAlign = 'center'; hudCtx.textBaseline = 'middle';
-          hudCtx.fillText(lbl, p.x, p.y);
-        }
-      }
-
-      // GTA V Rectangular GPS Minimap (Bottom-Left)
-      const mw = W < 680 ? 136 : 186, mh = W < 680 ? 96 : 122;
-      const mx = 14, my = H - mh - 24;
-      const sc = 1.15;
-
-      hudCtx.save();
-      hudCtx.beginPath(); hudCtx.rect(mx, my, mw, mh); hudCtx.clip();
-      hudCtx.fillStyle = '#092334'; hudCtx.fillRect(mx, my, mw, mh);
-
-      const cx = mx + mw/2, cy = my + mh/2;
-      // Land silhouette
-      hudCtx.fillStyle = '#1f2e36';
-      for (let dz = -70; dz <= 70; dz += 4) {
-        const wz = player.z + dz;
-        const shore = coastX(wz);
-        hudCtx.fillRect(cx + (shore - player.x) * sc, cy + dz * sc, mw * 2, 5.5);
-      }
-      // Roads on minimap
-      hudCtx.strokeStyle = '#526572'; hudCtx.lineWidth = 3;
-      hudCtx.beginPath();
-      hudCtx.moveTo(cx + (-4 - player.x)*sc, cy + (-72 - player.z)*sc);
-      hudCtx.lineTo(cx + (-4 - player.x)*sc, cy + (45 - player.z)*sc);
-      hudCtx.moveTo(cx + (-4 - player.x)*sc, cy + (-42 - player.z)*sc);
-      hudCtx.lineTo(cx + (72 - player.x)*sc, cy + (-42 - player.z)*sc);
-      hudCtx.stroke();
-
-      // Yellow GTA GPS Route Line to Active Objective!
-      if (actS) {
-        hudCtx.strokeStyle = '#f5c842'; hudCtx.lineWidth = 2.6;
-        hudCtx.beginPath();
-        hudCtx.moveTo(cx, cy);
-        hudCtx.lineTo(cx + (actS.x - player.x)*sc, cy + (actS.z - player.z)*sc);
-        hudCtx.stroke();
-        hudCtx.fillStyle = '#ffe097';
-        hudCtx.beginPath();
-        hudCtx.arc(cx + (actS.x - player.x)*sc, cy + (actS.z - player.z)*sc, 4.5, 0, Math.PI*2);
-        hudCtx.fill();
-      }
-
-      // Cars blips
-      cars.forEach((c) => {
-        hudCtx.fillStyle = '#34d1d4';
-        hudCtx.fillRect(cx + (c.x - player.x)*sc - 2.5, cy + (c.z - player.z)*sc - 2.5, 5, 5);
+      // Mission & Aircraft labels
+      const markers = [
+        { x: actS.x, y: getGroundY(actS.x,actS.z)+5.8, z: actS.z, text: `${actM.icono} ${actM.titulo}`, col: '#ffe19a' },
+        ...vehicles.filter((vh) => vh !== player.inVehicle).map((vh) => ({
+          x: vh.x, y: vh.y + 4.4, z: vh.z,
+          text: `${vh.kind==='heli'?'🚁':vh.kind==='drone'?'🛸':'🚗'} ${vh.name}`, col: '#9efcff'
+        }))
+      ];
+      markers.forEach((mk) => {
+        const p = M4.proj(vp, mk.x, mk.y, mk.z, W, H);
+        if (!p || p.x < 20 || p.x > W-20 || p.y < 52 || p.y > H-40) return;
+        hudCtx.font = 'bold 11px ui-sans-serif, sans-serif';
+        const tw = hudCtx.measureText(mk.text).width + 14;
+        hudCtx.fillStyle = 'rgba(7,15,22,0.82)'; hudCtx.strokeStyle = mk.col; hudCtx.lineWidth = 1.2;
+        hudCtx.beginPath(); hudCtx.roundRect(p.x - tw/2, p.y - 11, tw, 22, 11); hudCtx.fill(); hudCtx.stroke();
+        hudCtx.fillStyle = mk.col; hudCtx.textAlign = 'center'; hudCtx.textBaseline = 'middle';
+        hudCtx.fillText(mk.text, p.x, p.y);
       });
 
-      // Player center arrow
-      hudCtx.save();
-      hudCtx.translate(cx, cy); hudCtx.rotate(-player.yaw + Math.PI);
-      hudCtx.fillStyle = '#ffffff';
-      hudCtx.beginPath(); hudCtx.moveTo(0,-6.5); hudCtx.lineTo(4.5,5); hudCtx.lineTo(0,2); hudCtx.lineTo(-4.5,5); hudCtx.closePath();
-      hudCtx.fill();
-      hudCtx.restore();
-      hudCtx.restore();
-
-      // Minimap Border + GTA Health/Stamina/Turbo bars underneath
-      hudCtx.strokeStyle = 'rgba(235,186,94,0.75)'; hudCtx.lineWidth = 2;
-      hudCtx.strokeRect(mx, my, mw, mh);
-      const barY = my + mh + 4, bw = (mw - 4) / 2;
-      hudCtx.fillStyle = '#2ecc71'; hudCtx.fillRect(mx, barY, bw, 5);
-      hudCtx.fillStyle = '#34d1d4'; hudCtx.fillRect(mx + bw + 4, barY, bw * (keys['shift'] ? 0.65 : 1), 5);
-
+      // GTA V Rectangular GPS Minimap
+      const mw = W < 700 ? 132 : 178, mh = W < 700 ? 92 : 116;
+      const mx = 12, my = H - mh - 18, sc = 1.1;
+      hudCtx.save(); hudCtx.beginPath(); hudCtx.rect(mx, my, mw, mh); hudCtx.clip();
+      hudCtx.fillStyle = '#082334'; hudCtx.fillRect(mx, my, mw, mh);
+      const cx = mx + mw/2, cy = my + mh/2;
+      hudCtx.fillStyle = '#1d2d35';
+      for (let dz=-70; dz<=70; dz+=4) {
+        hudCtx.fillRect(cx + (coastX(player.z+dz) - player.x)*sc, cy + dz*sc, mw*2, 5.5);
+      }
+      // Yellow GPS line
+      hudCtx.strokeStyle = '#f5c842'; hudCtx.lineWidth = 2.4;
+      hudCtx.beginPath(); hudCtx.moveTo(cx, cy); hudCtx.lineTo(cx + (actS.x - player.x)*sc, cy + (actS.z - player.z)*sc); hudCtx.stroke();
+      // Aircraft & Life Spots blips
+      vehicles.forEach((vh) => {
+        hudCtx.fillStyle = vh.kind === 'car' ? '#34d1d4' : '#ff99e6';
+        hudCtx.fillRect(cx + (vh.x-player.x)*sc - 2.5, cy + (vh.z-player.z)*sc - 2.5, 5, 5);
+      });
+      LIFE_SPOTS.forEach((ls) => {
+        hudCtx.fillStyle = '#4be37b';
+        hudCtx.beginPath(); hudCtx.arc(cx + (ls.x-player.x)*sc, cy + (ls.z-player.z)*sc, 3, 0, Math.PI*2); hudCtx.fill();
+      });
+      // Player Arrow
+      hudCtx.save(); hudCtx.translate(cx, cy); hudCtx.rotate(-player.yaw + Math.PI);
+      hudCtx.fillStyle = '#fff'; hudCtx.beginPath(); hudCtx.moveTo(0,-6); hudCtx.lineTo(4.5,5); hudCtx.lineTo(0,2); hudCtx.lineTo(-4.5,5); hudCtx.closePath(); hudCtx.fill();
+      hudCtx.restore(); hudCtx.restore();
+      hudCtx.strokeStyle = 'rgba(235,186,94,0.8)'; hudCtx.lineWidth = 2; hudCtx.strokeRect(mx, my, mw, mh);
       hudCtx.restore();
     }
 
     /* =========================================================================
-       9. SERENAPHONE UI, 3D EDITOR & QUICK TELEPORT CONTROLS
+       10. SERENAPHONE UI: SELECTABLE CHARACTERS, SIMS LIFE/HOME, FLIGHT, EDITOR
     ========================================================================= */
     const phoneEl = document.getElementById('phone');
-    let phoneTab = 'misiones';
+    let ptab = 'personaje';
 
     function togglePhone() {
       phoneEl.classList.toggle('closed');
@@ -1804,208 +1756,180 @@
     }
     document.getElementById('btn-phone').addEventListener('click', togglePhone);
     document.getElementById('btn-close-phone').addEventListener('click', togglePhone);
-    document.querySelectorAll('[data-ptab]').forEach((b) => {
-      b.addEventListener('click', () => {
-        phoneTab = b.dataset.ptab;
-        document.querySelectorAll('[data-ptab]').forEach((x) => x.classList.toggle('active', x === b));
-        renderPhone();
-      });
-    });
+    document.querySelectorAll('[data-ptab]').forEach((b) => b.addEventListener('click', () => {
+      ptab = b.dataset.ptab;
+      document.querySelectorAll('[data-ptab]').forEach((x) => x.classList.toggle('active', x === b));
+      renderPhone();
+    }));
 
-    function refreshStatus() {
-      const lv = calcLvl(state.xp);
+    function refreshHud() {
+      const m = moodInfo();
       document.getElementById('hud-cash').textContent = fmtCLP(state.cash);
-      document.getElementById('hud-name').textContent = state.avatar.nombre;
-      document.getElementById('hud-lvl').textContent = `NV ${lv.lvl}`;
-      document.getElementById('hud-xp-fill').style.width = `${lv.pct}%`;
+      document.getElementById('hud-lvl').textContent = `NV ${calcLvl(state.xp)}`;
+      document.getElementById('hud-char-name').textContent = state.customName;
+      const mp = document.getElementById('hud-mood');
+      mp.textContent = m.label; mp.style.color = m.color;
+      [['en','n-en'],['ha','n-ha'],['di','n-di'],['so','n-so']].forEach(([k, id]) => {
+        const val = Math.round(state.needs[k]);
+        document.getElementById(id + '-t').textContent = val + '%';
+        const el = document.getElementById(id);
+        el.style.width = val + '%';
+        el.style.background = val > 60 ? '#4be37b' : val > 30 ? '#f5b942' : '#f06672';
+      });
     }
 
-    function setPlace(kind) {
-      placeKind = kind;
-      const bar = document.getElementById('editor-bar');
-      if (kind) {
-        const map = { mission: 'Nueva Misión 3D', colonial: 'Casa Colonial', tower: 'Torre Costera', sponsor: 'Local Patrocinado 3D', palm: 'Palmera', lamp: 'Farol' };
-        document.getElementById('editor-bar-txt').textContent = `Colocando: ${map[kind]} — haz clic en la ciudad 3D`;
-        bar.classList.add('show');
-        phoneEl.classList.add('closed');
-      } else bar.classList.remove('show');
-    }
-    document.getElementById('btn-cancel-ed').addEventListener('click', () => setPlace(null));
-
-    function placeEditorObject(cx, cy) {
-      const nx = (cx / window.innerWidth) * 2 - 1, ny = 1 - (cy / window.innerHeight) * 2;
-      const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw);
-      const rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
+    function placeProp(cx, cy) {
+      const nx = (cx/window.innerWidth)*2 - 1, ny = 1 - (cy/window.innerHeight)*2;
+      const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
       const dist = 10 + (ny + 0.35) * 14;
-      const px = Math.round(Math.max(-24, Math.min(114, player.x + fx * dist + rx * nx * 16)));
-      const pz = Math.round(Math.max(-72, Math.min(92, player.z + fz * dist + rz * nx * 16)));
-      if (placeKind === 'mission') {
-        const nm = {
-          id: 'c-' + Date.now(), titulo: 'Misión Personalizada', ciudad: getZoneName(px, pz),
-          npc: 'Contacto Nuevo', icono: '📍', xp: 250, cash: 60000,
-          steps: [{ label: 'Llega al punto nuevo creado en el Editor 3D', x: px, z: pz, type: 'talk',
-            story: 'Misión creada por ti en el Editor 3D. Puedes editar sus textos o exportarla en JSON.' }]
-        };
-        state.missions.push(nm); activeMissionId = nm.id; activeStepIdx = 0;
-        saveState(); toast('📍 Nueva misión agregada al mapa 3D.');
-      } else {
-        state.customProps.push({ kind: placeKind, x: px, z: pz });
-        saveState(); rebuildWorld(); toast('🏗 Estructura 3D integrada en la ciudad.');
-      }
-      sfx(640, 0.18); setPlace(null);
+      const px = Math.round(Math.max(-24, Math.min(114, player.x + fx*dist + rx*nx*16)));
+      const pz = Math.round(Math.max(-72, Math.min(92, player.z + fz*dist + rz*nx*16)));
+      state.customProps.push({ kind: placeKind, x: px, z: pz });
+      placeKind = null; saveState(); rebuildWorld(); sfx(640, 0.18);
+      toast('🏗 Nueva estructura agregada a la ciudad 3D.');
     }
 
     function renderPhone() {
       const body = document.getElementById('phone-body');
-      if (phoneTab === 'misiones') {
-        const vis = state.missions.filter((m) => state.elquiActivo || m.ciudad !== 'Valle del Elqui');
-        body.innerHTML = `<div class="card" style="font-size:12px;color:var(--muted)">Toca una misión para activar su <strong>ruta GPS amarilla</strong> en el minimapa (o viajar rápido).</div>` +
-          vis.map((m) => {
-            const done = state.completed.includes(m.id);
-            const act = m.id === activeMissionId;
-            return `<button class="m-card ${done?'done':''} ${act?'active-m':''}" data-selm="${m.id}" type="button">
-              <span>${m.icono} <strong>${m.titulo}</strong><br><small style="color:var(--muted)">${m.ciudad} · ${m.steps.length} etapa(s)</small></span>
-              <span class="tag ${done?'ok':m.sponsorCoupon?'teal':'gold'}">${done?'✓ Lista':fmtCLP(m.cash)}</span>
-            </button>`;
-          }).join('');
-        body.querySelectorAll('[data-selm]').forEach((b) => {
-          b.addEventListener('click', () => {
-            activeMissionId = b.dataset.selm; activeStepIdx = 0;
-            const m = getActiveMission();
-            sfx(520, 0.15); toast(`🧭 Ruta GPS marcada hacia: ${m.titulo}`);
-            togglePhone();
-          });
-        });
-      } else if (phoneTab === 'avatar') {
-        const a = state.avatar;
-        body.innerHTML = `
-          <div class="card">
-            <h3>Personaje y Auto 3D</h3>
-            <div class="field"><label>Nombre</label><input id="a-nom" type="text" maxlength="18" value="${a.nombre}" /></div>
+      if (ptab === 'personaje') {
+        body.innerHTML = `<div class="card"><h3>Elige tu Personaje 3D (Proporciones Realistas)</h3>` +
+          CHARACTER_PRESETS.map((c) => `
+            <button class="char-card ${state.charId===c.id?'selected':''}" data-ch="${c.id}" type="button">
+              <div class="char-dot" style="background:${c.top}">${c.emoji}</div>
+              <div><strong>${c.name}</strong><div style="font-size:11px;color:var(--muted)">${c.role}</div></div>
+            </button>`).join('') +
+          `</div>
+          <div class="card"><h3>Personaliza tu estilo</h3>
+            <div class="field"><label>Nombre</label><input id="u-nom" type="text" maxlength="20" value="${state.customName}" /></div>
             <div class="grid2">
-              <div class="field"><label>Piel</label><input id="a-piel" type="color" value="${a.piel}" /></div>
-              <div class="field"><label>Cabello</label><input id="a-cab" type="color" value="${a.cabello}" /></div>
-              <div class="field"><label>Chaqueta</label><input id="a-chaq" type="color" value="${a.chaqueta}" /></div>
-              <div class="field"><label>Pantalón</label><input id="a-pant" type="color" value="${a.pantalon}" /></div>
-              <div class="field"><label>Color Deportivo</label><input id="a-car" type="color" value="${state.carColor}" /></div>
-              <div class="field"><label>Sombrero</label>
-                <select id="a-hat">
-                  <option value="sombrero" ${a.sombrero==='sombrero'?'selected':''}>Sombrero</option>
-                  <option value="corona" ${a.sombrero==='corona'?'selected':''}>Corona</option>
-                  <option value="ninguno" ${a.sombrero==='ninguno'?'selected':''}>Ninguno</option>
-                </select>
-              </div>
+              <div class="field"><label>Tono Piel</label><input id="u-skin" type="color" value="${state.skin}" /></div>
+              <div class="field"><label>Cabello</label><input id="u-hair" type="color" value="${state.hair}" /></div>
+              <div class="field"><label>Chaqueta/Top</label><input id="u-top" type="color" value="${state.top}" /></div>
+              <div class="field"><label>Pantalón</label><input id="u-pan" type="color" value="${state.pants}" /></div>
             </div>
-          </div>
-          <div class="card">
-            <h3>Habilidades (Puntos disponibles: ${state.sp})</h3>
-            ${[
-              ['velocidad','Conducción & Carrera','+18% velocidad a pie y en auto'],
-              ['radar','Radar Urbano','Amplía detección de objetivos'],
-              ['ingresos','Negociación','+20% CLP y XP por misión']
-            ].map(([id,n,d]) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--soft)">
-              <div><strong>${n} (${state.skills[id]||0}/3)</strong><div style="font-size:11px;color:var(--muted)">${d}</div></div>
-              <button class="btn-gold" data-up="${id}" ${(state.skills[id]||0)>=3||state.sp<=0?'disabled style="opacity:0.4"':''}>+</button>
-            </div>`).join('')}
           </div>`;
-        [['a-nom','nombre'],['a-piel','piel'],['a-cab','cabello'],['a-chaq','chaqueta'],['a-pant','pantalon'],['a-hat','sombrero']].forEach(([el,k]) => {
-          document.getElementById(el).addEventListener('input', (e) => { state.avatar[k] = e.target.value; rebuildAvatar(); saveState(); refreshStatus(); });
-        });
-        document.getElementById('a-car').addEventListener('input', (e) => { state.carColor = e.target.value; rebuildAvatar(); saveState(); });
-        body.querySelectorAll('[data-up]').forEach((b) => b.addEventListener('click', () => {
-          const k = b.dataset.up;
-          if (state.sp > 0 && (state.skills[k]||0) < 3) { state.sp--; state.skills[k] = (state.skills[k]||0)+1; saveState(); renderPhone(); sfx(660,0.18); }
+        body.querySelectorAll('[data-ch]').forEach((b) => b.addEventListener('click', () => {
+          const p = CHARACTER_PRESETS.find((x) => x.id === b.dataset.ch);
+          state.charId = p.id; state.customName = p.name; state.skin = p.skin; state.hair = p.hair; state.top = p.top; state.pants = p.pants;
+          rebuildPlayerAvatar(); saveState(); refreshHud(); renderPhone(); sfx(580, 0.16);
+          toast(`🧑 Ahora juegas como ${p.name}`);
         }));
-      } else if (phoneTab === 'editor') {
+        [['u-nom','customName'],['u-skin','skin'],['u-hair','hair'],['u-top','top'],['u-pan','pants']].forEach(([el, k]) => {
+          document.getElementById(el).addEventListener('input', (e) => { state[k] = e.target.value; rebuildPlayerAvatar(); saveState(); refreshHud(); });
+        });
+      } else if (ptab === 'vida') {
         body.innerHTML = `
           <div class="card">
-            <h3>Integrar nuevos lugares al mundo 3D</h3>
-            <p style="font-size:12px;color:var(--muted);margin:0 0 8px">Selecciona un módulo y haz clic sobre el mapa 3D para expandirlo:</p>
-            <div class="row">
-              <button class="btn-gold" data-pl="mission">+ Nueva Misión</button>
-              <button class="btn-teal" data-pl="sponsor">+ Local Patrocinado</button>
-              <button class="btn-ghost" data-pl="colonial">+ Casa Colonial</button>
-              <button class="btn-ghost" data-pl="tower">+ Torre Av. Mar</button>
-              <button class="btn-ghost" data-pl="palm">+ Palmera</button>
-              <button class="btn-ghost" data-pl="lamp">+ Farol</button>
+            <h3>🏡 Tu Depto en Av. del Mar (Estilo Los Sims)</h3>
+            <p style="font-size:12px;color:var(--muted);margin:0 0 8px">Compra mejoras para tu casa costera y recarga tus necesidades al instante:</p>
+            <div class="row" style="margin-bottom:8px">
+              <button class="btn-sims" id="v-sleep" type="button">🛏️ Dormir (+100% Energía)</button>
+              <button class="btn-sims" id="v-eat" type="button">🍔 Pedir Empanadas ($4.500)</button>
             </div>
-            <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px">
-              <input id="p-elqui" type="checkbox" ${state.elquiActivo?'checked':''} style="width:16px;height:16px" />
-              Activar expansión Valle del Elqui (Observatorio al Este)
-            </label>
+            ${[
+              ['cama','Cama King Vista al Mar',45000,'Energía baja más lento y descanso instantáneo'],
+              ['cafetera','Cafetera Espresso',28000,'+35% Energía y estado Inspirado al instante'],
+              ['helipuerto','Helipuerto Privado en Azotea',95000,'Aterriza tu Drone o Helicóptero sobre tu edificio']
+            ].map(([id,n,p,d]) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--soft)">
+              <div><strong>${n}</strong><div style="font-size:11px;color:var(--muted)">${d}</div></div>
+              <button class="btn-gold" data-buyh="${id}" data-pr="${p}" ${state.homeUpgrades[id]?'disabled style="opacity:0.45"':''}>${state.homeUpgrades[id]?'✓':fmtCLP(p)}</button>
+            </div>`).join('')}
           </div>
           <div class="card">
-            <h3>Exportar / Respaldar mundo</h3>
-            <div class="row">
-              <button class="btn-teal" id="p-exp" type="button">⬇ Exportar JSON</button>
-              <button class="btn-ghost" id="p-rst" type="button">Restaurar mundo</button>
-            </div>
+            <h3>❤️ Amistades en La Serena &amp; Coquimbo</h3>
+            ${Object.entries(state.friends).map(([n, v]) => `<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0"><span>${n}</span><strong style="color:var(--sims)">${v}% Amistad</strong></div>`).join('')}
           </div>`;
-        body.querySelectorAll('[data-pl]').forEach((b) => b.addEventListener('click', () => setPlace(b.dataset.pl)));
-        document.getElementById('p-elqui').addEventListener('change', (e) => {
-          state.elquiActivo = e.target.checked; saveState(); rebuildWorld();
-          toast(e.target.checked ? '✦ Ruta al Valle del Elqui abierta hacia el Este.' : 'Expansión oculta.');
+        document.getElementById('v-sleep').addEventListener('click', () => { state.needs.en = 100; state.needs.di = Math.min(100, state.needs.di + 20); saveState(); refreshHud(); sfx(520,0.2); toast('🛏️ Descansaste en tu Depto de Av. del Mar.'); });
+        document.getElementById('v-eat').addEventListener('click', () => {
+          if (state.cash < 4500) { toast('Sin suficiente $CLP.'); return; }
+          state.cash -= 4500; state.needs.ha = 100; saveState(); refreshHud(); sfx(600,0.2); toast('🍔 ¡Empanadas listas! Hambre al 100%.');
         });
-        document.getElementById('p-exp').addEventListener('click', () => {
-          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-          const u = URL.createObjectURL(blob); const a = document.createElement('a');
-          a.href = u; a.download = 'gta_serena_coquimbo_world.json'; a.click(); URL.revokeObjectURL(u);
-          toast('⬇ Mundo exportado en JSON (listo para Google Maps / Unreal Engine 5).');
-        });
-        document.getElementById('p-rst').addEventListener('click', () => {
-          state = structuredClone(DEFAULT_STATE); saveState(); rebuildWorld(); rebuildAvatar(); refreshStatus(); renderPhone();
-          toast('Mundo restaurado.');
-        });
-      } else if (phoneTab === 'negocio') {
+        body.querySelectorAll('[data-buyh]').forEach((b) => b.addEventListener('click', () => {
+          const id = b.dataset.buyh, pr = Number(b.dataset.pr);
+          if (state.cash < pr) { toast('Gana más $CLP completando misiones.'); return; }
+          state.cash -= pr; state.homeUpgrades[id] = true; state.needs.di = 100;
+          saveState(); rebuildWorld(); refreshHud(); renderPhone(); sfx(720,0.25); toast('🏡 ¡Mejora instalada en tu Depto!');
+        }));
+      } else if (ptab === 'vuelo') {
         body.innerHTML = `
-          <div class="card" style="border-color:var(--teal)">
-            <h3>Cómo genera dinero este juego (Demo)</h3>
-            <p style="font-size:12px;color:var(--muted);margin:0">
-              1) <strong>Locales Aliados 3D</strong> (ej. Café del Puerto paga $35k–$70k CLP/mes por aparecer con cupón real).<br/>
-              2) <strong>Pase Temporada &amp; Mejoras</strong> (Flow / Mercado Pago, sin comisión de tiendas mientras sea web).
-            </p>
+          <div class="card">
+            <h3>📍 Viaje Rápido por Sectores</h3>
+            <p style="font-size:12px;color:var(--muted);margin:0 0 8px">Salta directo a los barrios de La Serena y Coquimbo:</p>
+            <div class="row">
+              ${SECTORS.map((s) => `<button class="btn-ghost" data-sec="${s.id}" type="button">${s.name}</button>`).join('')}
+            </div>
           </div>
           <div class="card">
-            <div class="sub-line"><strong style="color:var(--text)">Pase Temporada + Valle del Elqui</strong><span class="tag gold">${state.owned.pase ? '✓ Activo' : '$4.990 CLP'}</span></div>
-            <p style="font-size:12px;color:var(--muted);margin:5px 0 8px">Abre expansión Elqui + Corona Dorada + $250.000 en juego.</p>
-            <button class="btn-gold" id="buy-pase" ${state.owned.pase?'disabled':''}>${state.owned.pase?'Ya activado':'Simular compra (Demo)'}</button>
-          </div>
-          <div class="card">
-            <div class="sub-line"><strong style="color:var(--text)">Kit Turbo Deportivo (+25% vel.)</strong><span class="tag gold">${state.owned.turbo ? '✓ Activo' : '$2.490 CLP'}</span></div>
-            <p style="font-size:12px;color:var(--muted);margin:5px 0 8px">Mejora la velocidad punta de todos tus vehículos en Av. del Mar.</p>
-            <button class="btn-teal" id="buy-turbo" ${state.owned.turbo?'disabled':''}>${state.owned.turbo?'Ya activado':'Simular compra (Demo)'}</button>
+            <h3>🚁 Flota Aérea y Costera</h3>
+            <p style="font-size:12px;color:var(--muted);margin:0 0 8px">Súbete directo desde aquí para recorrer el mar, Vista Hermosa, Pampa Baja, el Centro y Coquimbo desde el cielo:</p>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <button class="btn-teal" id="go-heli" type="button">🚁 Despegar en Helicóptero Elqui Air</button>
+              <button class="btn-gold" id="go-drone" type="button">🛸 Despegar en Drone Gigante Sky-Quad</button>
+              <button class="btn-ghost" id="go-car" type="button">🚗 Conducir Deportivo Costero</button>
+            </div>
           </div>`;
-        document.getElementById('buy-pase')?.addEventListener('click', () => {
-          state.owned.pase = true; state.elquiActivo = true; state.cash += 250000; state.avatar.sombrero = 'corona';
-          saveState(); rebuildWorld(); rebuildAvatar(); refreshStatus(); renderPhone(); sfx(720,0.25);
-          toast('★ Pase Temporada activado (Demo) — Elqui desbloqueado.');
-        });
-        document.getElementById('buy-turbo')?.addEventListener('click', () => {
-          state.owned.turbo = true; saveState(); renderPhone(); sfx(760,0.22);
-          toast('🏎️ Kit Turbo activado en tu vehículo.');
-        });
+        body.querySelectorAll('[data-sec]').forEach((b) => b.addEventListener('click', () => {
+          const s = SECTORS.find((x) => x.id === b.dataset.sec);
+          if (s) { jumpToSector(s); togglePhone(); }
+        }));
+        document.getElementById('go-heli').addEventListener('click', () => { const v=vehicles[1]; v.x=player.x; v.z=player.z; v.y=getGroundY(player.x,player.z)+0.3; boardVehicle(v); togglePhone(); });
+        document.getElementById('go-drone').addEventListener('click', () => { const v=vehicles[2]; v.x=player.x; v.z=player.z; v.y=getGroundY(player.x,player.z)+0.3; boardVehicle(v); togglePhone(); });
+        document.getElementById('go-car').addEventListener('click', () => { const v=vehicles[0]; v.x=player.x; v.z=player.z; v.y=getGroundY(player.x,player.z); boardVehicle(v); togglePhone(); });
+      } else if (ptab === 'misiones') {
+        body.innerHTML = DEFAULT_MISSIONS.map((m) => {
+          const done = state.completed.includes(m.id);
+          return `<button class="m-card ${done?'done':''} ${m.id===activeMissionId?'active-m':''}" data-sm="${m.id}" type="button">
+            <span>${m.icono} <strong>${m.titulo}</strong><br><small style="color:var(--muted)">${m.ciudad}</small></span>
+            <span class="tag ${done?'ok':'gold'}">${done?'✓ Lista':fmtCLP(m.cash)}</span>
+          </button>`;
+        }).join('');
+        body.querySelectorAll('[data-sm]').forEach((b) => b.addEventListener('click', () => {
+          activeMissionId = b.dataset.sm; activeStepIdx = 0; togglePhone(); toast(`🧭 Ruta GPS marcada: ${getMission().titulo}`);
+        }));
+      } else {
+        body.innerHTML = `
+          <div class="card">
+            <h3>🛠 Expandir La Serena &amp; Coquimbo</h3>
+            <p style="font-size:12px;color:var(--muted);margin:0 0 8px">Elige una estructura y toca el suelo 3D para agregar más lugares:</p>
+            <div class="row">
+              <button class="btn-gold" data-pl="colonial" type="button">+ Casa Colonial</button>
+              <button class="btn-teal" data-pl="tower" type="button">+ Torre Av. Mar</button>
+              <button class="btn-sims" data-pl="palm" type="button">+ Palmera</button>
+            </div>
+          </div>`;
+        body.querySelectorAll('[data-pl]').forEach((b) => b.addEventListener('click', () => {
+          placeKind = b.dataset.pl; togglePhone(); toast('Toca cualquier punto del mapa 3D para construir.');
+        }));
       }
     }
 
-    /* Quick Top Bar Buttons */
-    document.getElementById('btn-time').addEventListener('click', (e) => {
-      timeIdx = (timeIdx + 1) % TIMES.length; e.target.textContent = TIMES[timeIdx].label; sfx(460, 0.12);
-    });
-    document.getElementById('btn-cam').addEventListener('click', (e) => {
-      camIdx = (camIdx + 1) % CAMS.length; cam.dist = CAMS[camIdx].dist; cam.pitch = CAMS[camIdx].pitch;
-      e.target.textContent = CAMS[camIdx].label; sfx(500, 0.12);
-    });
-    function teleport(x, z, label) {
-      if (player.inCar) { player.inCar.x = x; player.inCar.z = z; player.inCar.speed = 0; }
-      player.x = x; player.z = z; player.y = getGroundY(x, z);
-      sfx(540, 0.16); toast(`📍 Viaje rápido: ${label}`);
+    let sectorIdx = 0;
+    function jumpToSector(s) {
+      const gy = getGroundY(s.x, s.z);
+      if (player.inVehicle) {
+        const v = player.inVehicle;
+        v.x = s.x; v.z = s.z;
+        v.y = (v.kind === 'car') ? gy : gy + 12;
+        v.speed = 0;
+        player.x = v.x; player.y = v.y; player.z = v.z;
+      } else {
+        player.x = s.x; player.z = s.z; player.y = gy;
+      }
+      sectorIdx = Math.max(0, SECTORS.findIndex((x) => x.id === s.id));
+      document.getElementById('btn-sector').textContent = `📍 ${s.name}`;
+      sfx(540, 0.16);
+      toast(`📍 Llegaste a ${s.name}`);
     }
-    document.getElementById('btn-tp-serena').addEventListener('click', () => teleport(-4.5, -38, 'Faro Monumental, La Serena'));
-    document.getElementById('btn-tp-coquimbo').addEventListener('click', () => teleport(8, 52, 'Barrio Inglés, Coquimbo'));
-    document.getElementById('btn-tp-cruz').addEventListener('click', () => teleport(-12, 55, 'Cerro El Vigía · Cruz del Milenio'));
+
+    document.getElementById('btn-sector').addEventListener('click', () => {
+      sectorIdx = (sectorIdx + 1) % SECTORS.length;
+      jumpToSector(SECTORS[sectorIdx]);
+    });
+    document.getElementById('btn-time').addEventListener('click', (e) => { timeIdx = (timeIdx+1)%TIMES.length; e.target.textContent = TIMES[timeIdx].label; sfx(460,0.12); });
+    document.getElementById('btn-cam').addEventListener('click', (e) => { camIdx = (camIdx+1)%CAMS.length; cam.dist = CAMS[camIdx].dist; cam.pitch = CAMS[camIdx].pitch; e.target.textContent = CAMS[camIdx].label; sfx(520,0.12); });
     document.getElementById('btn-sound').addEventListener('click', (e) => { soundOn = !soundOn; e.target.textContent = soundOn ? '🔊' : '🔇'; });
 
-    refreshStatus();
+    refreshHud();
     requestAnimationFrame(loop);
   </script>
 </body>

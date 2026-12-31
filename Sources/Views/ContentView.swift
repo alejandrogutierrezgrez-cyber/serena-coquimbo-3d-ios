@@ -37,7 +37,7 @@ struct SceneKitViewport: UIViewRepresentable {
             if g.state == .began { lastPt = pt; return }
             let dx = Float(pt.x - lastPt.x), dy = Float(pt.y - lastPt.y)
             controller.camYaw -= dx * 0.008
-            controller.camPitch = max(0.14, min(1.15, controller.camPitch + dy * 0.006))
+            controller.camPitch = max(0.10, min(1.18, controller.camPitch + dy * 0.006))
             lastPt = pt
         }
 
@@ -58,7 +58,6 @@ struct ContentView: View {
 
     var body: some View {
         ZStack {
-            // Capa principal: 3D Metal SceneKit o Satélite 3D real Apple MapKit en pantalla completa
             if store.showRealMapSatellite {
                 HybridMapView(missions: store.visibleMissions, activeMissionId: store.activeMissionId, isCompactMinimap: false)
                     .ignoresSafeArea()
@@ -67,53 +66,84 @@ struct ContentView: View {
                     .ignoresSafeArea()
             }
 
-            // HUD NATIVO ESTILO GTA V
+            // HUD NATIVO GTA V + LOS SIMS + VUELO
             VStack {
-                // Barra superior
-                HStack(alignment: .top) {
-                    HStack(spacing: 8) {
-                        Button("📱 SerenaPhone") { showPhone = true }
+                HStack(alignment: .top, spacing: 8) {
+                    // Controles superiores compactos y deslizable si pantalla estrecha
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 6) {
+                            Button("📱 Menú") { showPhone = true }
+                                .buttonStyle(GTAPillStyle())
+                            Button(SectorBookmark.all[store.currentSectorIndex % SectorBookmark.all.count].nombre) {
+                                store.currentSectorIndex = (store.currentSectorIndex + 1) % SectorBookmark.all.count
+                                let s = SectorBookmark.all[store.currentSectorIndex]
+                                controller.teleport(x: s.x, z: s.z)
+                            }
                             .buttonStyle(GTAPillStyle())
-                        Button(store.showRealMapSatellite ? "🏙️ Volver a 3D" : "🛰️ Satélite 3D Real") {
-                            store.showRealMapSatellite.toggle()
+                            Button("🚁 Heli") {
+                                store.showRealMapSatellite = false
+                                controller.callAndBoard(.helicopter)
+                            }
+                            .buttonStyle(GTAPillStyle())
+                            Button("🛸 Drone") {
+                                store.showRealMapSatellite = false
+                                controller.callAndBoard(.giantDrone)
+                            }
+                            .buttonStyle(GTAPillStyle())
+                            Button(store.showRealMapSatellite ? "🏙️ 3D" : "🛰️ Satélite") {
+                                store.showRealMapSatellite.toggle()
+                            }
+                            .buttonStyle(GTAPillStyle())
+                            Button(store.timeOfDay.rawValue) {
+                                let all = TimeOfDayMode.allCases
+                                let idx = ((all.firstIndex(of: store.timeOfDay) ?? 0) + 1) % all.count
+                                store.timeOfDay = all[idx]
+                                controller.applyTimeOfDay(store.timeOfDay)
+                            }
+                            .buttonStyle(GTAPillStyle())
                         }
-                        .buttonStyle(GTAPillStyle())
-                        Button(store.timeOfDay.rawValue) {
-                            let all = TimeOfDayMode.allCases
-                            let idx = ((all.firstIndex(of: store.timeOfDay) ?? 0) + 1) % all.count
-                            store.timeOfDay = all[idx]
-                            controller.applyTimeOfDay(store.timeOfDay)
-                        }
-                        .buttonStyle(GTAPillStyle())
                     }
 
-                    Spacer()
-
-                    // Caja de Dinero + Nivel estilo GTA V
-                    VStack(alignment: .trailing, spacing: 4) {
-                        Text(store.formatCLP(store.cashCLP))
-                            .font(.system(size: 22, weight: .black, design: .rounded))
-                            .foregroundStyle(Color(red: 0.42, green: 0.90, blue: 0.60))
+                    // Caja GTA + Necesidades Los Sims
+                    VStack(alignment: .trailing, spacing: 3) {
                         HStack(spacing: 6) {
-                            Text(store.avatar.nombre).font(.caption).foregroundStyle(.secondary)
+                            Text(store.formatCLP(store.cashCLP))
+                                .font(.system(size: 18, weight: .black, design: .rounded))
+                                .foregroundStyle(Color(red: 0.42, green: 0.90, blue: 0.60))
                             Text("NV \(store.levelInfo.level)")
                                 .font(.caption2.bold())
-                                .padding(.horizontal, 7).padding(.vertical, 2)
+                                .padding(.horizontal, 6).padding(.vertical, 2)
                                 .background(Color(red: 0.92, green: 0.73, blue: 0.36))
                                 .foregroundStyle(.black)
                                 .clipShape(Capsule())
                         }
-                        ProgressView(value: store.levelInfo.progress)
-                            .tint(Color(red: 0.20, green: 0.82, blue: 0.84))
-                            .frame(width: 150)
-                        Text(store.currentZone)
-                            .font(.caption2.bold())
-                            .foregroundStyle(Color(red: 1.0, green: 0.86, blue: 0.56))
+                        HStack(spacing: 6) {
+                            Text(store.avatar.nombre).font(.caption2).foregroundStyle(.secondary)
+                            Text(store.needs.moodLabel)
+                                .font(.caption2.bold())
+                                .foregroundStyle(store.needs.plumbobState == 2 ? Color.green : (store.needs.plumbobState == 1 ? Color.yellow : Color.red))
+                        }
+                        HStack(spacing: 6) {
+                            NeedMiniBar(icon: "⚡", value: store.needs.energia)
+                            NeedMiniBar(icon: "🍔", value: store.needs.hambre)
+                            NeedMiniBar(icon: "🎉", value: store.needs.diversion)
+                            NeedMiniBar(icon: "💬", value: store.needs.social)
+                        }
+                        HStack(spacing: 6) {
+                            Text(store.currentZone)
+                                .font(.caption2.bold())
+                                .foregroundStyle(Color(red: 1.0, green: 0.86, blue: 0.56))
+                            if store.altitudeMeters > 0 {
+                                Text("\(store.altitudeMeters)m")
+                                    .font(.caption2.bold())
+                                    .foregroundStyle(.cyan)
+                            }
+                        }
                     }
-                    .padding(10)
+                    .padding(8)
                     .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
                 }
-                .padding(.horizontal, 14).padding(.top, 10)
+                .padding(.horizontal, 12).padding(.top, 8)
 
                 if let kind = store.activePlacementKind {
                     HStack {
@@ -128,37 +158,35 @@ struct ContentView: View {
 
                 Spacer()
 
-                // Banner "MISIÓN SUPERADA"
                 if let banner = store.bannerText {
                     VStack(spacing: 4) {
                         Text(banner.title)
-                            .font(.system(size: 32, weight: .black, design: .rounded))
+                            .font(.system(size: 30, weight: .black, design: .rounded))
                             .foregroundStyle(Color(red: 1.0, green: 0.86, blue: 0.55))
                         Text(banner.subtitle)
                             .font(.subheadline.bold())
                             .foregroundStyle(Color(red: 0.45, green: 0.95, blue: 0.65))
                     }
-                    .padding(.horizontal, 28).padding(.vertical, 14)
+                    .padding(.horizontal, 26).padding(.vertical, 12)
                     .background(Color.black.opacity(0.86), in: RoundedRectangle(cornerRadius: 14))
                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.yellow, lineWidth: 2))
                 }
 
-                // Fila inferior: Minimapa Satelital Real + Joystick + Botones de acción + Velocímetro
+                // Fila inferior: Joystick + Minimapa Satelital Real + Botones + Controles de Altura
                 HStack(alignment: .bottom) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        // Joystick táctil nativo
+                    VStack(alignment: .leading, spacing: 8) {
                         if !store.showRealMapSatellite {
                             ZStack {
-                                Circle().fill(.ultraThinMaterial).frame(width: 96, height: 96)
+                                Circle().fill(.ultraThinMaterial).frame(width: 92, height: 92)
                                 Circle()
                                     .fill(Color(red: 0.92, green: 0.73, blue: 0.36))
-                                    .frame(width: 40, height: 40)
+                                    .frame(width: 38, height: 38)
                                     .offset(joyOffset)
                             }
                             .gesture(
                                 DragGesture(minimumDistance: 0)
                                     .onChanged { val in
-                                        let maxR: CGFloat = 32
+                                        let maxR: CGFloat = 30
                                         let dist = hypot(val.translation.width, val.translation.height)
                                         let clamped = dist > maxR
                                             ? CGSize(width: val.translation.width / dist * maxR, height: val.translation.height / dist * maxR)
@@ -173,20 +201,23 @@ struct ContentView: View {
                             )
                         }
 
-                        // Minimapa Satelital 3D Real de Apple MapKit (estilo GTA V)
                         HybridMapView(missions: store.visibleMissions, activeMissionId: store.activeMissionId, isCompactMinimap: true)
-                            .frame(width: 158, height: 104)
+                            .frame(width: 148, height: 96)
                             .clipShape(RoundedRectangle(cornerRadius: 10))
                             .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color(red: 0.92, green: 0.73, blue: 0.36), lineWidth: 2))
                     }
 
                     Spacer()
 
-                    // Subtítulo de misión activa + botones contextuales
-                    VStack(spacing: 8) {
-                        HStack(spacing: 10) {
-                            if store.isDriving || store.nearVehicleName != nil {
-                                Button(store.isDriving ? "🚪 Bajar del Auto" : "🚗 Subir al Auto") {
+                    VStack(spacing: 7) {
+                        HStack(spacing: 8) {
+                            if store.vehicleMode != .onFoot {
+                                Button(store.vehicleMode.isAircraft ? "🛬 Aterrizar" : "🚪 Bajar") {
+                                    controller.exitVehicle()
+                                }
+                                .buttonStyle(GTAActionStyle(isPrimary: false))
+                            } else if let near = store.nearVehicleKind {
+                                Button("Subir a \(near.displayName)") {
                                     controller.toggleEnterExitVehicle()
                                 }
                                 .buttonStyle(GTAActionStyle(isPrimary: false))
@@ -198,26 +229,31 @@ struct ContentView: View {
                         }
                         if let m = store.activeMission, let st = store.activeStep {
                             Text("\(m.titulo): \(st.label)")
-                                .font(.caption.bold())
+                                .font(.caption2.bold())
                                 .multilineTextAlignment(.center)
-                                .padding(.horizontal, 14).padding(.vertical, 7)
+                                .padding(.horizontal, 12).padding(.vertical, 6)
                                 .background(Color.black.opacity(0.78), in: RoundedRectangle(cornerRadius: 10))
                         }
                     }
 
                     Spacer()
 
-                    // Velocímetro / Turbo
-                    VStack(spacing: 8) {
-                        if store.isDriving {
-                            VStack(spacing: 2) {
+                    // Controles de altitud (en vuelo) + Velocímetro + Turbo
+                    VStack(spacing: 7) {
+                        if store.vehicleMode.isAircraft {
+                            HoldAltitudeButton(label: "▲ SUBIR", onPress: { controller.climbInput = 1 }, onRelease: { controller.climbInput = 0 })
+                            HoldAltitudeButton(label: "▼ BAJAR", onPress: { controller.climbInput = -1 }, onRelease: { controller.climbInput = 0 })
+                        }
+                        if store.vehicleMode != .onFoot {
+                            VStack(spacing: 1) {
                                 Text("\(store.speedKmh)")
-                                    .font(.system(size: 28, weight: .black, design: .rounded))
+                                    .font(.system(size: 24, weight: .black, design: .rounded))
                                     .foregroundStyle(Color(red: 0.20, green: 0.85, blue: 0.88))
-                                Text("KM/H").font(.caption2).foregroundStyle(.secondary)
+                                Text(store.vehicleMode.isAircraft ? "KM/H · \(store.altitudeMeters)m" : "KM/H")
+                                    .font(.caption2).foregroundStyle(.secondary)
                             }
-                            .padding(.horizontal, 14).padding(.vertical, 8)
-                            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                            .padding(.horizontal, 12).padding(.vertical, 6)
+                            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10))
                         }
                         Button(boostOn ? "⚡ Turbo ON" : "⚡ Turbo") {
                             boostOn.toggle()
@@ -226,7 +262,7 @@ struct ContentView: View {
                         .buttonStyle(GTAPillStyle())
                     }
                 }
-                .padding(.horizontal, 14).padding(.bottom, 12)
+                .padding(.horizontal, 12).padding(.bottom, 10)
             }
         }
         .onAppear {
@@ -245,10 +281,59 @@ struct ContentView: View {
                 store.advanceActiveMission()
                 controller.syncStateFromStore()
             }
+            Button("💬 Charlar estilo Los Sims (+Social)") {
+                store.socialChatWithActiveNPC()
+                controller.syncStateFromStore()
+            }
             Button("Cerrar", role: .cancel) {}
         } message: {
             Text(store.activeStep?.story ?? "Dirígete al siguiente punto GPS.")
         }
+    }
+}
+
+struct NeedMiniBar: View {
+    let icon: String
+    let value: Double
+
+    var barColor: Color {
+        if value > 60 { return .green }
+        if value > 30 { return .yellow }
+        return .red
+    }
+
+    var body: some View {
+        VStack(spacing: 2) {
+            Text(icon).font(.system(size: 10))
+            ProgressView(value: max(0, min(100, value)), total: 100)
+                .tint(barColor)
+                .frame(width: 30)
+        }
+    }
+}
+
+struct HoldAltitudeButton: View {
+    let label: String
+    let onPress: () -> Void
+    let onRelease: () -> Void
+    @State private var pressed = false
+
+    var body: some View {
+        Text(label)
+            .font(.caption2.bold())
+            .foregroundStyle(.cyan)
+            .frame(width: 68, height: 38)
+            .background(pressed ? Color.cyan.opacity(0.32) : Color.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.cyan, lineWidth: 1.5))
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { _ in
+                        if !pressed { pressed = true; onPress() }
+                    }
+                    .onEnded { _ in
+                        pressed = false; onRelease()
+                    }
+            )
     }
 }
 
@@ -262,14 +347,84 @@ struct SerenaPhoneSheet: View {
         NavigationStack {
             VStack {
                 Picker("Sección", selection: $tab) {
-                    Text("Misiones").tag(0)
-                    Text("Personaje").tag(1)
-                    Text("Editor 3D").tag(2)
+                    Text("Personajes").tag(0)
+                    Text("Vida Sims").tag(1)
+                    Text("Misiones").tag(2)
+                    Text("Sectores").tag(3)
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal)
 
                 if tab == 0 {
+                    Form {
+                        Section("Elige tu Personaje 3D (Proporciones Realistas)") {
+                            ForEach(CharacterPreset.all) { preset in
+                                Button {
+                                    store.applyPreset(preset)
+                                    controller.rebuildAvatar(config: store.avatar)
+                                    controller.syncStateFromStore()
+                                } label: {
+                                    HStack {
+                                        Text(preset.emoji).font(.title3)
+                                        VStack(alignment: .leading) {
+                                            Text(preset.nombre).font(.headline)
+                                            Text(preset.rol).font(.caption).foregroundStyle(.secondary)
+                                        }
+                                        Spacer()
+                                        if store.avatar.presetId == preset.id {
+                                            Image(systemName: "checkmark.circle.fill").foregroundStyle(.yellow)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Section("Personalizar") {
+                            TextField("Nombre", text: $store.avatar.nombre)
+                            Picker("Accesorio", selection: $store.avatar.sombrero) {
+                                ForEach(HeadgearStyle.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                            }
+                            Button("Aplicar cambios al personaje 3D") {
+                                controller.rebuildAvatar(config: store.avatar)
+                                store.saveToDisk()
+                                dismiss()
+                            }
+                        }
+                    }
+                } else if tab == 1 {
+                    Form {
+                        Section("Estado de Ánimo: \(store.needs.moodLabel)") {
+                            HStack { Text("⚡ Energía"); Spacer(); Text("\(Int(store.needs.energia))%") }
+                            HStack { Text("🍔 Hambre"); Spacer(); Text("\(Int(store.needs.hambre))%") }
+                            HStack { Text("🎉 Diversión"); Spacer(); Text("\(Int(store.needs.diversion))%") }
+                            HStack { Text("💬 Social"); Spacer(); Text("\(Int(store.needs.social))%") }
+                            Button("🛏️ Descansar en Depto Av. del Mar (+100% Energía)") {
+                                store.restAtApartment()
+                                controller.syncStateFromStore()
+                            }
+                            Button("🍔 Pedir Empanadas ($4.500 CLP)") {
+                                _ = store.orderEmpanadas()
+                                controller.syncStateFromStore()
+                            }
+                        }
+                        Section("Mejoras de tu Depto Costero") {
+                            Button(store.homeUpgrades.camaKing ? "✓ Cama King Vista al Mar" : "Comprar Cama King ($45.000)") {
+                                if !store.homeUpgrades.camaKing && store.cashCLP >= 45_000 {
+                                    store.cashCLP -= 45_000; store.homeUpgrades.camaKing = true; store.saveToDisk()
+                                }
+                            }
+                            Button(store.homeUpgrades.helipuertoPrivado ? "✓ Helipuerto en Azotea" : "Comprar Helipuerto Privado ($95.000)") {
+                                if !store.homeUpgrades.helipuertoPrivado && store.cashCLP >= 95_000 {
+                                    store.cashCLP -= 95_000; store.homeUpgrades.helipuertoPrivado = true; store.saveToDisk()
+                                }
+                            }
+                        }
+                        Section("Amistades en La Serena & Coquimbo") {
+                            ForEach(store.friendships.sorted(by: { $0.key < $1.key }), id: \.key) { name, val in
+                                HStack { Text(name); Spacer(); Text("\(val)%").foregroundStyle(.green) }
+                            }
+                        }
+                    }
+                } else if tab == 2 {
                     List(store.visibleMissions) { m in
                         Button {
                             store.activeMissionId = m.id
@@ -278,8 +433,10 @@ struct SerenaPhoneSheet: View {
                             dismiss()
                         } label: {
                             HStack {
-                                Text("\(m.icono) \(m.titulo)")
-                                    .font(.headline)
+                                VStack(alignment: .leading) {
+                                    Text("\(m.icono) \(m.titulo)").font(.headline)
+                                    Text(m.ciudad).font(.caption).foregroundStyle(.secondary)
+                                }
                                 Spacer()
                                 Text(store.completedMissionIds.contains(m.id) ? "✓ Lista" : store.formatCLP(m.cashCLP))
                                     .font(.caption.bold())
@@ -287,30 +444,35 @@ struct SerenaPhoneSheet: View {
                             }
                         }
                     }
-                } else if tab == 1 {
-                    Form {
-                        TextField("Nombre del personaje", text: $store.avatar.nombre)
-                        Picker("Accesorio", selection: $store.avatar.sombrero) {
-                            ForEach(HeadgearStyle.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                        }
-                        Button("Aplicar cambios al personaje 3D") {
-                            controller.rebuildAvatar(config: store.avatar)
-                            store.saveToDisk()
-                            dismiss()
-                        }
-                    }
                 } else {
                     Form {
-                        Toggle("Expansión Valle del Elqui", isOn: $store.elquiActivo)
-                        Section("Integrar edificios al tocar el terreno 3D") {
-                            Button("+ Colocar Edificio Colonial") {
-                                store.activePlacementKind = "colonial"; dismiss()
-                            }
-                            Button("+ Colocar Torre Costera Av. del Mar") {
-                                store.activePlacementKind = "tower"; dismiss()
+                        Section("Viaje Rápido por Barrios") {
+                            ForEach(SectorBookmark.all) { s in
+                                Button(s.nombre) {
+                                    controller.teleport(x: s.x, z: s.z)
+                                    dismiss()
+                                }
                             }
                         }
-                        Section("Respaldo y migración a Unreal Engine 5") {
+                        Section("Flota Aérea y Costera") {
+                            Button("🚁 Despegar en Helicóptero Elqui Air") {
+                                controller.callAndBoard(.helicopter); dismiss()
+                            }
+                            Button("🛸 Despegar en Drone Gigante Sky-Quad") {
+                                controller.callAndBoard(.giantDrone); dismiss()
+                            }
+                            Button("🚗 Conducir Deportivo Costero") {
+                                controller.callAndBoard(.car); dismiss()
+                            }
+                        }
+                        Section("Editor 3D y Respaldo UE5") {
+                            Toggle("Expansión Valle del Elqui", isOn: $store.elquiActivo)
+                            Button("+ Colocar Casa Colonial al tocar mapa") {
+                                store.activePlacementKind = "colonial"; dismiss()
+                            }
+                            Button("+ Colocar Torre Av. del Mar al tocar mapa") {
+                                store.activePlacementKind = "tower"; dismiss()
+                            }
                             ShareLink(item: store.exportJSONString()) {
                                 Label("Exportar mundo en JSON", systemImage: "square.and.arrow.up")
                             }
@@ -318,7 +480,7 @@ struct SerenaPhoneSheet: View {
                     }
                 }
             }
-            .navigationTitle("SerenaPhone")
+            .navigationTitle("SerenaLife 3D")
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Cerrar") { dismiss() } } }
         }
     }
@@ -328,7 +490,7 @@ struct GTAPillStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.caption.bold())
-            .padding(.horizontal, 12).padding(.vertical, 8)
+            .padding(.horizontal, 10).padding(.vertical, 7)
             .background(.ultraThinMaterial, in: Capsule())
             .overlay(Capsule().stroke(Color(red: 0.92, green: 0.73, blue: 0.36).opacity(0.6), lineWidth: 1))
             .scaleEffect(configuration.isPressed ? 0.95 : 1)
@@ -340,7 +502,7 @@ struct GTAActionStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.subheadline.bold())
-            .padding(.horizontal, 18).padding(.vertical, 10)
+            .padding(.horizontal, 16).padding(.vertical, 9)
             .background(isPrimary ? Color(red: 0.92, green: 0.73, blue: 0.36) : Color(red: 0.20, green: 0.80, blue: 0.82), in: Capsule())
             .foregroundStyle(.black)
             .scaleEffect(configuration.isPressed ? 0.96 : 1)
