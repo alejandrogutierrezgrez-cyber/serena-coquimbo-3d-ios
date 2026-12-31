@@ -203,7 +203,7 @@ final class CitySceneController: NSObject, SCNSceneRendererDelegate {
         boardwalk.position = SCNVector3(-9.6, 0.56, -22)
         scene.rootNode.addChildNode(boardwalk)
 
-        // Quioscos playeros en Avenida del Mar
+        // Quioscos playeros, pasarelas de madera y quitasoles en Avenida del Mar (Street View)
         for (idx, kz) in [-52, -32, -14, 2].enumerated() {
             let kiosk = SCNNode(geometry: SCNBox(width: 2.8, height: 2.6, length: 3.6, chamferRadius: 0.12))
             kiosk.geometry?.firstMaterial = PBRMaterialFactory.colonialLimestone(tint: UIColor(red: 0.95, green: 0.93, blue: 0.88, alpha: 1))
@@ -211,32 +211,69 @@ final class CitySceneController: NSObject, SCNSceneRendererDelegate {
             let awning = SCNNode(geometry: SCNBox(width: 3.6, height: 0.2, length: 4.0, chamferRadius: 0.04))
             awning.geometry?.firstMaterial = PBRMaterialFactory.mattePBR(idx % 2 == 0 ? UIColor(red: 0.88, green: 0.38, blue: 0.22, alpha: 1) : UIColor(red: 0.16, green: 0.65, blue: 0.70, alpha: 1))
             awning.position = SCNVector3(-10.5, 3.2, Float(kz))
+            let ramp = SCNNode(geometry: SCNBox(width: 5.0, height: 0.1, length: 1.4, chamferRadius: 0.02))
+            ramp.geometry?.firstMaterial = PBRMaterialFactory.mattePBR(UIColor(red: 0.76, green: 0.62, blue: 0.44, alpha: 1))
+            ramp.position = SCNVector3(-15.5, 0.55, Float(kz))
+            let umbPole = SCNNode(geometry: SCNCylinder(radius: 0.05, height: 2.2))
+            umbPole.geometry?.firstMaterial = ramp.geometry?.firstMaterial
+            umbPole.position = SCNVector3(-16.2, 1.5, Float(kz) + 3.0)
+            let umbTop = SCNNode(geometry: SCNCone(topRadius: 0.08, bottomRadius: 1.45, height: 0.55))
+            umbTop.geometry?.firstMaterial = awning.geometry?.firstMaterial
+            umbTop.position = SCNVector3(-16.2, 2.55, Float(kz) + 3.0)
             scene.rootNode.addChildNode(kiosk); scene.rootNode.addChildNode(awning)
+            scene.rootNode.addChildNode(ramp); scene.rootNode.addChildNode(umbPole); scene.rootNode.addChildNode(umbTop)
         }
 
-        // Avenidas principales: Av. del Mar, Av. Francisco de Aguirre, Av. Cuatro Esquinas (Pampa Baja -> Vista Hermosa)
+        // Avenidas continuas sin z-fighting (alturas escalonadas limpias y rampa suave a Vista Hermosa)
         let roadMat = PBRMaterialFactory.asphaltRoad()
         roadMat.diffuse.contentsTransform = SCNMatrix4MakeScale(1, 22, 1)
-        let avMar = SCNNode(geometry: SCNBox(width: 8.5, height: 0.12, length: 170, chamferRadius: 0.02))
+        let avMar = SCNNode(geometry: SCNBox(width: 8.5, height: 0.14, length: 170, chamferRadius: 0.02))
         avMar.geometry?.firstMaterial = roadMat
-        avMar.position = SCNVector3(-4, 0.58, 8)
+        avMar.position = SCNVector3(-4, 0.60, 8)
         scene.rootNode.addChildNode(avMar)
 
         let avAguirreMat = PBRMaterialFactory.asphaltRoad()
         avAguirreMat.diffuse.contentsTransform = SCNMatrix4MakeScale(1, 14, 1)
-        let avAguirre = SCNNode(geometry: SCNBox(width: 8.0, height: 0.13, length: 120, chamferRadius: 0.02))
+        let avAguirre = SCNNode(geometry: SCNBox(width: 8.0, height: 0.14, length: 120, chamferRadius: 0.02))
         avAguirre.geometry?.firstMaterial = avAguirreMat
         avAguirre.eulerAngles.y = .pi / 2
-        avAguirre.position = SCNVector3(54, 0.59, -42)
+        avAguirre.position = SCNVector3(54, 0.65, -42)
         scene.rootNode.addChildNode(avAguirre)
 
+        // Estatuas de mármol del Museo al Aire Libre en Av. Francisco de Aguirre
+        let marble = PBRMaterialFactory.mattePBR(UIColor(white: 0.96, alpha: 1), roughness: 0.32)
+        for sx in [6, 16, 26, 36] as [Float] {
+            let ped = SCNNode(geometry: SCNBox(width: 1.1, height: 1.4, length: 1.1, chamferRadius: 0.06))
+            ped.geometry?.firstMaterial = PBRMaterialFactory.colonialLimestone()
+            ped.position = SCNVector3(sx, 1.25, -37.2)
+            let fig = SCNNode(geometry: SCNCapsule(capRadius: 0.24, height: 1.8))
+            fig.geometry?.firstMaterial = marble
+            fig.position = SCNVector3(sx, 2.85, -37.2)
+            scene.rootNode.addChildNode(ped); scene.rootNode.addChildNode(fig)
+        }
+
+        // Av. Cuatro Esquinas (tramo plano Av. del Mar -> Pampa Baja + rampa suave hacia Vista Hermosa)
         let avCuatroMat = PBRMaterialFactory.asphaltRoad()
-        avCuatroMat.diffuse.contentsTransform = SCNMatrix4MakeScale(1, 10, 1)
-        let avCuatro = SCNNode(geometry: SCNBox(width: 7.4, height: 0.13, length: 84, chamferRadius: 0.02))
-        avCuatro.geometry?.firstMaterial = avCuatroMat
-        avCuatro.eulerAngles.y = .pi / 2
-        avCuatro.position = SCNVector3(36, 0.59, 4)
-        scene.rootNode.addChildNode(avCuatro)
+        avCuatroMat.diffuse.contentsTransform = SCNMatrix4MakeScale(1, 8, 1)
+        let avCuatroFlat = SCNNode(geometry: SCNBox(width: 7.4, height: 0.14, length: 56, chamferRadius: 0.02))
+        avCuatroFlat.geometry?.firstMaterial = avCuatroMat
+        avCuatroFlat.eulerAngles.y = .pi / 2
+        avCuatroFlat.position = SCNVector3(24, 0.65, 4)
+        scene.rootNode.addChildNode(avCuatroFlat)
+
+        let avCuatroRamp = SCNNode(geometry: SCNBox(width: 7.4, height: 0.16, length: 22, chamferRadius: 0.02))
+        avCuatroRamp.geometry?.firstMaterial = avCuatroMat
+        avCuatroRamp.eulerAngles = SCNVector3(0, .pi / 2, 0.15)
+        avCuatroRamp.position = SCNVector3(59, 2.3, 4)
+        scene.rootNode.addChildNode(avCuatroRamp)
+
+        // Eje Balmaceda (Pampa Baja)
+        let avBalmMat = PBRMaterialFactory.asphaltRoad()
+        avBalmMat.diffuse.contentsTransform = SCNMatrix4MakeScale(1, 6, 1)
+        let avBalm = SCNNode(geometry: SCNBox(width: 6.0, height: 0.14, length: 48, chamferRadius: 0.02))
+        avBalm.geometry?.firstMaterial = avBalmMat
+        avBalm.position = SCNVector3(26, 0.60, 2)
+        scene.rootNode.addChildNode(avBalm)
 
         // Faro Monumental & Cruz del Tercer Milenio
         let faro = SmoothGeometryFactory.makeFaroMonumental()
@@ -257,9 +294,10 @@ final class CitySceneController: NSObject, SCNSceneRendererDelegate {
             scene.rootNode.addChildNode(t)
         }
 
-        // Centro de La Serena (arquitectura colonial)
+        // Centro de La Serena (arquitectura colonial Plan Serena)
         let lime = PBRMaterialFactory.colonialLimestone()
         let roof = PBRMaterialFactory.mattePBR(UIColor(red: 0.65, green: 0.28, blue: 0.19, alpha: 1))
+        let wallMat = PBRMaterialFactory.mattePBR(UIColor(red: 0.88, green: 0.86, blue: 0.80, alpha: 1), roughness: 0.85)
         let colonials: [(Float, Float)] = [(46, -54), (58, -42), (38, -24), (24, -30), (54, -58)]
         for (hx, hz) in colonials {
             let b = SCNNode(geometry: SCNBox(width: 9.5, height: 6.2, length: 8.5, chamferRadius: 0.18))
@@ -271,13 +309,13 @@ final class CitySceneController: NSObject, SCNSceneRendererDelegate {
             scene.rootNode.addChildNode(b); scene.rootNode.addChildNode(r)
         }
 
-        // SECTOR PAMPA BAJA (Plaza vecinal, casas chilenas, postes urbanos)
+        // SECTOR PAMPA BAJA (Plaza vecinal, casas chilenas con muro antejardín, postes urbanos)
         let pampaPlaza = SCNNode(geometry: SCNBox(width: 10, height: 0.24, length: 9, chamferRadius: 0.08))
         pampaPlaza.geometry?.firstMaterial = PBRMaterialFactory.mattePBR(UIColor(red: 0.24, green: 0.52, blue: 0.28, alpha: 1), roughness: 0.9)
         pampaPlaza.position = SCNVector3(36, 0.65, -4)
         scene.rootNode.addChildNode(pampaPlaza)
 
-        let pampaHouses: [(Float, Float)] = [(21, -8), (21, 12), (32, 11), (42, -10), (42, 12), (34, 19)]
+        let pampaHouses: [(Float, Float)] = [(20, -8), (20, 12), (32, 11), (42, -10), (42, 12), (34, 19)]
         for (hx, hz) in pampaHouses {
             let b = SCNNode(geometry: SCNBox(width: 6.2, height: 4.2, length: 5.4, chamferRadius: 0.14))
             b.geometry?.firstMaterial = lime
@@ -285,17 +323,20 @@ final class CitySceneController: NSObject, SCNSceneRendererDelegate {
             let r = SCNNode(geometry: SCNBox(width: 6.8, height: 0.55, length: 6.0, chamferRadius: 0.1))
             r.geometry?.firstMaterial = roof
             r.position = SCNVector3(hx, 5.0, hz)
-            scene.rootNode.addChildNode(b); scene.rootNode.addChildNode(r)
+            let fence = SCNNode(geometry: SCNBox(width: 6.8, height: 1.4, length: 0.24, chamferRadius: 0.04))
+            fence.geometry?.firstMaterial = wallMat
+            fence.position = SCNVector3(hx, 1.25, hz - 3.6)
+            scene.rootNode.addChildNode(b); scene.rootNode.addChildNode(r); scene.rootNode.addChildNode(fence)
         }
 
-        // SECTOR VISTA HERMOSA (Terraza elevada + Mirador + Feria Libre Figari + casas con vista al mar)
+        // SECTOR VISTA HERMOSA (Terraza elevada + Mirador + Feria Libre Figari + casas con vista al mar + Cerro Grande)
         let vistaTerrace = SCNNode(geometry: SCNCylinder(radius: 17, height: 3.6))
         vistaTerrace.geometry?.firstMaterial = PBRMaterialFactory.mattePBR(UIColor(red: 0.44, green: 0.40, blue: 0.35, alpha: 1), roughness: 0.92)
         vistaTerrace.position = SCNVector3(66, 2.0, 4)
         scene.rootNode.addChildNode(vistaTerrace)
 
         let mirador = SCNNode(geometry: SCNBox(width: 11, height: 0.6, length: 9, chamferRadius: 0.15))
-        mirador.geometry?.firstMaterial = PBRMaterialFactory.mattePBR(UIColor(red: 0.85, green: 0.83, blue: 0.78, alpha: 1), roughness: 0.7)
+        mirador.geometry?.firstMaterial = wallMat
         mirador.position = SCNVector3(66, 4.1, 4)
         scene.rootNode.addChildNode(mirador)
 
@@ -317,6 +358,16 @@ final class CitySceneController: NSObject, SCNSceneRendererDelegate {
             r.geometry?.firstMaterial = roof
             r.position = SCNVector3(hx, gy + 4.8, hz)
             scene.rootNode.addChildNode(b); scene.rootNode.addChildNode(r)
+        }
+
+        // Silueta Cerro Grande / Cordillera al Este de Vista Hermosa
+        let hillMat = PBRMaterialFactory.mattePBR(UIColor(red: 0.62, green: 0.54, blue: 0.44, alpha: 1), roughness: 0.94)
+        for (mx, mz, rad) in [(105, 22, 22), (118, -50, 26), (118, 62, 26)] as [(Float, Float, CGFloat)] {
+            let hill = SCNNode(geometry: SCNSphere(radius: rad))
+            hill.scale = SCNVector3(1.1, 0.72, 1.1)
+            hill.geometry?.firstMaterial = hillMat
+            hill.position = SCNVector3(mx, 0.5, mz)
+            scene.rootNode.addChildNode(hill)
         }
 
         // Postes eléctricos en Pampa Baja y Vista Hermosa

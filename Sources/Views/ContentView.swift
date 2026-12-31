@@ -66,127 +66,121 @@ struct ContentView: View {
                     .ignoresSafeArea()
             }
 
-            // HUD NATIVO GTA V + LOS SIMS + VUELO
+            // HUD ULTRA-LIMPIO (Íconos pequeños para dejar libre al personaje y el paisaje)
             VStack {
-                HStack(alignment: .top, spacing: 8) {
-                    // Controles superiores compactos y deslizable si pantalla estrecha
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 6) {
-                            Button("📱 Menú") { showPhone = true }
-                                .buttonStyle(GTAPillStyle())
-                            Button(SectorBookmark.all[store.currentSectorIndex % SectorBookmark.all.count].nombre) {
-                                store.currentSectorIndex = (store.currentSectorIndex + 1) % SectorBookmark.all.count
-                                let s = SectorBookmark.all[store.currentSectorIndex]
-                                controller.teleport(x: s.x, z: s.z)
-                            }
-                            .buttonStyle(GTAPillStyle())
-                            Button("🚁 Heli") {
-                                store.showRealMapSatellite = false
-                                controller.callAndBoard(.helicopter)
-                            }
-                            .buttonStyle(GTAPillStyle())
-                            Button("🛸 Drone") {
-                                store.showRealMapSatellite = false
-                                controller.callAndBoard(.giantDrone)
-                            }
-                            .buttonStyle(GTAPillStyle())
-                            Button(store.showRealMapSatellite ? "🏙️ 3D" : "🛰️ Satélite") {
-                                store.showRealMapSatellite.toggle()
-                            }
-                            .buttonStyle(GTAPillStyle())
-                            Button(store.timeOfDay.rawValue) {
-                                let all = TimeOfDayMode.allCases
-                                let idx = ((all.firstIndex(of: store.timeOfDay) ?? 0) + 1) % all.count
-                                store.timeOfDay = all[idx]
-                                controller.applyTimeOfDay(store.timeOfDay)
-                            }
-                            .buttonStyle(GTAPillStyle())
+                HStack(alignment: .top, spacing: 6) {
+                    HStack(spacing: 5) {
+                        Button("☰") { showPhone = true }
+                            .buttonStyle(GTAIconPillStyle())
+                        Button("📍") {
+                            store.currentSectorIndex = (store.currentSectorIndex + 1) % SectorBookmark.all.count
+                            let s = SectorBookmark.all[store.currentSectorIndex]
+                            controller.teleport(x: s.x, z: s.z)
                         }
+                        .buttonStyle(GTAIconPillStyle())
+                        Button("🚁") {
+                            store.showRealMapSatellite = false
+                            controller.callAndBoard(.helicopter)
+                        }
+                        .buttonStyle(GTAIconPillStyle())
+                        Button("🛸") {
+                            store.showRealMapSatellite = false
+                            controller.callAndBoard(.giantDrone)
+                        }
+                        .buttonStyle(GTAIconPillStyle())
+                        Button(store.showRealMapSatellite ? "🏙️" : "🛰️") {
+                            store.showRealMapSatellite.toggle()
+                        }
+                        .buttonStyle(GTAIconPillStyle())
+                        Button(store.timeOfDay == .day ? "☀️" : (store.timeOfDay == .sunset ? "🌅" : "🌙")) {
+                            let all = TimeOfDayMode.allCases
+                            let idx = ((all.firstIndex(of: store.timeOfDay) ?? 0) + 1) % all.count
+                            store.timeOfDay = all[idx]
+                            controller.applyTimeOfDay(store.timeOfDay)
+                        }
+                        .buttonStyle(GTAIconPillStyle())
                     }
 
-                    // Caja GTA + Necesidades Los Sims
+                    Spacer()
+
+                    // Chip compacto esquina superior derecha
                     VStack(alignment: .trailing, spacing: 3) {
-                        HStack(spacing: 6) {
+                        HStack(spacing: 5) {
                             Text(store.formatCLP(store.cashCLP))
-                                .font(.system(size: 18, weight: .black, design: .rounded))
+                                .font(.system(size: 12, weight: .black, design: .rounded))
                                 .foregroundStyle(Color(red: 0.42, green: 0.90, blue: 0.60))
-                            Text("NV \(store.levelInfo.level)")
-                                .font(.caption2.bold())
-                                .padding(.horizontal, 6).padding(.vertical, 2)
+                            Text("NV\(store.levelInfo.level)")
+                                .font(.system(size: 9, weight: .heavy))
+                                .padding(.horizontal, 5).padding(.vertical, 1)
                                 .background(Color(red: 0.92, green: 0.73, blue: 0.36))
                                 .foregroundStyle(.black)
                                 .clipShape(Capsule())
                         }
-                        HStack(spacing: 6) {
-                            Text(store.avatar.nombre).font(.caption2).foregroundStyle(.secondary)
-                            Text(store.needs.moodLabel)
-                                .font(.caption2.bold())
-                                .foregroundStyle(store.needs.plumbobState == 2 ? Color.green : (store.needs.plumbobState == 1 ? Color.yellow : Color.red))
-                        }
-                        HStack(spacing: 6) {
+                        HStack(spacing: 4) {
                             NeedMiniBar(icon: "⚡", value: store.needs.energia)
                             NeedMiniBar(icon: "🍔", value: store.needs.hambre)
                             NeedMiniBar(icon: "🎉", value: store.needs.diversion)
                             NeedMiniBar(icon: "💬", value: store.needs.social)
                         }
-                        HStack(spacing: 6) {
-                            Text(store.currentZone)
-                                .font(.caption2.bold())
+                        HStack(spacing: 4) {
+                            Text(store.currentZone.components(separatedBy: " · ").first ?? store.currentZone)
+                                .font(.system(size: 9.5, weight: .bold))
                                 .foregroundStyle(Color(red: 1.0, green: 0.86, blue: 0.56))
+                                .lineLimit(1)
                             if store.altitudeMeters > 0 {
                                 Text("\(store.altitudeMeters)m")
-                                    .font(.caption2.bold())
+                                    .font(.system(size: 9.5, weight: .bold))
                                     .foregroundStyle(.cyan)
                             }
                         }
                     }
-                    .padding(8)
-                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                    .padding(.horizontal, 7).padding(.vertical, 5)
+                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10))
                 }
-                .padding(.horizontal, 12).padding(.top, 8)
+                .padding(.horizontal, 10).padding(.top, 6)
 
                 if let kind = store.activePlacementKind {
                     HStack {
-                        Text("Toca el suelo 3D para colocar: \(kind)")
-                            .font(.caption.bold())
-                        Button("Cancelar") { store.activePlacementKind = nil }
-                            .font(.caption.bold()).foregroundStyle(.yellow)
+                        Text("Toca suelo 3D: \(kind)")
+                            .font(.caption2.bold())
+                        Button("✕") { store.activePlacementKind = nil }
+                            .font(.caption2.bold()).foregroundStyle(.yellow)
                     }
-                    .padding(.horizontal, 14).padding(.vertical, 7)
+                    .padding(.horizontal, 10).padding(.vertical, 5)
                     .background(.ultraThinMaterial, in: Capsule())
                 }
 
                 Spacer()
 
                 if let banner = store.bannerText {
-                    VStack(spacing: 4) {
+                    VStack(spacing: 3) {
                         Text(banner.title)
-                            .font(.system(size: 30, weight: .black, design: .rounded))
+                            .font(.system(size: 22, weight: .black, design: .rounded))
                             .foregroundStyle(Color(red: 1.0, green: 0.86, blue: 0.55))
                         Text(banner.subtitle)
-                            .font(.subheadline.bold())
+                            .font(.caption.bold())
                             .foregroundStyle(Color(red: 0.45, green: 0.95, blue: 0.65))
                     }
-                    .padding(.horizontal, 26).padding(.vertical, 12)
-                    .background(Color.black.opacity(0.86), in: RoundedRectangle(cornerRadius: 14))
-                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.yellow, lineWidth: 2))
+                    .padding(.horizontal, 20).padding(.vertical, 10)
+                    .background(Color.black.opacity(0.84), in: RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.yellow, lineWidth: 1.5))
                 }
 
-                // Fila inferior: Joystick + Minimapa Satelital Real + Botones + Controles de Altura
+                // Fila inferior compacta: Joystick + Minimapa Satelital + Micro objetivo + Altitud
                 HStack(alignment: .bottom) {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 6) {
                         if !store.showRealMapSatellite {
                             ZStack {
-                                Circle().fill(.ultraThinMaterial).frame(width: 92, height: 92)
+                                Circle().fill(Color.black.opacity(0.32)).frame(width: 78, height: 78)
                                 Circle()
-                                    .fill(Color(red: 0.92, green: 0.73, blue: 0.36))
-                                    .frame(width: 38, height: 38)
+                                    .fill(Color(red: 0.92, green: 0.73, blue: 0.36).opacity(0.8))
+                                    .frame(width: 30, height: 30)
                                     .offset(joyOffset)
                             }
                             .gesture(
                                 DragGesture(minimumDistance: 0)
                                     .onChanged { val in
-                                        let maxR: CGFloat = 30
+                                        let maxR: CGFloat = 26
                                         let dist = hypot(val.translation.width, val.translation.height)
                                         let clamped = dist > maxR
                                             ? CGSize(width: val.translation.width / dist * maxR, height: val.translation.height / dist * maxR)
@@ -202,67 +196,62 @@ struct ContentView: View {
                         }
 
                         HybridMapView(missions: store.visibleMissions, activeMissionId: store.activeMissionId, isCompactMinimap: true)
-                            .frame(width: 148, height: 96)
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color(red: 0.92, green: 0.73, blue: 0.36), lineWidth: 2))
+                            .frame(width: 110, height: 72)
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color(red: 0.92, green: 0.73, blue: 0.36).opacity(0.75), lineWidth: 1.5))
                     }
 
                     Spacer()
 
-                    VStack(spacing: 7) {
-                        HStack(spacing: 8) {
+                    VStack(spacing: 5) {
+                        HStack(spacing: 6) {
                             if store.vehicleMode != .onFoot {
-                                Button(store.vehicleMode.isAircraft ? "🛬 Aterrizar" : "🚪 Bajar") {
+                                Button(store.vehicleMode.isAircraft ? "🛬 Bajar" : "🚪 Bajar") {
                                     controller.exitVehicle()
                                 }
                                 .buttonStyle(GTAActionStyle(isPrimary: false))
                             } else if let near = store.nearVehicleKind {
-                                Button("Subir a \(near.displayName)") {
+                                Button("Subir \(near.isAircraft ? "🚁" : "🚗")") {
                                     controller.toggleEnterExitVehicle()
                                 }
                                 .buttonStyle(GTAActionStyle(isPrimary: false))
                             }
                             if store.canInteractMission, let m = store.activeMission {
-                                Button("\(m.icono) Hablar / Misión") { showBriefing = true }
+                                Button("\(m.icono) Hablar") { showBriefing = true }
                                     .buttonStyle(GTAActionStyle(isPrimary: true))
                             }
                         }
                         if let m = store.activeMission, let st = store.activeStep {
-                            Text("\(m.titulo): \(st.label)")
-                                .font(.caption2.bold())
-                                .multilineTextAlignment(.center)
-                                .padding(.horizontal, 12).padding(.vertical, 6)
-                                .background(Color.black.opacity(0.78), in: RoundedRectangle(cornerRadius: 10))
+                            Text("\(m.icono) \(st.label)")
+                                .font(.system(size: 10, weight: .semibold))
+                                .lineLimit(1)
+                                .padding(.horizontal, 9).padding(.vertical, 4)
+                                .background(Color.black.opacity(0.58), in: Capsule())
                         }
                     }
 
                     Spacer()
 
-                    // Controles de altitud (en vuelo) + Velocímetro + Turbo
-                    VStack(spacing: 7) {
+                    VStack(spacing: 5) {
                         if store.vehicleMode.isAircraft {
-                            HoldAltitudeButton(label: "▲ SUBIR", onPress: { controller.climbInput = 1 }, onRelease: { controller.climbInput = 0 })
-                            HoldAltitudeButton(label: "▼ BAJAR", onPress: { controller.climbInput = -1 }, onRelease: { controller.climbInput = 0 })
+                            HoldAltitudeButton(label: "▲", onPress: { controller.climbInput = 1 }, onRelease: { controller.climbInput = 0 })
+                            HoldAltitudeButton(label: "▼", onPress: { controller.climbInput = -1 }, onRelease: { controller.climbInput = 0 })
                         }
                         if store.vehicleMode != .onFoot {
-                            VStack(spacing: 1) {
-                                Text("\(store.speedKmh)")
-                                    .font(.system(size: 24, weight: .black, design: .rounded))
-                                    .foregroundStyle(Color(red: 0.20, green: 0.85, blue: 0.88))
-                                Text(store.vehicleMode.isAircraft ? "KM/H · \(store.altitudeMeters)m" : "KM/H")
-                                    .font(.caption2).foregroundStyle(.secondary)
-                            }
-                            .padding(.horizontal, 12).padding(.vertical, 6)
-                            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10))
+                            Text("\(store.speedKmh) km/h")
+                                .font(.system(size: 11, weight: .black, design: .rounded))
+                                .foregroundStyle(.cyan)
+                                .padding(.horizontal, 7).padding(.vertical, 4)
+                                .background(.ultraThinMaterial, in: Capsule())
                         }
-                        Button(boostOn ? "⚡ Turbo ON" : "⚡ Turbo") {
+                        Button(boostOn ? "⚡" : "💨") {
                             boostOn.toggle()
                             controller.boostActive = boostOn
                         }
-                        .buttonStyle(GTAPillStyle())
+                        .buttonStyle(GTAIconPillStyle())
                     }
                 }
-                .padding(.horizontal, 12).padding(.bottom, 10)
+                .padding(.horizontal, 10).padding(.bottom, 8)
             }
         }
         .onAppear {
@@ -303,11 +292,11 @@ struct NeedMiniBar: View {
     }
 
     var body: some View {
-        VStack(spacing: 2) {
-            Text(icon).font(.system(size: 10))
+        VStack(spacing: 1) {
+            Text(icon).font(.system(size: 8.5))
             ProgressView(value: max(0, min(100, value)), total: 100)
                 .tint(barColor)
-                .frame(width: 30)
+                .frame(width: 22)
         }
     }
 }
@@ -320,11 +309,11 @@ struct HoldAltitudeButton: View {
 
     var body: some View {
         Text(label)
-            .font(.caption2.bold())
+            .font(.system(size: 13, weight: .bold))
             .foregroundStyle(.cyan)
-            .frame(width: 68, height: 38)
-            .background(pressed ? Color.cyan.opacity(0.32) : Color.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 10))
-            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.cyan, lineWidth: 1.5))
+            .frame(width: 44, height: 38)
+            .background(pressed ? Color.cyan.opacity(0.32) : Color.black.opacity(0.68), in: RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.cyan, lineWidth: 1.2))
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { _ in
@@ -486,14 +475,14 @@ struct SerenaPhoneSheet: View {
     }
 }
 
-struct GTAPillStyle: ButtonStyle {
+struct GTAIconPillStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.caption.bold())
-            .padding(.horizontal, 10).padding(.vertical, 7)
-            .background(.ultraThinMaterial, in: Capsule())
-            .overlay(Capsule().stroke(Color(red: 0.92, green: 0.73, blue: 0.36).opacity(0.6), lineWidth: 1))
-            .scaleEffect(configuration.isPressed ? 0.95 : 1)
+            .font(.system(size: 15))
+            .frame(width: 34, height: 34)
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color(red: 0.92, green: 0.73, blue: 0.36).opacity(0.45), lineWidth: 1))
+            .scaleEffect(configuration.isPressed ? 0.92 : 1)
     }
 }
 
@@ -501,8 +490,8 @@ struct GTAActionStyle: ButtonStyle {
     let isPrimary: Bool
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.subheadline.bold())
-            .padding(.horizontal, 16).padding(.vertical, 9)
+            .font(.caption.bold())
+            .padding(.horizontal, 12).padding(.vertical, 7)
             .background(isPrimary ? Color(red: 0.92, green: 0.73, blue: 0.36) : Color(red: 0.20, green: 0.80, blue: 0.82), in: Capsule())
             .foregroundStyle(.black)
             .scaleEffect(configuration.isPressed ? 0.96 : 1)

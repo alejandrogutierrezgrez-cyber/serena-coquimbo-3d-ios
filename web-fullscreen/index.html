@@ -42,122 +42,113 @@
     #gl-canvas, #hud-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     #hud-canvas { pointer-events: none; }
 
-    /* Top Left Bar */
+    /* Ultra-Clean Icon-First Top Bar (never covers character or scenery!) */
     .top-bar {
-      position: fixed; top: max(10px, env(safe-area-inset-top)); left: 10px; z-index: 20;
-      display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100vw - 265px);
+      position: fixed; top: max(8px, env(safe-area-inset-top)); left: 8px; z-index: 20;
+      display: flex; flex-wrap: nowrap; gap: 5px;
     }
-    @media (max-width: 720px) { .top-bar { max-width: calc(100vw - 20px); } }
     .pill {
-      min-height: 36px; padding: 6px 10px; border-radius: 10px;
-      background: var(--panel); border: 1px solid var(--border);
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+      width: 34px; height: 34px; padding: 0; border-radius: 10px;
+      background: rgba(8, 16, 24, 0.68); border: 1px solid rgba(235, 186, 94, 0.32);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      font-size: 15px; display: grid; place-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
     }
-    .pill:hover { background: rgba(235, 186, 94, 0.22); }
-    .pill.active { background: rgba(235, 186, 94, 0.30); border-color: var(--gold-b); color: var(--gold-b); }
+    .pill:hover { background: rgba(235, 186, 94, 0.25); }
+    .pill.active { background: rgba(235, 186, 94, 0.34); border-color: var(--gold-b); }
 
-    /* Top Right GTA + Sims Status HUD */
+    /* Ultra-Compact Top-Right Corner Status Chip */
     .status-hud {
-      position: fixed; top: max(10px, env(safe-area-inset-top)); right: 10px; z-index: 20;
-      width: 248px;
-      background: linear-gradient(140deg, rgba(8,16,24,0.88), rgba(14,27,40,0.90));
-      border: 1px solid var(--border); border-radius: 14px; padding: 9px 12px;
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 12px 32px rgba(0,0,0,0.52);
+      position: fixed; top: max(8px, env(safe-area-inset-top)); right: 8px; z-index: 20;
+      width: 138px;
+      background: rgba(8, 16, 24, 0.68);
+      border: 1px solid rgba(235, 186, 94, 0.30); border-radius: 11px; padding: 5px 8px;
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
     }
-    @media (max-width: 720px) { .status-hud { top: calc(max(10px, env(safe-area-inset-top)) + 44px); width: 204px; padding: 7px 9px; } }
-    .cash-row { display: flex; justify-content: space-between; align-items: center; }
-    .cash-val {
-      font-family: Impact, "Arial Black", sans-serif; font-size: 20px; color: #67e69b; letter-spacing: 0.02em;
-    }
-    .lvl-chip { background: var(--gold); color: #08121a; font-weight: 800; padding: 2px 7px; border-radius: 999px; font-size: 11px; }
-    .mood-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; margin-top: 3px; }
-    .mood-pill { font-weight: 800; color: var(--sims); }
-
-    /* Sims 4 Needs Mini Bars */
-    .needs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 8px; margin-top: 7px; }
-    .need-item { font-size: 10.5px; color: var(--muted); }
-    .need-top { display: flex; justify-content: space-between; margin-bottom: 2px; }
-    .need-track { height: 5px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; }
+    .cash-row { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .cash-val { font-weight: 800; font-size: 12px; color: #67e69b; letter-spacing: 0.01em; }
+    .lvl-chip { background: var(--gold); color: #08121a; font-weight: 800; padding: 1px 5px; border-radius: 999px; font-size: 9.5px; }
+    .needs-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 4px; }
+    .need-mini { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 9px; line-height: 1; }
+    .need-track { width: 100%; height: 3.5px; border-radius: 999px; background: rgba(255,255,255,0.16); overflow: hidden; }
     .need-fill { height: 100%; border-radius: 999px; transition: width 0.3s, background 0.3s; }
-    .zone-line { margin-top: 6px; padding-top: 5px; border-top: 1px solid var(--soft); font-size: 11px; color: var(--gold-b); font-weight: 700; display: flex; justify-content: space-between; }
+    .zone-line { margin-top: 4px; font-size: 9.5px; color: var(--gold-b); font-weight: 700; display: flex; justify-content: space-between; gap: 4px; white-space: nowrap; overflow: hidden; }
+    .zone-line span:first-child { overflow: hidden; text-overflow: ellipsis; }
 
     /* Flight / Drive Telemetry & Altitude Controls (Right Bottom) */
     .flight-panel {
-      position: fixed; bottom: max(18px, env(safe-area-inset-bottom)); right: 12px; z-index: 23;
-      display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+      position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); right: 10px; z-index: 23;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
     }
     .telemetry {
-      background: rgba(7, 15, 22, 0.88); border: 1px solid var(--teal);
-      border-radius: 12px; padding: 7px 12px; text-align: right; min-width: 116px; display: none;
+      background: rgba(7, 15, 22, 0.72); border: 1px solid rgba(52,209,212,0.55);
+      border-radius: 10px; padding: 4px 8px; text-align: right; min-width: 78px; display: none;
     }
     .telemetry.show { display: block; }
-    .tele-big { font-family: Impact, sans-serif; font-size: 24px; color: var(--teal); line-height: 1; }
-    .tele-sub { font-size: 11px; color: var(--muted); }
-    .alt-controls { display: none; flex-direction: column; gap: 6px; }
+    .tele-big { font-weight: 900; font-size: 16px; color: var(--teal); line-height: 1; }
+    .tele-sub { font-size: 9.5px; color: var(--muted); }
+    .alt-controls { display: none; flex-direction: column; gap: 5px; }
     .alt-controls.show { display: flex; }
     .alt-btn {
-      width: 54px; height: 48px; border-radius: 12px;
-      background: rgba(12, 30, 42, 0.9); border: 1px solid var(--teal);
-      color: #b7fdff; font-weight: 800; font-size: 14px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+      width: 46px; height: 40px; border-radius: 10px;
+      background: rgba(12, 30, 42, 0.78); border: 1px solid var(--teal);
+      color: #b7fdff; font-weight: 800; font-size: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
     }
     .alt-btn:active { background: rgba(52,201,204,0.35); }
 
-    /* Touch Joystick */
+    /* Touch Joystick (tucked cleanly above minimap, low opacity) */
     .joy-zone {
-      position: fixed; bottom: 162px; left: 16px; z-index: 22;
-      width: 96px; height: 96px; border-radius: 50%;
-      background: rgba(8, 16, 24, 0.48); border: 1px solid var(--border);
+      position: fixed; bottom: 112px; left: 12px; z-index: 22;
+      width: 78px; height: 78px; border-radius: 50%;
+      background: rgba(8, 16, 24, 0.36); border: 1px solid rgba(235, 186, 94, 0.35);
       display: grid; place-items: center; touch-action: none;
     }
     .joy-knob {
-      width: 38px; height: 38px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--gold), var(--teal)); opacity: 0.88; pointer-events: none;
+      width: 30px; height: 30px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), var(--teal)); opacity: 0.78; pointer-events: none;
     }
-    @media (min-width: 980px) { .joy-zone { opacity: 0.35; } .joy-zone:hover { opacity: 1; } }
+    @media (min-width: 980px) { .joy-zone { opacity: 0.25; } .joy-zone:hover { opacity: 0.9; } }
 
-    /* Bottom Center Action & Objective Bar */
+    /* Bottom Center Action & Micro Objective Chip */
     .objective-bar {
-      position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
-      z-index: 22; max-width: min(560px, calc(100vw - 24px));
-      display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none;
+      position: fixed; bottom: max(10px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+      z-index: 22; max-width: min(260px, calc(100vw - 140px));
+      display: flex; flex-direction: column; align-items: center; gap: 5px; pointer-events: none;
     }
-    .action-row { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; pointer-events: auto; }
+    .action-row { display: flex; gap: 6px; flex-wrap: nowrap; justify-content: center; pointer-events: auto; }
     .gta-cta {
-      min-height: 40px; padding: 7px 15px; border-radius: 999px;
+      min-height: 32px; padding: 4px 11px; border-radius: 999px;
       background: linear-gradient(135deg, var(--gold), #c2872b);
-      color: #08121a; border: 2px solid #fff3cf; font-weight: 800; font-size: 12.5px;
-      box-shadow: 0 8px 22px rgba(0,0,0,0.55);
+      color: #08121a; border: 1.5px solid #fff3cf; font-weight: 800; font-size: 11px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.45); white-space: nowrap;
     }
     .gta-cta.air { background: linear-gradient(135deg, #38d6d9, #1c8894); border-color: #d4feff; }
     .gta-cta.sims { background: linear-gradient(135deg, #52e584, #28a856); border-color: #d9ffe6; }
     .obj-sub {
-      background: rgba(6, 12, 18, 0.86); border: 1px solid rgba(235, 186, 94, 0.42);
-      border-radius: 10px; padding: 6px 13px; font-size: 12px; text-align: center;
+      background: rgba(6, 12, 18, 0.58); border: 1px solid rgba(235, 186, 94, 0.25);
+      border-radius: 999px; padding: 3px 10px; font-size: 10px; text-align: center;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
     }
     .obj-sub b { color: var(--gold-b); }
-    .keys-tip { font-size: 11px; color: var(--muted); background: rgba(6,12,18,0.72); padding: 3px 10px; border-radius: 999px; }
-    @media (max-width: 720px) { .keys-tip { display: none; } }
 
     /* Passed Banner */
     .passed-banner {
-      position: fixed; top: 34%; left: 50%; transform: translate(-50%, -50%) scale(0.92);
-      z-index: 50; padding: 16px 32px; border-radius: 14px;
-      background: rgba(8, 15, 22, 0.95); border-top: 3px solid var(--gold-b); border-bottom: 3px solid var(--gold-b);
+      position: fixed; top: 30%; left: 50%; transform: translate(-50%, -50%) scale(0.92);
+      z-index: 50; padding: 12px 24px; border-radius: 12px;
+      background: rgba(8, 15, 22, 0.92); border-top: 2px solid var(--gold-b); border-bottom: 2px solid var(--gold-b);
       text-align: center; pointer-events: none; opacity: 0; transition: all 0.32s ease;
     }
     .passed-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    .passed-title { font-family: Impact, sans-serif; font-size: clamp(26px, 5vw, 42px); color: var(--gold-b); letter-spacing: 0.05em; }
-    .passed-sub { font-size: 14px; color: #7ef2ad; font-weight: 700; margin-top: 3px; }
+    .passed-title { font-family: Impact, sans-serif; font-size: clamp(20px, 4vw, 32px); color: var(--gold-b); letter-spacing: 0.04em; }
+    .passed-sub { font-size: 12px; color: #7ef2ad; font-weight: 700; margin-top: 2px; }
 
     /* SerenaPhone Slide Drawer */
     .phone {
-      position: fixed; top: calc(max(10px, env(safe-area-inset-top)) + 44px); left: 10px; bottom: 14px; z-index: 35;
-      width: min(382px, calc(100vw - 20px));
-      background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+      position: fixed; top: calc(max(8px, env(safe-area-inset-top)) + 42px); left: 8px; bottom: 12px; z-index: 35;
+      width: min(360px, calc(100vw - 16px));
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
       display: flex; flex-direction: column; overflow: hidden;
       backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
       box-shadow: 0 24px 65px rgba(0,0,0,0.75);
@@ -217,13 +208,12 @@
     .dlg-b { padding: 13px 15px; display: flex; flex-direction: column; gap: 10px; }
 
     .toast {
-      position: fixed; top: 134px; right: 12px; z-index: 45;
-      background: #0d212e; border: 1px solid var(--gold); color: var(--text);
-      padding: 8px 13px; border-radius: 10px; font-size: 12px; font-weight: 600;
-      opacity: 0; transform: translateY(-8px); pointer-events: none; transition: all 0.22s;
-      max-width: min(300px, calc(100vw - 24px));
+      position: fixed; top: calc(max(8px, env(safe-area-inset-top)) + 44px); left: 50%; transform: translate(-50%, -6px); z-index: 45;
+      background: rgba(13, 33, 46, 0.88); border: 1px solid rgba(235, 186, 94, 0.65); color: var(--text);
+      padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: all 0.2s; white-space: nowrap; max-width: calc(100vw - 24px); overflow: hidden; text-overflow: ellipsis;
     }
-    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
   </style>
 </head>
 <body>
@@ -232,60 +222,44 @@
     <canvas id="hud-canvas"></canvas>
   </div>
 
-  <!-- TOP CONTROLS -->
+  <!-- ULTRA-CLEAN ICON TOP BAR -->
   <div class="top-bar">
-    <button class="pill" id="btn-phone" type="button">📱 Menú &amp; Personajes</button>
-    <button class="pill" id="btn-sector" type="button">📍 Sector: Av. del Mar</button>
-    <button class="pill" id="btn-call-heli" type="button">🚁 Helicóptero</button>
-    <button class="pill" id="btn-call-drone" type="button">🛸 Drone Gigante</button>
-    <button class="pill" id="btn-time" type="button">☀️ Día</button>
-    <button class="pill" id="btn-cam" type="button">🎥 GTA Hombro</button>
-    <button class="pill" id="btn-sound" type="button" aria-label="Sonido">🔊</button>
+    <button class="pill" id="btn-phone" type="button" title="Menú, Personajes y Vida Sims" aria-label="Menú">☰</button>
+    <button class="pill" id="btn-sector" type="button" title="Cambiar sector (Av. del Mar / Pampa Baja / Vista Hermosa / Centro / Coquimbo)" aria-label="Cambiar sector">📍</button>
+    <button class="pill" id="btn-call-heli" type="button" title="Helicóptero" aria-label="Helicóptero">🚁</button>
+    <button class="pill" id="btn-call-drone" type="button" title="Drone Gigante" aria-label="Drone Gigante">🛸</button>
+    <button class="pill" id="btn-time" type="button" title="Hora del día" aria-label="Hora">☀️</button>
+    <button class="pill" id="btn-cam" type="button" title="Cámara" aria-label="Cámara">🎥</button>
+    <button class="pill" id="btn-sound" type="button" title="Sonido" aria-label="Sonido">🔊</button>
   </div>
 
-  <!-- GTA + SIMS STATUS HUD -->
+  <!-- COMPACT CORNER STATUS CHIP -->
   <aside class="status-hud">
     <div class="cash-row">
       <span class="cash-val" id="hud-cash">$150.000</span>
       <span class="lvl-chip" id="hud-lvl">NV 1</span>
     </div>
-    <div class="mood-row">
-      <span id="hud-char-name">Mateo Silva</span>
-      <span class="mood-pill" id="hud-mood">◆ Inspirado</span>
-    </div>
-    <div class="needs-grid">
-      <div class="need-item">
-        <div class="need-top"><span>⚡ Energía</span><span id="n-en-t">92%</span></div>
-        <div class="need-track"><div class="need-fill" id="n-en" style="width:92%;background:#4be37b"></div></div>
-      </div>
-      <div class="need-item">
-        <div class="need-top"><span>🍔 Hambre</span><span id="n-ha-t">86%</span></div>
-        <div class="need-track"><div class="need-fill" id="n-ha" style="width:86%;background:#4be37b"></div></div>
-      </div>
-      <div class="need-item">
-        <div class="need-top"><span>🎉 Diversión</span><span id="n-di-t">80%</span></div>
-        <div class="need-track"><div class="need-fill" id="n-di" style="width:80%;background:#34d1d4"></div></div>
-      </div>
-      <div class="need-item">
-        <div class="need-top"><span>💬 Social</span><span id="n-so-t">75%</span></div>
-        <div class="need-track"><div class="need-fill" id="n-so" style="width:75%;background:#ebba5e"></div></div>
-      </div>
+    <div class="needs-strip" title="Necesidades Los Sims">
+      <div class="need-mini"><span>⚡</span><div class="need-track"><div class="need-fill" id="n-en" style="width:92%;background:#4be37b"></div></div></div>
+      <div class="need-mini"><span>🍔</span><div class="need-track"><div class="need-fill" id="n-ha" style="width:86%;background:#4be37b"></div></div></div>
+      <div class="need-mini"><span>🎉</span><div class="need-track"><div class="need-fill" id="n-di" style="width:80%;background:#34d1d4"></div></div></div>
+      <div class="need-mini"><span>💬</span><div class="need-track"><div class="need-fill" id="n-so" style="width:75%;background:#ebba5e"></div></div></div>
     </div>
     <div class="zone-line">
-      <span id="hud-zone">Av. del Mar · La Serena</span>
-      <span id="hud-alt" style="color:var(--teal)">0 m</span>
+      <span id="hud-zone">Av. del Mar</span>
+      <span id="hud-alt" style="color:var(--teal)">0m</span>
     </div>
   </aside>
 
   <!-- FLIGHT / DRIVE TELEMETRY + ALTITUDE BUTTONS -->
   <div class="flight-panel">
     <div class="alt-controls" id="alt-controls">
-      <button class="alt-btn" id="btn-alt-up" type="button" aria-label="Subir altura">▲<br><span style="font-size:9px">SUBIR</span></button>
-      <button class="alt-btn" id="btn-alt-dn" type="button" aria-label="Bajar altura">▼<br><span style="font-size:9px">BAJAR</span></button>
+      <button class="alt-btn" id="btn-alt-up" type="button" aria-label="Subir altura">▲</button>
+      <button class="alt-btn" id="btn-alt-dn" type="button" aria-label="Bajar altura">▼</button>
     </div>
     <div class="telemetry" id="telemetry">
       <div class="tele-big" id="tele-spd">0</div>
-      <div class="tele-sub" id="tele-unit">KM/H · [F] Bajar</div>
+      <div class="tele-sub" id="tele-unit">KM/H</div>
     </div>
   </div>
 
@@ -294,15 +268,14 @@
     <div class="joy-knob" id="joy-knob"></div>
   </div>
 
-  <!-- BOTTOM INTERACTION & OBJECTIVE -->
+  <!-- BOTTOM INTERACTION & MICRO OBJECTIVE -->
   <div class="objective-bar">
     <div class="action-row">
-      <button class="gta-cta air" id="btn-vehicle" type="button" hidden>🚗 [F] Subir</button>
-      <button class="gta-cta sims" id="btn-life" type="button" hidden>☕ Vida Sims</button>
-      <button class="gta-cta" id="btn-interact" type="button" hidden>✦ [E] Hablar / Misión</button>
+      <button class="gta-cta air" id="btn-vehicle" type="button" hidden>🚗 Subir</button>
+      <button class="gta-cta sims" id="btn-life" type="button" hidden>☕ Vida</button>
+      <button class="gta-cta" id="btn-interact" type="button" hidden>✦ Hablar</button>
     </div>
-    <div class="obj-sub" id="obj-sub"><b>Objetivo:</b> Explora el Faro Monumental o sube al <b>Helicóptero / Drone Gigante</b> para sobrevolar la bahía.</div>
-    <div class="keys-tip">WASD mover · Q/Espacio subir en vuelo · Z/Ctrl bajar · F subir/bajar vehículo · Arrastra gira cámara 360°</div>
+    <div class="obj-sub" id="obj-sub"><b>GPS:</b> Av. del Mar</div>
   </div>
 
   <!-- PASSED BANNER -->
@@ -761,18 +734,31 @@
     }
 
     const skyProg = mkProg(
-      `attribute vec3 aPos; uniform mat4 uVP; varying vec3 vDir;
-       void main(){ vDir=normalize(aPos); vec4 p=uVP*vec4(aPos,1.0); gl_Position=p.xyww; }`,
-      `precision mediump float; varying vec3 vDir;
-       uniform vec3 uZen, uHor, uSunDir, uSunCol; uniform float uNight;
-       float hash(vec3 p){ return fract(sin(dot(p,vec3(12.989,78.233,37.719)))*43758.5453); }
+      `attribute vec2 aPos; varying vec2 vNdc;
+       void main(){ vNdc=aPos; gl_Position=vec4(aPos,0.0,1.0); }`,
+      `precision highp float; varying vec2 vNdc;
+       uniform vec3 uFwd, uRight, uUp, uZen, uHor, uSunDir, uSunCol;
+       uniform float uTanFov, uAsp, uNight, uTime;
+       float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+       float noise(vec2 p){
+         vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+         return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x), mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x), f.y);
+       }
        void main(){
-         vec3 d=normalize(vDir); float h=clamp(d.y*1.45,0.0,1.0);
-         vec3 col=mix(uHor,uZen,pow(h,0.65));
+         vec3 d=normalize(uFwd + vNdc.x*uAsp*uTanFov*uRight + vNdc.y*uTanFov*uUp);
+         float h=clamp(d.y*1.45,0.0,1.0);
+         vec3 col=mix(uHor,uZen,pow(h,0.62));
+         if(d.y<0.0) col=mix(uHor,uHor*0.65,clamp(-d.y*3.0,0.0,1.0));
          float s=max(dot(d,normalize(uSunDir)),0.0);
-         col+=uSunCol*pow(s,16.0)*0.48 + uSunCol*smoothstep(0.996,0.9992,s)*1.35;
+         col+=uSunCol*pow(s,14.0)*0.45 + uSunCol*smoothstep(0.9965,0.9993,s)*1.25;
+         if(d.y>0.03 && uNight<0.75){
+           vec2 cuv=d.xz/(d.y+0.22)*1.6 + vec2(uTime*0.012, uTime*0.005);
+           float c=noise(cuv)*0.6 + noise(cuv*2.3)*0.4;
+           float cmask=smoothstep(0.56,0.82,c)*smoothstep(0.03,0.22,d.y)*(1.0-uNight*0.8);
+           col=mix(col, mix(vec3(0.97,0.98,1.0), uSunCol*1.1, 0.25), cmask*0.55);
+         }
          if(uNight>0.25 && d.y>0.08){
-           float st=step(0.994,hash(floor(d*180.0)))*uNight*smoothstep(0.08,0.35,d.y);
+           float st=step(0.994,hash(floor(d.xz/(d.y+0.1)*90.0)))*uNight*smoothstep(0.08,0.32,d.y);
            col+=vec3(1.0,0.96,0.85)*st;
          }
          gl_FragColor=vec4(col,1.0);
@@ -782,23 +768,23 @@
     const waterProg = mkProg(
       `attribute vec3 aPos; uniform mat4 uVP; uniform float uTime; varying vec3 vW;
        void main(){
-         vec3 p=aPos; p.y+=sin(p.x*0.22+uTime*1.9)*0.14+cos(p.z*0.18-uTime*1.4)*0.12;
+         vec3 p=aPos; p.y+=sin(p.x*0.22+uTime*1.9)*0.12+cos(p.z*0.18-uTime*1.4)*0.10;
          vW=p; gl_Position=uVP*vec4(p,1.0);
        }`,
-      `precision mediump float; varying vec3 vW;
+      `precision highp float; varying vec3 vW;
        uniform vec3 uCam, uSunDir, uSunCol, uDeep, uShal, uFog; uniform float uFogD, uTime;
        void main(){
          vec3 N=normalize(vec3(cos(vW.x*0.45+uTime*2.1)*0.14, 1.0, sin(vW.z*0.42-uTime*1.8)*0.14));
          vec3 V=normalize(uCam-vW), L=normalize(uSunDir), H=normalize(L+V);
          float fres=pow(1.0-max(dot(N,V),0.0),3.0);
-         float spec=pow(max(dot(N,H),0.0),92.0)*1.4;
+         float spec=pow(max(dot(N,H),0.0),92.0)*1.3;
          float bayX=-14.0+sin(vW.z*0.042)*4.5-28.0*exp(-pow((vW.z-62.0)/23.0,2.0));
          float near=smoothstep(-22.0,-3.5,vW.x-bayX);
          float foam=smoothstep(-6.0,-2.5,vW.x-bayX)*(0.55+0.45*sin(vW.z*0.6+uTime*3.2));
          vec3 base=mix(uDeep,uShal,near*0.75+fres*0.35);
          base=mix(base,vec3(0.92,0.96,0.98),clamp(foam*0.55,0.0,0.65));
          vec3 lit=base+uSunCol*spec+uSunCol*max(dot(N,L),0.0)*0.15;
-         float fogF=clamp(1.0-exp(-length(uCam-vW)*uFogD),0.0,0.92);
+         float fogF=clamp(1.0-exp(-length(uCam-vW)*uFogD),0.0,0.90);
          gl_FragColor=vec4(mix(lit,uFog,fogF),1.0);
        }`
     );
@@ -812,31 +798,45 @@
          vN=normalize(mat3(uModel)*aNorm); vUv=aUv; vTint=aTint; vSE=aSE;
          gl_Position=uMVP*vec4(aPos,1.0);
        }`,
-      `precision mediump float; varying vec3 vN, vTint, vW; varying vec2 vUv, vSE;
+      `precision highp float; varying vec3 vN, vTint, vW; varying vec2 vUv, vSE;
        uniform sampler2D uAtlas; uniform vec3 uSunDir, uSunCol, uSky, uGrd, uFog, uCam;
        uniform float uFogD, uNight, uEmit;
        void main(){
          vec3 tex=texture2D(uAtlas,vUv).rgb*vTint;
          vec3 N=normalize(vN), L=normalize(uSunDir), V=normalize(uCam-vW), H=normalize(L+V);
          float diff=max(dot(N,L),0.0);
-         float spec=pow(max(dot(N,H),0.0),42.0)*vSE.x*0.52;
+         float spec=pow(max(dot(N,H),0.0),42.0)*vSE.x*0.50;
          vec3 hemi=mix(uGrd,uSky,N.y*0.5+0.5);
          float em=vSE.y*(0.28+uNight*0.95)+uEmit;
          vec3 lit=tex*(hemi*0.64+uSunCol*diff*0.84)+uSunCol*spec+tex*em;
-         float fogF=clamp(1.0-exp(-length(uCam-vW)*uFogD),0.0,0.92);
+         float fogF=clamp(1.0-exp(-length(uCam-vW)*uFogD),0.0,0.90);
          gl_FragColor=vec4(mix(lit,uFog,fogF),1.0);
        }`
     );
 
+    const skyAttrPos = gl.getAttribLocation(skyProg, 'aPos');
+    const waterAttrPos = gl.getAttribLocation(waterProg, 'aPos');
+    const wAttr = {
+      pos: gl.getAttribLocation(worldProg, 'aPos'),
+      norm: gl.getAttribLocation(worldProg, 'aNorm'),
+      uv: gl.getAttribLocation(worldProg, 'aUv'),
+      tint: gl.getAttribLocation(worldProg, 'aTint'),
+      se: gl.getAttribLocation(worldProg, 'aSE')
+    };
+    function setEnabledAttribs(list) {
+      for (let i = 0; i < 6; i++) {
+        if (list.includes(i)) gl.enableVertexAttribArray(i);
+        else gl.disableVertexAttribArray(i);
+      }
+    }
+
     const atlasTex = createAtlas(gl);
 
     const skyBuf = (() => {
-      const s=240, v=[]; const q=(a,b,c,d)=>v.push(...a,...b,...c,...a,...c,...d);
-      q([-s,-s,s],[s,-s,s],[s,s,s],[-s,s,s]); q([s,-s,-s],[-s,-s,-s],[-s,s,-s],[s,s,-s]);
-      q([-s,s,s],[s,s,s],[s,s,-s],[-s,s,-s]); q([-s,-s,-s],[s,-s,-s],[s,-s,s],[-s,-s,s]);
-      q([s,-s,s],[s,-s,-s],[s,s,-s],[s,s,s]); q([-s,-s,-s],[-s,-s,s],[-s,s,s],[-s,s,-s]);
-      const buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
-      return { buf, count: v.length/3 };
+      const v = new Float32Array([-1,-1, 1,-1, 1,1, -1,-1, 1,1, -1,1]);
+      const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
+      return { buf, count: 6 };
     })();
 
     const waterBuf = (() => {
@@ -863,53 +863,144 @@
       m.hipRoof(x, y + h, z, w + 0.9, 1.9, d + 0.9, T.ROOF);
     }
 
+    /* Cinta continua de calzada / vereda que se adapta sin cortes ni parpadeos a cada pendiente y curva */
+    function addRoadRibbon(m, pts, width, yOff, tileId = T.ROAD, tint = [1,1,1], withCurbs = true) {
+      const [u0, v0, u1, v1] = tileUV(tileId);
+      const half = width * 0.5;
+      const curbW = 0.65;
+      const leftPts = [], rightPts = [], curbL = [], curbR = [];
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        const prev = pts[Math.max(0, i - 1)];
+        const next = pts[Math.min(pts.length - 1, i + 1)];
+        let tx = next[0] - prev[0], tz = next[1] - prev[1];
+        const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
+        const nx = -tz, nz = tx; // Perpendicular a la calzada
+        const lx = p[0] + nx * half, lz = p[1] + nz * half;
+        const rx = p[0] - nx * half, rz = p[1] - nz * half;
+        const yCenter = getGroundY(p[0], p[1]);
+        const yL = Math.max(getGroundY(lx, lz), yCenter - 0.15) + yOff;
+        const yR = Math.max(getGroundY(rx, rz), yCenter - 0.15) + yOff;
+        leftPts.push([lx, yL, lz]);
+        rightPts.push([rx, yR, rz]);
+        if (withCurbs) {
+          const clx = p[0] + nx * (half + curbW), clz = p[1] + nz * (half + curbW);
+          const crx = p[0] - nx * (half + curbW), crz = p[1] - nz * (half + curbW);
+          curbL.push([clx, yL + 0.08, clz, clx, yL - 0.55, clz]);
+          curbR.push([crx, yR + 0.08, crz, crx, yR - 0.55, crz]);
+        }
+      }
+      const up = [0, 1, 0];
+      const spec = tileId === T.ROAD ? 0.30 : 0.16;
+      const [cu0, cv0, cu1, cv1] = tileUV(T.CONCRETE);
+      for (let i = 0; i < pts.length - 1; i++) {
+        const l0 = leftPts[i], r0 = rightPts[i], l1 = leftPts[i+1], r1 = rightPts[i+1];
+        // Superficie continua del asfalto (u cruza el ancho -> doble línea amarilla siempre alineada al sentido de la calle!)
+        m.vtx(l0, up, [u0, v0], tint, spec, 0); m.vtx(r0, up, [u1, v0], tint, spec, 0); m.vtx(r1, up, [u1, v1], tint, spec, 0);
+        m.vtx(l0, up, [u0, v0], tint, spec, 0); m.vtx(r1, up, [u1, v1], tint, spec, 0); m.vtx(l1, up, [u0, v1], tint, spec, 0);
+        if (withCurbs) {
+          const cL0 = [curbL[i][0], curbL[i][1], curbL[i][2]], cL1 = [curbL[i+1][0], curbL[i+1][1], curbL[i+1][2]];
+          const bL0 = [curbL[i][3], curbL[i][4], curbL[i][5]], bL1 = [curbL[i+1][3], curbL[i+1][4], curbL[i+1][5]];
+          const cR0 = [curbR[i][0], curbR[i][1], curbR[i][2]], cR1 = [curbR[i+1][0], curbR[i+1][1], curbR[i+1][2]];
+          const bR0 = [curbR[i][3], curbR[i][4], curbR[i][5]], bR1 = [curbR[i+1][3], curbR[i+1][4], curbR[i+1][5]];
+          const cTint = [0.84, 0.84, 0.82];
+          // Solera izquierda + falda enterrada (evita que flote en cerros)
+          m.vtx(cL0, up, [cu0,cv0], cTint, 0.12, 0); m.vtx(l0, up, [cu1,cv0], cTint, 0.12, 0); m.vtx(l1, up, [cu1,cv1], cTint, 0.12, 0);
+          m.vtx(cL0, up, [cu0,cv0], cTint, 0.12, 0); m.vtx(l1, up, [cu1,cv1], cTint, 0.12, 0); m.vtx(cL1, up, [cu0,cv1], cTint, 0.12, 0);
+          m.quad(bL0, cL0, cL1, bL1, T.CONCRETE, [0.68,0.68,0.66], 0.08);
+          // Solera derecha + falda enterrada
+          m.vtx(r0, up, [cu0,cv0], cTint, 0.12, 0); m.vtx(cR0, up, [cu1,cv0], cTint, 0.12, 0); m.vtx(cR1, up, [cu1,cv1], cTint, 0.12, 0);
+          m.vtx(r0, up, [cu0,cv0], cTint, 0.12, 0); m.vtx(cR1, up, [cu1,cv1], cTint, 0.12, 0); m.vtx(r1, up, [cu0,cv1], cTint, 0.12, 0);
+          m.quad(cR0, bR0, bR1, cR1, T.CONCRETE, [0.68,0.68,0.66], 0.08);
+        }
+      }
+    }
+
     function buildWorldMesh() {
       const m = new SmoothMesh();
       const step = 4;
       for (let x=-56; x<128; x+=step) for (let z=-88; z<108; z+=step) {
         const y00=getGroundY(x,z),y10=getGroundY(x+step,z),y01=getGroundY(x,z+step),y11=getGroundY(x+step,z+step);
-        const avg=(y00+y10+y01+y11)/4; if (avg < 0.05) continue;
+        const mxY = Math.max(y00,y10,y01,y11);
+        if (mxY <= 0.01) continue;
+        const avg=(y00+y10+y01+y11)/4;
         const cx = coastX(z+step/2);
-        const tile = x < cx+6.5 ? T.SAND : (x > 78 || avg > 3.0) ? T.ROCK : T.COBBLE;
-        m.quad([x,y00,z],[x,y01,z+step],[x+step,y11,z+step],[x+step,y10,z], tile, [0.92,0.92,0.90], 0.08);
+        const tile = x < cx+6.5 ? T.SAND : (x > 82 || avg > 3.2) ? T.ROCK : T.COBBLE;
+        m.quad(
+          [x, y00<=0.01?-0.35:y00, z],
+          [x, y01<=0.01?-0.35:y01, z+step],
+          [x+step, y11<=0.01?-0.35:y11, z+step],
+          [x+step, y10<=0.01?-0.35:y10, z],
+          tile, [0.92,0.92,0.90], 0.08
+        );
       }
 
-      // Avenues: Av. del Mar + Av. Francisco de Aguirre + Balmaceda + Cuatro Esquinas + Gabriel González Videla
-      for (let z=-72; z<=84; z+=4) {
-        const rx = z < 32 ? -4 : Math.min(10, Math.max(-4, coastX(z)+14));
-        const ry = getGroundY(rx, z) + 0.1;
-        m.box(rx, ry, z, 6.4, 0.16, 4.1, T.ROAD, [1,1,1], 0.35);
+      // 1. Calzada continua Avenida del Mar -> Costanera Coquimbo (curva suave sin cortes)
+      const avMarPts = [];
+      for (let z = -72; z <= 84; z += 2) {
+        const blend = Math.max(0, Math.min(1, (z - 22) / 28));
+        const smooth = blend * blend * (3 - 2 * blend);
+        const targetX = Math.min(10, Math.max(-4, coastX(z) + 15));
+        const rx = -4 * (1 - smooth) + targetX * smooth;
+        avMarPts.push([rx, z]);
       }
-      // Paseo Costero Avenida del Mar (amplio paseo peatonal de hormigón junto a la playa)
-      for (let z=-64; z<=20; z+=4) {
-        const px = -9.5, py = getGroundY(px, z) + 0.12;
-        m.box(px, py, z, 4.4, 0.18, 4.1, T.CONCRETE, [0.94,0.92,0.88], 0.18);
-      }
-      // Quioscos playeros y bancas en el paseo de Avenida del Mar
+      addRoadRibbon(m, avMarPts, 6.4, 0.34, T.ROAD, [1,1,1], true);
+
+      // 2. Paseo Costero Avenida del Mar (cinta continua de hormigón junto a la arena)
+      const paseoPts = [];
+      for (let z = -66; z <= 22; z += 2) paseoPts.push([-9.8, z]);
+      addRoadRibbon(m, paseoPts, 4.4, 0.28, T.CONCRETE, [0.94,0.92,0.88], false);
+
+      // Quioscos playeros, pasarelas de madera a la arena y quitasoles en Avenida del Mar (Street View)
       [-52, -32, -16, 0].forEach((kz, idx) => {
-        const ky = getGroundY(-11.4, kz);
-        m.box(-11.4, ky + 1.4, kz, 2.8, 2.6, 3.6, T.CAFE, [1, 0.98, 0.94], 0.35, 0.25);
-        m.box(-10.4, ky + 2.75, kz, 3.6, 0.18, 4.0, T.ROOF, idx%2===0?[0.92,0.45,0.25]:[0.18,0.68,0.72], 0.2);
+        const ky = getGroundY(-11.8, kz);
+        m.box(-11.8, ky + 1.4, kz, 2.8, 2.6, 3.6, T.CAFE, [1, 0.98, 0.94], 0.35, 0.25);
+        m.box(-10.8, ky + 2.75, kz, 3.6, 0.18, 4.0, T.ROOF, idx%2===0?[0.92,0.45,0.25]:[0.18,0.68,0.72], 0.2);
+        // Pasarela de madera hacia la playa + quitasol de colores
+        m.box(-15.5, getGroundY(-15.5, kz) + 0.15, kz, 5.2, 0.12, 1.4, T.WOOD, [0.88,0.76,0.60], 0.1);
+        const uy = getGroundY(-16.2, kz + 3.2);
+        m.limb(-16.2, uy, kz + 3.2, 0.06, 0.06, 2.2, 6, T.WOOD);
+        m.limb(-16.2, uy + 2.0, kz + 3.2, 1.55, 0.08, 0.55, 10, T.SMOOTH, idx%2===0?[0.94,0.34,0.24]:[0.18,0.68,0.86], 0.15);
       });
-      // Av. Francisco de Aguirre (Faro -> Centro -> Valle del Elqui)
-      for (let x=-4; x<=112; x+=4) {
-        if (x > 74 && !state.elquiActivo) continue;
-        m.box(x, getGroundY(x,-42)+0.11, -42, 4.1, 0.16, 6.2, T.ROAD, [1,1,1], 0.35);
-      }
-      // Av. Cuatro Esquinas (Av. del Mar -> Pampa Baja -> Vista Hermosa)
-      for (let x=-4; x<=76; x+=4) {
-        m.box(x, getGroundY(x, 4)+0.12, 4, 4.1, 0.16, 5.8, T.ROAD, [1,1,1], 0.35);
-      }
-      // Eje Centro + Balmaceda (Pampa Baja) + Av. Gabriel González Videla (Vista Hermosa)
-      for (let z=-66; z<=-18; z+=4) {
-        m.box(46, getGroundY(46,z)+0.1, z, 5.2, 0.15, 4.1, T.ROAD, [1,1,1], 0.35);
-      }
-      for (let z=-20; z<=24; z+=4) {
-        m.box(26, getGroundY(26,z)+0.1, z, 5.0, 0.15, 4.1, T.ROAD, [1,1,1], 0.35);
-        m.box(58, getGroundY(58,z)+0.11, z, 5.2, 0.15, 4.1, T.ROAD, [1,1,1], 0.35);
-      }
 
-      // Helper para postes eléctricos chilenos con cables aéreos y mobiliario urbano de barrio
+      // 3. Av. Francisco de Aguirre (Faro -> Centro -> Valle del Elqui) — cinta continua + Museo al Aire Libre (estatuas de mármol!)
+      const aguirrePts = [];
+      const maxAx = state.elquiActivo ? 112 : 74;
+      for (let x = -4; x <= maxAx; x += 2) aguirrePts.push([x, -42]);
+      addRoadRibbon(m, aguirrePts, 6.2, 0.40, T.ROAD, [1,1,1], true);
+      // Estatuas de mármol del Museo al Aire Libre + árboles en Av. Francisco de Aguirre
+      [6, 16, 26, 36].forEach((sx) => {
+        const sy = getGroundY(sx, -38.2);
+        m.box(sx, sy + 0.7, -38.2, 1.1, 1.4, 1.1, T.STONE, [0.92,0.92,0.90], 0.2);
+        m.limb(sx, sy + 1.4, -38.2, 0.28, 0.22, 1.65, 10, T.SMOOTH, [0.96,0.96,0.94], 0.35);
+        m.sphere(sx, sy + 3.25, -38.2, 0.22, 0.25, 0.22, 8, 10, T.SMOOTH, [0.96,0.96,0.94], 0.35);
+        addSmoothPalm(m, sx + 4, -46.2);
+      });
+
+      // 4. Av. Cuatro Esquinas (Av. del Mar -> Pampa Baja -> Vista Hermosa) — cinta continua adaptada a la subida
+      const cuatroPts = [];
+      for (let x = -4; x <= 76; x += 2) cuatroPts.push([x, 4]);
+      addRoadRibbon(m, cuatroPts, 5.8, 0.40, T.ROAD, [1,1,1], true);
+
+      // 5. Ejes Norte-Sur continuos: Centro La Serena (x=46), Balmaceda Pampa Baja (x=26), Av. Gabriel González Videla Vista Hermosa (x=58)
+      const centroPts = []; for (let z = -66; z <= -16; z += 2) centroPts.push([46, z]);
+      addRoadRibbon(m, centroPts, 5.2, 0.34, T.ROAD, [1,1,1], true);
+      const pampaPts = []; for (let z = -22; z <= 24; z += 2) pampaPts.push([26, z]);
+      addRoadRibbon(m, pampaPts, 5.0, 0.34, T.ROAD, [1,1,1], true);
+      const vistaPts = []; for (let z = -22; z <= 24; z += 2) vistaPts.push([58, z]);
+      addRoadRibbon(m, vistaPts, 5.2, 0.34, T.ROAD, [1,1,1], true);
+
+      // Pasos de cebra (crosswalks) en cruces clave (Cuatro Esquinas / Balmaceda / Av. del Mar / Plaza)
+      function addCrosswalk(x, z, alongX) {
+        const y = getGroundY(x, z) + 0.44;
+        for (let k = -2; k <= 2; k++) {
+          if (alongX) m.box(x, y, z + k * 0.9, 1.8, 0.04, 0.42, T.SMOOTH, [0.95,0.95,0.92], 0.1);
+          else m.box(x + k * 0.9, y, z, 0.42, 0.04, 1.8, T.SMOOTH, [0.95,0.95,0.92], 0.1);
+        }
+      }
+      addCrosswalk(26, 0.6, false); addCrosswalk(58, 0.6, false); addCrosswalk(-4, 0.4, false); addCrosswalk(46, -38.5, false);
+
+      // Helper para postes eléctricos chilenos con cables aéreos, cierres perimetrales y mobiliario urbano
       function addUtilityPole(x, z, nextX, nextZ) {
         const y = getGroundY(x, z);
         m.limb(x, y, z, 0.16, 0.11, 6.4, 8, T.CONCRETE, [0.72,0.72,0.70], 0.1);
@@ -924,30 +1015,43 @@
       }
       function addAlleyProps(x, z) {
         const y = getGroundY(x, z);
-        m.box(x, y + 0.55, z, 1.35, 1.1, 0.95, T.METAL, [0.22,0.38,0.28], 0.35); // Contenedor urbano
-        m.box(x + 2.2, y + 0.35, z, 1.6, 0.14, 0.55, T.WOOD, [0.78,0.58,0.40], 0.15); // Banca de madera
+        m.box(x, y + 0.55, z, 1.35, 1.1, 0.95, T.METAL, [0.22,0.38,0.28], 0.35);
+        m.box(x + 2.2, y + 0.35, z, 1.6, 0.14, 0.55, T.WOOD, [0.78,0.58,0.40], 0.15);
+      }
+      function addChileanHouse(x, z, w, h, d, tint) {
+        addColonial(m, x, z, w, h, d, tint);
+        // Antejardín con pandereta/muro bajo típico de barrios serenenses (Pampa Baja / Vista Hermosa)
+        const y = getGroundY(x, z);
+        m.box(x, y + 0.75, z - d * 0.5 - 1.1, w + 1.0, 1.5, 0.25, T.CONCRETE, [0.90,0.88,0.82], 0.12);
       }
 
-      // SECTOR PAMPA BAJA (x=18..46, z=-12..20): Casas chilenas, pasajes urbanos, Plaza Vecinal y Almacén
-      const pby = getGroundY(32, 8);
-      m.box(32, pby + 2.2, 10, 6.2, 4.4, 5.4, T.CAFE, [0.98,0.92,0.82], 0.35, 0.42); // Almacén Pampa Baja
-      m.hipRoof(32, pby + 4.4, 10, 6.6, 1.3, 5.8, T.ROOF);
-      m.box(36, getGroundY(36,-4)+0.12, -4, 9.5, 0.22, 8.5, T.GRASS); // Plaza Vecinal Pampa Baja
+      // SECTOR PAMPA BAJA (x=18..46, z=-12..20): Casas con antejardín, Almacén con toldo, Plaza Vecinal, postes y cables
+      const pby = getGroundY(32, 10);
+      m.box(32, pby + 2.2, 10, 6.4, 4.4, 5.4, T.CAFE, [0.98,0.92,0.82], 0.35, 0.42);
+      m.box(32, pby + 3.0, 7.0, 6.2, 0.22, 1.6, T.ROOF, [0.92,0.34,0.22], 0.2); // Toldo almacén Pampa Baja
+      m.hipRoof(32, pby + 4.4, 10, 6.8, 1.3, 5.8, T.ROOF);
+      m.box(36, getGroundY(36,-4)+0.16, -4, 9.5, 0.28, 8.5, T.GRASS); // Plaza Vecinal Pampa Baja
       addSmoothPalm(m, 34, -4); addSmoothPalm(m, 39, -5);
       [
         [20,-8,5.6,3.8,5.2,[0.96,0.90,0.80]], [20,12,5.8,4.0,5.2,[0.90,0.84,0.78]],
         [32,-12,6.0,3.8,5.0,[0.95,0.86,0.76]], [42,-10,5.8,4.2,5.4,[0.88,0.92,0.94]],
         [42,12,6.2,4.0,5.4,[0.96,0.88,0.82]], [21,19,5.6,3.6,5.0,[0.92,0.85,0.75]],
         [34,19,6.0,4.2,5.2,[0.94,0.91,0.86]]
-      ].forEach(([hx,hz,w,h,d,t]) => addColonial(m, hx, hz, w, h, d, t));
+      ].forEach(([hx,hz,w,h,d,t]) => addChileanHouse(hx, hz, w, h, d, t));
       addUtilityPole(22.5, -10, 22.5, 2); addUtilityPole(22.5, 2, 22.5, 14); addUtilityPole(22.5, 14);
       addUtilityPole(30, 0.8, 42, 0.8); addUtilityPole(42, 0.8, 54, 0.8);
       addAlleyProps(29, 12); addAlleyProps(39, -1);
 
-      // SECTOR VISTA HERMOSA (x=52..78, z=-16..22): Terraza alta, Mirador, Feria Figari y casas con vista al mar
+      // SECTOR VISTA HERMOSA (x=52..78, z=-16..22): Terraza alta, Muro de contención, Mirador, Feria Figari y casas con vista al mar
       const vmy = getGroundY(66, 6);
-      m.box(66, vmy + 0.35, 6, 11.5, 0.7, 9.5, T.CONCRETE, [0.88,0.86,0.82], 0.22); // Plataforma Mirador Vista Hermosa
-      m.box(60.4, vmy + 1.15, 6, 0.25, 0.9, 9.4, T.METAL, [0.30,0.34,0.38], 0.6);   // Baranda mirando a la bahía
+      m.box(66, vmy - 0.6, 6, 12.0, 2.2, 10.0, T.STONE, [0.78,0.75,0.70], 0.16);   // Muro de contención del mirador
+      m.box(66, vmy + 0.55, 6, 11.6, 0.35, 9.6, T.CONCRETE, [0.90,0.88,0.84], 0.22); // Terraza Mirador Vista Hermosa
+      m.box(60.4, vmy + 1.18, 6, 0.22, 0.9, 9.4, T.METAL, [0.28,0.32,0.38], 0.6);    // Baranda mirando a la bahía
+      // Faroles del Mirador Vista Hermosa
+      [2, 10].forEach((lz) => {
+        m.limb(61.2, vmy + 0.7, lz, 0.12, 0.08, 4.0, 8, T.METAL, [0.22,0.26,0.3]);
+        m.sphere(61.2, vmy + 4.85, lz, 0.36, 0.36, 0.36, 6, 8, T.SMOOTH, [1.0,0.90,0.58], 0.4, 0.95);
+      });
       // Feria Libre Figari (puestos coloridos típicos de Vista Hermosa)
       [-6, -2, 2, 6].forEach((off, i) => {
         const fy = getGroundY(53, -6 + off);
@@ -960,39 +1064,54 @@
         [64,-12,6.2,4.4,5.4,[0.96,0.92,0.84]], [73,-8,6.4,4.6,5.6,[0.90,0.88,0.86]],
         [74,4,6.4,4.8,5.6,[0.96,0.86,0.78]],  [73,16,6.2,4.4,5.4,[0.86,0.92,0.94]],
         [63,17,6.0,4.2,5.2,[0.95,0.90,0.82]], [52,14,5.8,4.0,5.2,[0.94,0.86,0.80]]
-      ].forEach(([hx,hz,w,h,d,t]) => addColonial(m, hx, hz, w, h, d, t));
+      ].forEach(([hx,hz,w,h,d,t]) => addChileanHouse(hx, hz, w, h, d, t));
       addUtilityPole(54.5, -12, 54.5, 0); addUtilityPole(54.5, 0, 54.5, 14); addUtilityPole(54.5, 14);
       addAlleyProps(62, 11); addSmoothPalm(m, 69, 10);
+
+      // Silueta de Cerro Grande y Cordillera de los Andes al Este (paisaje real detrás de Vista Hermosa)
+      [[102, 24, 24, 18, 22],[118, -56, 26, 22, 26],[120, 60, 28, 24, 30]].forEach(([mx, mz, rx, ry, rz]) => {
+        m.sphere(mx, getGroundY(mx, mz) - 2, mz, rx, ry, rz, 8, 12, T.ROCK, [0.84,0.74,0.62], 0.08);
+      });
 
       // Helipad next to Faro Monumental (-10, -52)
       const hpy = getGroundY(-10, -52);
       m.limb(-10, hpy, -52, 5.2, 5.2, 0.25, 20, T.CONCRETE, [0.35,0.40,0.46], 0.2);
       m.ring(-10, hpy + 0.28, -52, 3.8, 4.4, 24, [0.98,0.82,0.32], 0.55);
 
-      // Faro Monumental (-8, -42)
+      // Faro Monumental de La Serena (-8, -42) con almenas coloniales auténticas y portal
       const fy = getGroundY(-8, -42);
-      m.box(-8, fy+1.6, -42, 9.8, 3.2, 9.8, T.STONE, [0.96,0.93,0.88], 0.2);
-      m.box(-8, fy+3.9, -42, 6.8, 1.5, 6.8, T.ROOF);
+      m.box(-8, fy+1.6, -42, 10.2, 3.2, 10.2, T.STONE, [0.96,0.93,0.88], 0.2);
+      // Almenas del baluarte del Faro Monumental
+      for (let a = -4.2; a <= 4.2; a += 2.1) {
+        m.box(-8 + a, fy + 3.55, -47.0, 0.9, 0.8, 0.6, T.STONE, [0.98,0.95,0.90], 0.2);
+        m.box(-8 + a, fy + 3.55, -37.0, 0.9, 0.8, 0.6, T.STONE, [0.98,0.95,0.90], 0.2);
+      }
+      m.box(-8, fy+4.0, -42, 6.8, 1.5, 6.8, T.ROOF);
       m.box(-8, fy+10.5, -42, 3.6, 12.2, 3.6, T.STONE, [1,0.99,0.96], 0.25);
       m.limb(-8, fy+16.8, -42, 2.5, 2.5, 0.9, 14, T.ROOF);
       m.limb(-8, fy+17.7, -42, 1.45, 1.45, 2.3, 14, T.SMOOTH, [1.0,0.94,0.62], 0.9, 0.95);
       m.limb(-8, fy+20.0, -42, 1.75, 0.08, 2.2, 14, T.ROOF);
 
-      // Plaza de Armas & Catedral (46, -42)
+      // Plaza de Armas & Catedral de La Serena (46, -42)
       const py = getGroundY(46, -42);
-      m.box(46, py+0.14, -42, 16, 0.28, 16, T.GRASS);
-      m.limb(46, py+0.28, -42, 3.2, 2.7, 1.0, 16, T.STONE);
-      m.limb(46, py+1.15, -42, 2.3, 2.3, 0.2, 16, T.SMOOTH, [0.22,0.78,0.88], 0.9, 0.25);
+      m.box(46, py+0.18, -42, 16, 0.32, 16, T.GRASS);
+      addSmoothPalm(m, 40, -48); addSmoothPalm(m, 52, -48); addSmoothPalm(m, 40, -36); addSmoothPalm(m, 52, -36);
+      m.limb(46, py+0.32, -42, 3.2, 2.7, 1.0, 16, T.STONE);
+      m.limb(46, py+1.18, -42, 2.3, 2.3, 0.2, 16, T.SMOOTH, [0.22,0.78,0.88], 0.9, 0.25);
       m.box(60, py+4.8, -42, 11, 9.6, 15, T.STONE, [0.96,0.94,0.90], 0.2, 0.25);
       m.hipRoof(60, py+9.6, -42, 11.6, 2.6, 15.6, T.ROOF);
       m.box(55.5, py+12.2, -42, 3.8, 8.6, 3.8, T.STONE);
       m.sphere(55.5, py+16.8, -42, 2.1, 2.4, 2.1, 8, 12, T.ROOF);
 
-      // San Francisco + Jardín Japonés + La Recova
+      // Iglesia de San Francisco + Mercado La Recova (con arquería Plan Serena!) + Jardín Japonés
       const sfy = getGroundY(38, -24);
       m.box(38, sfy+3.6, -24, 10.5, 7.2, 8.2, T.STONE, [0.94,0.88,0.80]);
       m.hipRoof(38, sfy+7.2, -24, 11.0, 2.2, 8.8, T.ROOF);
       addColonial(m, 54, -58, 12, 4.6, 10);
+      // Columnata neocolonial de La Recova
+      const rcy = getGroundY(54, -52.2);
+      for (let cx = 49; cx <= 59; cx += 2.5) m.limb(cx, rcy, -52.2, 0.24, 0.22, 3.6, 8, T.STONE, [0.96,0.94,0.90]);
+      m.box(54, rcy + 3.8, -52.2, 11.8, 0.5, 1.4, T.ROOF);
       const jjy = getGroundY(22, -58);
       m.box(22, jjy+0.12, -58, 14, 0.24, 12, T.GRASS);
       m.box(22, jjy+0.22, -58, 6.4, 0.18, 4.8, T.SMOOTH, [0.18,0.62,0.74], 0.9, 0.15);
@@ -1447,13 +1566,11 @@
       gl.uniformMatrix4fv(wLoc.uModel, false, model);
       gl.uniform1f(wLoc.uEmit, emit);
       gl.bindBuffer(gl.ARRAY_BUFFER, mesh.buf);
-      const ap=gl.getAttribLocation(worldProg,'aPos'), an=gl.getAttribLocation(worldProg,'aNorm');
-      const au=gl.getAttribLocation(worldProg,'aUv'), at=gl.getAttribLocation(worldProg,'aTint'), as=gl.getAttribLocation(worldProg,'aSE');
-      gl.vertexAttribPointer(ap,3,gl.FLOAT,false,52,0); gl.enableVertexAttribArray(ap);
-      gl.vertexAttribPointer(an,3,gl.FLOAT,false,52,12); gl.enableVertexAttribArray(an);
-      gl.vertexAttribPointer(au,2,gl.FLOAT,false,52,24); gl.enableVertexAttribArray(au);
-      gl.vertexAttribPointer(at,3,gl.FLOAT,false,52,32); gl.enableVertexAttribArray(at);
-      gl.vertexAttribPointer(as,2,gl.FLOAT,false,52,44); gl.enableVertexAttribArray(as);
+      gl.vertexAttribPointer(wAttr.pos,3,gl.FLOAT,false,52,0);
+      gl.vertexAttribPointer(wAttr.norm,3,gl.FLOAT,false,52,12);
+      gl.vertexAttribPointer(wAttr.uv,2,gl.FLOAT,false,52,24);
+      gl.vertexAttribPointer(wAttr.tint,3,gl.FLOAT,false,52,32);
+      gl.vertexAttribPointer(wAttr.se,2,gl.FLOAT,false,52,44);
       gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
     }
 
@@ -1575,47 +1692,68 @@
 
       const actM = getMission(), actS = getStep();
       const distM = Math.hypot(actS.x - player.x, actS.z - player.z);
-      document.getElementById('obj-sub').innerHTML = `<b>${actM.titulo}:</b> ${actS.label} <span style="color:var(--teal)">(${Math.round(distM * 3)} m)</span>`;
+      document.getElementById('obj-sub').innerHTML = `<b>${actM.icono}</b> ${actS.label} · ${Math.round(distM * 3)}m`;
       const ib = document.getElementById('btn-interact');
       if (actS.type === 'reach' && distM < (v ? 11 : 6.5)) advanceStep(actM);
-      else if (actS.type === 'talk' && distM < 11) { ib.hidden = false; ib.textContent = `${actM.icono} [E] ${actM.npc}`; }
+      else if (actS.type === 'talk' && distM < 11) { ib.hidden = false; ib.textContent = `${actM.icono} Hablar`; }
       else ib.hidden = true;
 
-      document.getElementById('hud-zone').textContent = getZoneName(player.x, player.z);
-      document.getElementById('hud-alt').textContent = `${Math.round(Math.max(0, (player.y - getGroundY(player.x, player.z)) * 2))} m`;
+      document.getElementById('hud-zone').textContent = getZoneName(player.x, player.z).split(' · ')[0];
+      document.getElementById('hud-alt').textContent = `${Math.round(Math.max(0, (player.y - getGroundY(player.x, player.z)) * 2))}m`;
 
       // Camera (con encuadre sobre el hombro derecho estilo GTA V cuando caminas a pie)
       const cDist = v ? ((v.kind === 'heli' || v.kind === 'drone') ? Math.max(16, cam.dist * 1.35) : Math.max(11.5, cam.dist)) : cam.dist;
       const shOff = (!v && camIdx === 0) ? 0.65 : 0;
       const aimX = player.x + Math.cos(cam.yaw) * shOff;
       const aimZ = player.z - Math.sin(cam.yaw) * shOff;
+      const target = [aimX, player.y + 1.55, aimZ];
       const eye = [
         aimX + Math.sin(cam.yaw) * Math.cos(cam.pitch) * cDist,
         Math.max(player.y + 1.5, player.y + 2.1 + Math.sin(cam.pitch) * cDist),
         aimZ + Math.cos(cam.yaw) * Math.cos(cam.pitch) * cDist
       ];
-      const proj = M4.persp(Math.PI / 3.1, glCanvas.width / glCanvas.height, 0.4, 390);
-      const view = M4.lookAt(eye, [aimX, player.y + 1.55, aimZ], [0, 1, 0]);
+      const fov = Math.PI / 3.1;
+      const asp = glCanvas.width / glCanvas.height;
+      const proj = M4.persp(fov, asp, 0.7, 390);
+      const view = M4.lookAt(eye, target, [0, 1, 0]);
       const vp = M4.mul(proj, view);
       const tm = TIMES[timeIdx];
 
+      // Base ortonormal de la cámara para el cielo raycast 100% estable (cero parpadeo, cero cielo negro!)
+      let fx = target[0]-eye[0], fy = target[1]-eye[1], fz = target[2]-eye[2];
+      let fl = Math.hypot(fx, fy, fz) || 1; fx/=fl; fy/=fl; fz/=fl;
+      let rx = -fz, ry = 0, rz = fx;
+      let rl = Math.hypot(rx, ry, rz) || 1; rx/=rl; rz/=rl;
+      const ux = ry*fz - rz*fy, uy = rz*fx - rx*fz, uz = rx*fy - ry*fx;
+
+      gl.clearColor(tm.hor[0], tm.hor[1], tm.hor[2], 1.0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.enable(gl.DEPTH_TEST);
 
-      // PASS 1: Sky Dome
-      gl.depthMask(false); gl.useProgram(skyProg);
-      const sv = M4.lookAt([0,0,0], [aimX-eye[0], player.y+1.55-eye[1], aimZ-eye[2]], [0,1,0]);
-      gl.uniformMatrix4fv(gl.getUniformLocation(skyProg,'uVP'), false, M4.mul(proj, sv));
-      gl.uniform3fv(gl.getUniformLocation(skyProg,'uZen'), tm.zen); gl.uniform3fv(gl.getUniformLocation(skyProg,'uHor'), tm.hor);
-      gl.uniform3fv(gl.getUniformLocation(skyProg,'uSunDir'), tm.dir); gl.uniform3fv(gl.getUniformLocation(skyProg,'uSunCol'), tm.sun);
+      // PASS 1: Cielo Fullscreen sin DEPTH_TEST (imposible que parpadee o se vea negro en iOS Metal/WebGL)
+      gl.disable(gl.DEPTH_TEST);
+      gl.depthMask(false);
+      gl.useProgram(skyProg);
+      setEnabledAttribs([skyAttrPos]);
+      gl.uniform3fv(gl.getUniformLocation(skyProg,'uFwd'), [fx, fy, fz]);
+      gl.uniform3fv(gl.getUniformLocation(skyProg,'uRight'), [rx, ry, rz]);
+      gl.uniform3fv(gl.getUniformLocation(skyProg,'uUp'), [ux, uy, uz]);
+      gl.uniform1f(gl.getUniformLocation(skyProg,'uTanFov'), Math.tan(fov * 0.5));
+      gl.uniform1f(gl.getUniformLocation(skyProg,'uAsp'), asp);
+      gl.uniform3fv(gl.getUniformLocation(skyProg,'uZen'), tm.zen);
+      gl.uniform3fv(gl.getUniformLocation(skyProg,'uHor'), tm.hor);
+      gl.uniform3fv(gl.getUniformLocation(skyProg,'uSunDir'), tm.dir);
+      gl.uniform3fv(gl.getUniformLocation(skyProg,'uSunCol'), tm.sun);
       gl.uniform1f(gl.getUniformLocation(skyProg,'uNight'), tm.night);
+      gl.uniform1f(gl.getUniformLocation(skyProg,'uTime'), elapsed);
       gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf.buf);
-      const sa = gl.getAttribLocation(skyProg,'aPos'); gl.vertexAttribPointer(sa,3,gl.FLOAT,false,0,0); gl.enableVertexAttribArray(sa);
+      gl.vertexAttribPointer(skyAttrPos, 2, gl.FLOAT, false, 0, 0);
       gl.drawArrays(gl.TRIANGLES, 0, skyBuf.count);
-      gl.depthMask(true);
 
-      // PASS 2: Ocean
+      // PASS 2: Océano Pacífico
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthMask(true);
       gl.useProgram(waterProg);
+      setEnabledAttribs([waterAttrPos]);
       gl.uniformMatrix4fv(gl.getUniformLocation(waterProg,'uVP'), false, vp);
       gl.uniform1f(gl.getUniformLocation(waterProg,'uTime'), elapsed);
       gl.uniform3fv(gl.getUniformLocation(waterProg,'uCam'), eye);
@@ -1623,11 +1761,12 @@
       gl.uniform3fv(gl.getUniformLocation(waterProg,'uDeep'), tm.deep); gl.uniform3fv(gl.getUniformLocation(waterProg,'uShal'), tm.shal);
       gl.uniform3fv(gl.getUniformLocation(waterProg,'uFog'), tm.fog); gl.uniform1f(gl.getUniformLocation(waterProg,'uFogD'), tm.fogD);
       gl.bindBuffer(gl.ARRAY_BUFFER, waterBuf.buf);
-      const wa = gl.getAttribLocation(waterProg,'aPos'); gl.vertexAttribPointer(wa,3,gl.FLOAT,false,0,0); gl.enableVertexAttribArray(wa);
+      gl.vertexAttribPointer(waterAttrPos, 3, gl.FLOAT, false, 0, 0);
       gl.drawArrays(gl.TRIANGLES, 0, waterBuf.count);
 
       // PASS 3: Smooth 3D World
       gl.useProgram(worldProg);
+      setEnabledAttribs([wAttr.pos, wAttr.norm, wAttr.uv, wAttr.tint, wAttr.se]);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, atlasTex);
       gl.uniform1i(wLoc.uAtlas, 0);
       gl.uniform3fv(wLoc.uSunDir, tm.dir); gl.uniform3fv(wLoc.uSunCol, tm.sun);
@@ -1662,29 +1801,29 @@
       });
 
       // Traffic
-      traffic.forEach((tc) => drawObj(tc.mesh, M4.mul(M4.tr(tc.x, getGroundY(tc.x,tc.z), tc.z), M4.ry(tc.dir > 0 ? 0 : Math.PI)), vp));
+      traffic.forEach((tc) => drawObj(tc.mesh, M4.mul(M4.tr(tc.x, getGroundY(tc.x,tc.z)+0.34, tc.z), M4.ry(tc.dir > 0 ? 0 : Math.PI)), vp));
 
       // Ambient Strolling Pedestrians (Av. del Mar boardwalk, Pampa Baja, Vista Hermosa, Centro)
       pedestrians.forEach((pd) => {
         pd.z += pd.dir * pd.spd * dt;
         if (pd.z > pd.maxZ) pd.dir = -1;
         if (pd.z < pd.minZ) pd.dir = 1;
-        drawSculptedHuman(dyn.npcHuman, pd.x, getGroundY(pd.x, pd.z), pd.z, pd.dir > 0 ? 0 : Math.PI, elapsed * 5.2 + pd.phase, true, vp, false);
+        drawSculptedHuman(dyn.npcHuman, pd.x, getGroundY(pd.x, pd.z)+0.28, pd.z, pd.dir > 0 ? 0 : Math.PI, elapsed * 5.2 + pd.phase, true, vp, false);
       });
 
       // Sims Life Spot Rings
-      LIFE_SPOTS.forEach((ls) => drawObj(dyn.ringSims, M4.tr(ls.x, getGroundY(ls.x,ls.z)+0.08, ls.z), vp, 0.4));
+      LIFE_SPOTS.forEach((ls) => drawObj(dyn.ringSims, M4.tr(ls.x, getGroundY(ls.x,ls.z)+0.36, ls.z), vp, 0.4));
 
       // Active Mission Beacon + Sculpted Human NPC
       const sy = getGroundY(actS.x, actS.z);
-      drawObj(dyn.ringGold, M4.tr(actS.x, sy+0.08, actS.z), vp, 0.45);
+      drawObj(dyn.ringGold, M4.tr(actS.x, sy+0.38, actS.z), vp, 0.45);
       drawObj(dyn.pillarGold, M4.tr(actS.x, sy, actS.z), vp, 0.3);
-      if (actS.type === 'talk') drawSculptedHuman(dyn.npcHuman, actS.x+1.6, sy, actS.z, -player.yaw, 0, false, vp, false);
+      if (actS.type === 'talk') drawSculptedHuman(dyn.npcHuman, actS.x+1.6, sy+0.28, actS.z, -player.yaw, 0, false, vp, false);
 
       // Sculpted Human Player + Sims Plumbob (when on foot!)
-      if (!v) drawSculptedHuman(playerMesh, player.x, player.y, player.z, player.yaw, player.walk, player.moving, vp, true);
+      if (!v) drawSculptedHuman(playerMesh, player.x, player.y + 0.25, player.z, player.yaw, player.walk, player.moving, vp, true);
 
-      // PASS 4: HUD Overlay & GTA V Rectangular GPS Minimap
+      // PASS 4: Minimal HUD Overlay (Zero text clutter over character/scenery!)
       drawHud(vp, actM, actS);
       requestAnimationFrame(loop);
     }
@@ -1694,52 +1833,40 @@
       const W = hudCanvas.width/dpr, H = hudCanvas.height/dpr;
       hudCtx.save(); hudCtx.scale(dpr, dpr); hudCtx.clearRect(0, 0, W, H);
 
-      // Mission & Aircraft labels
-      const markers = [
-        { x: actS.x, y: getGroundY(actS.x,actS.z)+5.8, z: actS.z, text: `${actM.icono} ${actM.titulo}`, col: '#ffe19a' },
-        ...vehicles.filter((vh) => vh !== player.inVehicle).map((vh) => ({
-          x: vh.x, y: vh.y + 4.4, z: vh.z,
-          text: `${vh.kind==='heli'?'🚁':vh.kind==='drone'?'🛸':'🚗'} ${vh.name}`, col: '#9efcff'
-        }))
-      ];
-      markers.forEach((mk) => {
-        const p = M4.proj(vp, mk.x, mk.y, mk.z, W, H);
-        if (!p || p.x < 20 || p.x > W-20 || p.y < 52 || p.y > H-40) return;
-        hudCtx.font = 'bold 11px ui-sans-serif, sans-serif';
-        const tw = hudCtx.measureText(mk.text).width + 14;
-        hudCtx.fillStyle = 'rgba(7,15,22,0.82)'; hudCtx.strokeStyle = mk.col; hudCtx.lineWidth = 1.2;
-        hudCtx.beginPath(); hudCtx.roundRect(p.x - tw/2, p.y - 11, tw, 22, 11); hudCtx.fill(); hudCtx.stroke();
-        hudCtx.fillStyle = mk.col; hudCtx.textAlign = 'center'; hudCtx.textBaseline = 'middle';
-        hudCtx.fillText(mk.text, p.x, p.y);
-      });
+      // Solo un pequeño rombo dorado minimalista sobre el objetivo activo (sin carteles grandes tapando el paisaje!)
+      const p = M4.proj(vp, actS.x, getGroundY(actS.x, actS.z) + 4.8, actS.z, W, H);
+      if (p && p.x > 16 && p.x < W-16 && p.y > 46 && p.y < H-32) {
+        hudCtx.fillStyle = '#ffe19a'; hudCtx.strokeStyle = 'rgba(7,15,22,0.85)'; hudCtx.lineWidth = 1.6;
+        hudCtx.beginPath();
+        hudCtx.moveTo(p.x, p.y - 7); hudCtx.lineTo(p.x + 6, p.y);
+        hudCtx.lineTo(p.x, p.y + 7); hudCtx.lineTo(p.x - 6, p.y); hudCtx.closePath();
+        hudCtx.fill(); hudCtx.stroke();
+      }
 
-      // GTA V Rectangular GPS Minimap
-      const mw = W < 700 ? 132 : 178, mh = W < 700 ? 92 : 116;
-      const mx = 12, my = H - mh - 18, sc = 1.1;
+      // Compact GTA V Rectangular GPS Minimap (tucked cleanly in bottom-left)
+      const mw = W < 700 ? 102 : 148, mh = W < 700 ? 70 : 96;
+      const mx = 10, my = H - mh - 12, sc = W < 700 ? 0.85 : 1.05;
       hudCtx.save(); hudCtx.beginPath(); hudCtx.rect(mx, my, mw, mh); hudCtx.clip();
-      hudCtx.fillStyle = '#082334'; hudCtx.fillRect(mx, my, mw, mh);
+      hudCtx.fillStyle = 'rgba(8,35,52,0.84)'; hudCtx.fillRect(mx, my, mw, mh);
       const cx = mx + mw/2, cy = my + mh/2;
       hudCtx.fillStyle = '#1d2d35';
       for (let dz=-70; dz<=70; dz+=4) {
         hudCtx.fillRect(cx + (coastX(player.z+dz) - player.x)*sc, cy + dz*sc, mw*2, 5.5);
       }
-      // Yellow GPS line
-      hudCtx.strokeStyle = '#f5c842'; hudCtx.lineWidth = 2.4;
+      hudCtx.strokeStyle = '#f5c842'; hudCtx.lineWidth = 2.0;
       hudCtx.beginPath(); hudCtx.moveTo(cx, cy); hudCtx.lineTo(cx + (actS.x - player.x)*sc, cy + (actS.z - player.z)*sc); hudCtx.stroke();
-      // Aircraft & Life Spots blips
       vehicles.forEach((vh) => {
         hudCtx.fillStyle = vh.kind === 'car' ? '#34d1d4' : '#ff99e6';
-        hudCtx.fillRect(cx + (vh.x-player.x)*sc - 2.5, cy + (vh.z-player.z)*sc - 2.5, 5, 5);
+        hudCtx.fillRect(cx + (vh.x-player.x)*sc - 2, cy + (vh.z-player.z)*sc - 2, 4, 4);
       });
       LIFE_SPOTS.forEach((ls) => {
         hudCtx.fillStyle = '#4be37b';
-        hudCtx.beginPath(); hudCtx.arc(cx + (ls.x-player.x)*sc, cy + (ls.z-player.z)*sc, 3, 0, Math.PI*2); hudCtx.fill();
+        hudCtx.beginPath(); hudCtx.arc(cx + (ls.x-player.x)*sc, cy + (ls.z-player.z)*sc, 2.2, 0, Math.PI*2); hudCtx.fill();
       });
-      // Player Arrow
       hudCtx.save(); hudCtx.translate(cx, cy); hudCtx.rotate(-player.yaw + Math.PI);
-      hudCtx.fillStyle = '#fff'; hudCtx.beginPath(); hudCtx.moveTo(0,-6); hudCtx.lineTo(4.5,5); hudCtx.lineTo(0,2); hudCtx.lineTo(-4.5,5); hudCtx.closePath(); hudCtx.fill();
+      hudCtx.fillStyle = '#fff'; hudCtx.beginPath(); hudCtx.moveTo(0,-5); hudCtx.lineTo(3.8,4); hudCtx.lineTo(0,1.6); hudCtx.lineTo(-3.8,4); hudCtx.closePath(); hudCtx.fill();
       hudCtx.restore(); hudCtx.restore();
-      hudCtx.strokeStyle = 'rgba(235,186,94,0.8)'; hudCtx.lineWidth = 2; hudCtx.strokeRect(mx, my, mw, mh);
+      hudCtx.strokeStyle = 'rgba(235,186,94,0.68)'; hudCtx.lineWidth = 1.5; hudCtx.strokeRect(mx, my, mw, mh);
       hudCtx.restore();
     }
 
@@ -1763,18 +1890,15 @@
     }));
 
     function refreshHud() {
-      const m = moodInfo();
       document.getElementById('hud-cash').textContent = fmtCLP(state.cash);
       document.getElementById('hud-lvl').textContent = `NV ${calcLvl(state.xp)}`;
-      document.getElementById('hud-char-name').textContent = state.customName;
-      const mp = document.getElementById('hud-mood');
-      mp.textContent = m.label; mp.style.color = m.color;
       [['en','n-en'],['ha','n-ha'],['di','n-di'],['so','n-so']].forEach(([k, id]) => {
         const val = Math.round(state.needs[k]);
-        document.getElementById(id + '-t').textContent = val + '%';
         const el = document.getElementById(id);
-        el.style.width = val + '%';
-        el.style.background = val > 60 ? '#4be37b' : val > 30 ? '#f5b942' : '#f06672';
+        if (el) {
+          el.style.width = val + '%';
+          el.style.background = val > 60 ? '#4be37b' : val > 30 ? '#f5b942' : '#f06672';
+        }
       });
     }
 
@@ -1909,24 +2033,36 @@
       if (player.inVehicle) {
         const v = player.inVehicle;
         v.x = s.x; v.z = s.z;
-        v.y = (v.kind === 'car') ? gy : gy + 12;
+        v.y = (v.kind === 'car') ? gy + 0.34 : gy + 12;
         v.speed = 0;
         player.x = v.x; player.y = v.y; player.z = v.z;
       } else {
         player.x = s.x; player.z = s.z; player.y = gy;
       }
       sectorIdx = Math.max(0, SECTORS.findIndex((x) => x.id === s.id));
-      document.getElementById('btn-sector').textContent = `📍 ${s.name}`;
       sfx(540, 0.16);
-      toast(`📍 Llegaste a ${s.name}`);
+      toast(`📍 ${s.name}`);
     }
 
     document.getElementById('btn-sector').addEventListener('click', () => {
       sectorIdx = (sectorIdx + 1) % SECTORS.length;
       jumpToSector(SECTORS[sectorIdx]);
     });
-    document.getElementById('btn-time').addEventListener('click', (e) => { timeIdx = (timeIdx+1)%TIMES.length; e.target.textContent = TIMES[timeIdx].label; sfx(460,0.12); });
-    document.getElementById('btn-cam').addEventListener('click', (e) => { camIdx = (camIdx+1)%CAMS.length; cam.dist = CAMS[camIdx].dist; cam.pitch = CAMS[camIdx].pitch; e.target.textContent = CAMS[camIdx].label; sfx(520,0.12); });
+    const TIME_ICONS = ['☀️', '🌅', '🌙'];
+    document.getElementById('btn-time').addEventListener('click', (e) => {
+      timeIdx = (timeIdx+1)%TIMES.length;
+      e.target.textContent = TIME_ICONS[timeIdx];
+      toast(TIMES[timeIdx].label);
+      sfx(460,0.12);
+    });
+    const CAM_ICONS = ['🎥', '👁️', '🛰️'];
+    document.getElementById('btn-cam').addEventListener('click', (e) => {
+      camIdx = (camIdx+1)%CAMS.length;
+      cam.dist = CAMS[camIdx].dist; cam.pitch = CAMS[camIdx].pitch;
+      e.target.textContent = CAM_ICONS[camIdx];
+      toast(CAMS[camIdx].label);
+      sfx(520,0.12);
+    });
     document.getElementById('btn-sound').addEventListener('click', (e) => { soundOn = !soundOn; e.target.textContent = soundOn ? '🔊' : '🔇'; });
 
     refreshHud();
