@@ -1,12 +1,10 @@
 import SceneKit
 import UIKit
 
-/// Construye geometría 3D suave y orgánica (cápsulas, esferas, formas biseladas)
-/// sin apariencia cuadrada tipo Minecraft, y permite cargar modelos .usdz fotorrealistas reales.
+/// Construye geometría 3D suave y orgánica (cápsulas, esferas, formas biseladas) a escala real 1:1 (1 unidad = 1 metro)
+/// y permite cargar modelos .usdz fotorrealistas reales si están en el Bundle.
 enum SmoothGeometryFactory {
 
-    /// Carga un modelo .usdz fotorrealista si existe en el Bundle de Xcode (permite reemplazar
-    /// cualquier auto, helicóptero, drone, edificio o personaje por un asset AAA de Fab / Sketchfab / Reality Composer).
     static func loadUSDZIfPresent(named name: String, targetHeight: Float) -> SCNNode? {
         guard let url = Bundle.main.url(forResource: name, withExtension: "usdz"),
               let scene = try? SCNScene(url: url, options: [.checkConsistency: true]) else { return nil }
@@ -19,7 +17,7 @@ enum SmoothGeometryFactory {
         return wrapper
     }
 
-    /// Personaje humanoide suave y articulado (NO cubos) con estilos de cabello y Plumbob 3D estilo Los Sims
+    /// Personaje humanoide suave y articulado (altura real ~1.85m) con estilos de cabello y Plumbob 3D
     static func makeSmoothAvatar(config: AvatarConfig) -> (root: SCNNode, leftLeg: SCNNode, rightLeg: SCNNode, leftArm: SCNNode, rightArm: SCNNode, plumbob: SCNNode) {
         let plumbob = makeSimsPlumbob(color: UIColor(red: 0.28, green: 0.94, blue: 0.48, alpha: 1))
         plumbob.position = SCNVector3(0, 2.52, 0)
@@ -100,7 +98,6 @@ enum SmoothGeometryFactory {
         head.position = SCNVector3(0, 1.83, 0)
         root.addChildNode(head)
 
-        // Rasgos faciales suaves (ojos + nariz)
         for ex: Float in [-0.068, 0.068] {
             let eye = SCNNode(geometry: SCNSphere(radius: 0.022))
             eye.geometry?.firstMaterial = eyeMat
@@ -113,7 +110,6 @@ enum SmoothGeometryFactory {
         nose.position = SCNVector3(0, 1.80, 0.20)
         root.addChildNode(nose)
 
-        // Cabello estilizado según personaje elegido
         let hairCap = SCNNode(geometry: SCNSphere(radius: 0.22))
         hairCap.scale = SCNVector3(0.98, 0.82, 1.03)
         hairCap.geometry?.firstMaterial = hair
@@ -161,10 +157,50 @@ enum SmoothGeometryFactory {
             break
         }
 
-        // Plumbob 3D flotante estilo Los Sims
         root.addChildNode(plumbob)
-
         return (root, leftLeg, rightLeg, leftArm, rightArm, plumbob)
+    }
+
+    /// NPC RPG estilizado con anillo luminoso de misión (dorado) o tienda local (púrpura)
+    static func makeNPCNode(isShop: Bool) -> SCNNode {
+        let root = SCNNode()
+        let skin = PBRMaterialFactory.mattePBR(UIColor(red: 0.86, green: 0.67, blue: 0.54, alpha: 1), roughness: 0.6)
+        let coat = PBRMaterialFactory.mattePBR(
+            isShop ? UIColor(red: 0.52, green: 0.20, blue: 0.72, alpha: 1) : UIColor(red: 0.14, green: 0.42, blue: 0.54, alpha: 1),
+            roughness: 0.55
+        )
+        let pants = PBRMaterialFactory.mattePBR(UIColor(red: 0.14, green: 0.17, blue: 0.22, alpha: 1), roughness: 0.75)
+        let hair = PBRMaterialFactory.mattePBR(UIColor(red: 0.16, green: 0.12, blue: 0.10, alpha: 1), roughness: 0.7)
+
+        for lx: Float in [-0.13, 0.13] {
+            let leg = SCNNode(geometry: SCNCapsule(capRadius: 0.10, height: 0.92))
+            leg.geometry?.firstMaterial = pants
+            leg.position = SCNVector3(lx, 0.48, 0)
+            root.addChildNode(leg)
+        }
+        let torso = SCNNode(geometry: SCNCapsule(capRadius: 0.22, height: 0.78))
+        torso.geometry?.firstMaterial = coat
+        torso.position = SCNVector3(0, 1.24, 0)
+        root.addChildNode(torso)
+
+        let head = SCNNode(geometry: SCNSphere(radius: 0.20))
+        head.geometry?.firstMaterial = skin
+        head.position = SCNVector3(0, 1.82, 0)
+        root.addChildNode(head)
+
+        let cap = SCNNode(geometry: SCNSphere(radius: 0.21))
+        cap.scale = SCNVector3(1.0, 0.78, 1.02)
+        cap.geometry?.firstMaterial = hair
+        cap.position = SCNVector3(0, 1.90, -0.02)
+        root.addChildNode(cap)
+
+        let ringCol = isShop ? UIColor(red: 0.76, green: 0.48, blue: 0.98, alpha: 1) : UIColor(red: 0.98, green: 0.80, blue: 0.28, alpha: 1)
+        let ring = SCNNode(geometry: SCNTorus(ringRadius: 1.9, pipeRadius: 0.09))
+        ring.geometry?.firstMaterial = PBRMaterialFactory.emissive(ringCol, intensity: 1.5)
+        ring.position = SCNVector3(0, 0.12, 0)
+        root.addChildNode(ring)
+
+        return root
     }
 
     static func makeSimsPlumbob(color: UIColor) -> SCNNode {
@@ -197,6 +233,84 @@ enum SmoothGeometryFactory {
         for child in plumbob.childNodes {
             child.geometry?.firstMaterial = mat
         }
+    }
+
+    /// Hidroavión Costero Anfibio (inspirado en GTA 6: ala alta blanca/amarilla + 2 flotadores + hélice frontal)
+    static func makeSeaplane() -> (root: SCNNode, propeller: SCNNode) {
+        if let usdz = loadUSDZIfPresent(named: "Seaplane", targetHeight: 3.4) {
+            return (usdz, SCNNode())
+        }
+        let root = SCNNode()
+        let whiteBody = PBRMaterialFactory.carPaint(UIColor(red: 0.96, green: 0.97, blue: 0.99, alpha: 1))
+        let yellowAccent = PBRMaterialFactory.carPaint(UIColor(red: 0.96, green: 0.77, blue: 0.16, alpha: 1))
+        let glass = PBRMaterialFactory.tintedGlass()
+        let floatMat = PBRMaterialFactory.mattePBR(UIColor(red: 0.20, green: 0.24, blue: 0.30, alpha: 1), roughness: 0.35, metalness: 0.75)
+
+        let fuselage = SCNNode(geometry: SCNSphere(radius: 1.0))
+        fuselage.scale = SCNVector3(0.95, 0.92, 3.6)
+        fuselage.geometry?.firstMaterial = whiteBody
+        fuselage.position = SCNVector3(0, 2.0, 0.2)
+        root.addChildNode(fuselage)
+
+        let cabin = SCNNode(geometry: SCNSphere(radius: 0.85))
+        cabin.scale = SCNVector3(0.96, 0.78, 1.55)
+        cabin.geometry?.firstMaterial = glass
+        cabin.position = SCNVector3(0, 2.18, 1.28)
+        root.addChildNode(cabin)
+
+        let wing = SCNNode(geometry: SCNBox(width: 11.4, height: 0.16, length: 1.55, chamferRadius: 0.06))
+        wing.geometry?.firstMaterial = whiteBody
+        wing.position = SCNVector3(0, 2.82, 0.35)
+        root.addChildNode(wing)
+
+        for tipX: Float in [-5.1, 5.1] {
+            let tip = SCNNode(geometry: SCNBox(width: 1.4, height: 0.18, length: 1.57, chamferRadius: 0.05))
+            tip.geometry?.firstMaterial = yellowAccent
+            tip.position = SCNVector3(tipX, 2.83, 0.35)
+            root.addChildNode(tip)
+        }
+
+        let tailH = SCNNode(geometry: SCNBox(width: 3.6, height: 0.12, length: 0.85, chamferRadius: 0.04))
+        tailH.geometry?.firstMaterial = yellowAccent
+        tailH.position = SCNVector3(0, 2.2, -3.35)
+        root.addChildNode(tailH)
+
+        let rudder = SCNNode(geometry: SCNBox(width: 0.14, height: 1.38, length: 0.95, chamferRadius: 0.04))
+        rudder.geometry?.firstMaterial = whiteBody
+        rudder.position = SCNVector3(0, 2.82, -3.45)
+        root.addChildNode(rudder)
+
+        for px: Float in [-1.35, 1.35] {
+            let pontoon = SCNNode(geometry: SCNCapsule(capRadius: 0.38, height: 5.4))
+            pontoon.eulerAngles.x = .pi / 2
+            pontoon.geometry?.firstMaterial = floatMat
+            pontoon.position = SCNVector3(px, 0.42, 0.3)
+            root.addChildNode(pontoon)
+
+            for sz: Float in [-0.7, 0.9] {
+                let strut = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 1.45))
+                strut.geometry?.firstMaterial = floatMat
+                strut.position = SCNVector3(px * 0.85, 1.15, sz)
+                root.addChildNode(strut)
+            }
+        }
+
+        let nose = SCNNode(geometry: SCNSphere(radius: 0.56))
+        nose.geometry?.firstMaterial = yellowAccent
+        nose.position = SCNVector3(0, 1.98, 3.55)
+        root.addChildNode(nose)
+
+        let prop = SCNNode()
+        prop.position = SCNVector3(0, 1.98, 4.16)
+        let bladeMat = PBRMaterialFactory.mattePBR(UIColor(white: 0.12, alpha: 1), roughness: 0.3, metalness: 0.8)
+        let b1 = SCNNode(geometry: SCNBox(width: 2.0, height: 0.16, length: 0.05, chamferRadius: 0.02))
+        b1.geometry?.firstMaterial = bladeMat
+        let b2 = SCNNode(geometry: SCNBox(width: 0.16, height: 2.0, length: 0.05, chamferRadius: 0.02))
+        b2.geometry?.firstMaterial = bladeMat
+        prop.addChildNode(b1); prop.addChildNode(b2)
+        root.addChildNode(prop)
+
+        return (root, prop)
     }
 
     /// Helicóptero Panorámico Elqui Air con cabina de vidrio curvo y rotores giratorios
@@ -269,11 +383,6 @@ enum SmoothGeometryFactory {
         tailRotor.addChildNode(tb)
         root.addChildNode(tailRotor)
 
-        let beacon = SCNNode(geometry: SCNSphere(radius: 0.14))
-        beacon.geometry?.firstMaterial = PBRMaterialFactory.emissive(UIColor(red: 1, green: 0.18, blue: 0.18, alpha: 1), intensity: 2.0)
-        beacon.position = SCNVector3(0, 3.42, -5.45)
-        root.addChildNode(beacon)
-
         return (root, mainRotor, tailRotor)
     }
 
@@ -321,11 +430,9 @@ enum SmoothGeometryFactory {
             root.addChildNode(rotor)
             rotors.append(rotor)
         }
-
         return (root, rotors)
     }
 
-    /// Deportivo aerodinámico biselado con pintura metalizada PBR, llantas con aros y luces LED
     static func makeSportsCar(colorHex: String, usdzName: String = "SportsCar") -> SCNNode {
         if let usdz = loadUSDZIfPresent(named: usdzName, targetHeight: 1.45) { return usdz }
 
@@ -347,12 +454,6 @@ enum SmoothGeometryFactory {
         cabinNode.position = SCNVector3(0, 1.12, -0.22)
         car.addChildNode(cabinNode)
 
-        let spoiler = SCNBox(width: 1.82, height: 0.08, length: 0.34, chamferRadius: 0.03)
-        spoiler.firstMaterial = paint
-        let spNode = SCNNode(geometry: spoiler)
-        spNode.position = SCNVector3(0, 1.06, -2.02)
-        car.addChildNode(spNode)
-
         let headMat = PBRMaterialFactory.emissive(UIColor(red: 1, green: 0.96, blue: 0.84, alpha: 1), intensity: 2.2)
         let tailMat = PBRMaterialFactory.emissive(UIColor(red: 1, green: 0.12, blue: 0.12, alpha: 1), intensity: 2.0)
         for sx: Float in [-0.66, 0.66] {
@@ -369,8 +470,7 @@ enum SmoothGeometryFactory {
             car.addChildNode(tl)
         }
 
-        let wheelOffsets: [(Float, Float)] = [(-1.02, 1.42), (1.02, 1.42), (-1.02, -1.42), (1.02, -1.42)]
-        for (wx, wz) in wheelOffsets {
+        for (wx, wz) in [(-1.02, 1.42), (1.02, 1.42), (-1.02, -1.42), (1.02, -1.42)] as [(Float, Float)] {
             let wheel = SCNNode()
             wheel.position = SCNVector3(wx, 0.38, wz)
             let tire = SCNNode(geometry: SCNCylinder(radius: 0.38, height: 0.28))
@@ -386,12 +486,11 @@ enum SmoothGeometryFactory {
         return car
     }
 
-    /// Postes eléctricos chilenos con cables y mobiliario de pasaje urbano (Pampa Baja / Vista Hermosa)
-    static func makeUtilityPole(height: CGFloat = 6.2) -> SCNNode {
+    static func makeUtilityPole(height: CGFloat = 6.5) -> SCNNode {
         let node = SCNNode()
         let concrete = PBRMaterialFactory.mattePBR(UIColor(white: 0.68, alpha: 1), roughness: 0.85)
         let wood = PBRMaterialFactory.mattePBR(UIColor(red: 0.45, green: 0.35, blue: 0.25, alpha: 1), roughness: 0.85)
-        let pole = SCNNode(geometry: SCNCylinder(radius: 0.13, height: height))
+        let pole = SCNNode(geometry: SCNCylinder(radius: 0.14, height: height))
         pole.geometry?.firstMaterial = concrete
         pole.position = SCNVector3(0, Float(height / 2), 0)
         let cross = SCNNode(geometry: SCNBox(width: 1.5, height: 0.14, length: 0.14, chamferRadius: 0.02))
@@ -402,83 +501,71 @@ enum SmoothGeometryFactory {
         return node
     }
 
-    /// Faro Monumental de La Serena con biselado arquitectónico y linterna giratoria
+    /// Faro Monumental de La Serena a escala real 1:1 (~28 metros de altura)
     static func makeFaroMonumental() -> SCNNode {
-        if let usdz = loadUSDZIfPresent(named: "FaroMonumental", targetHeight: 22) { return usdz }
+        if let usdz = loadUSDZIfPresent(named: "FaroMonumental", targetHeight: 28) { return usdz }
         let node = SCNNode()
         let stone = PBRMaterialFactory.colonialLimestone(tint: UIColor(red: 0.94, green: 0.91, blue: 0.86, alpha: 1))
         let terra = PBRMaterialFactory.mattePBR(UIColor(red: 0.66, green: 0.28, blue: 0.20, alpha: 1), roughness: 0.78)
 
-        let base = SCNNode(geometry: SCNBox(width: 10.5, height: 3.4, length: 10.5, chamferRadius: 0.25))
+        let base = SCNNode(geometry: SCNBox(width: 18.0, height: 5.2, length: 18.0, chamferRadius: 0.3))
         base.geometry?.firstMaterial = stone
-        base.position = SCNVector3(0, 1.7, 0)
+        base.position = SCNVector3(0, 2.6, 0)
         node.addChildNode(base)
 
-        let deck = SCNNode(geometry: SCNBox(width: 7.4, height: 1.5, length: 7.4, chamferRadius: 0.2))
+        let deck = SCNNode(geometry: SCNBox(width: 11.0, height: 2.5, length: 11.0, chamferRadius: 0.2))
         deck.geometry?.firstMaterial = terra
-        deck.position = SCNVector3(0, 4.1, 0)
+        deck.position = SCNVector3(0, 6.4, 0)
         node.addChildNode(deck)
 
-        let tower = SCNNode(geometry: SCNBox(width: 3.8, height: 13.0, length: 3.8, chamferRadius: 0.28))
+        let tower = SCNNode(geometry: SCNBox(width: 5.6, height: 17.0, length: 5.6, chamferRadius: 0.3))
         tower.geometry?.firstMaterial = stone
-        tower.position = SCNVector3(0, 11.2, 0)
+        tower.position = SCNVector3(0, 16.0, 0)
         node.addChildNode(tower)
 
-        let topBalcony = SCNNode(geometry: SCNCylinder(radius: 2.6, height: 0.9))
+        let topBalcony = SCNNode(geometry: SCNCylinder(radius: 3.6, height: 1.1))
         topBalcony.geometry?.firstMaterial = terra
-        topBalcony.position = SCNVector3(0, 18.0, 0)
+        topBalcony.position = SCNVector3(0, 24.6, 0)
         node.addChildNode(topBalcony)
 
-        let lantern = SCNNode(geometry: SCNCylinder(radius: 1.55, height: 2.4))
+        let lantern = SCNNode(geometry: SCNCylinder(radius: 2.2, height: 2.8))
         lantern.geometry?.firstMaterial = PBRMaterialFactory.emissive(UIColor(red: 1.0, green: 0.92, blue: 0.62, alpha: 1), intensity: 2.2)
-        lantern.position = SCNVector3(0, 19.6, 0)
+        lantern.position = SCNVector3(0, 26.4, 0)
         node.addChildNode(lantern)
 
-        let dome = SCNNode(geometry: SCNCone(topRadius: 0.1, bottomRadius: 1.85, height: 2.2))
+        let dome = SCNNode(geometry: SCNCone(topRadius: 0.15, bottomRadius: 2.6, height: 2.6))
         dome.geometry?.firstMaterial = terra
-        dome.position = SCNVector3(0, 21.8, 0)
+        dome.position = SCNVector3(0, 29.0, 0)
         node.addChildNode(dome)
-
-        let beamPivot = SCNNode()
-        beamPivot.position = SCNVector3(0, 19.6, 0)
-        let cone = SCNCone(topRadius: 0.35, bottomRadius: 4.5, height: 42)
-        cone.firstMaterial = PBRMaterialFactory.emissive(UIColor(red: 1.0, green: 0.93, blue: 0.60, alpha: 0.22), intensity: 1.5)
-        cone.firstMaterial?.transparency = 0.24
-        let beam = SCNNode(geometry: cone)
-        beam.eulerAngles.z = .pi / 2
-        beam.position = SCNVector3(21, 0, 0)
-        beamPivot.addChildNode(beam)
-        beamPivot.runAction(.repeatForever(.rotateBy(x: 0, y: .pi * 2, z: 0, duration: 9.0)))
-        node.addChildNode(beamPivot)
 
         return node
     }
 
-    /// Cruz del Tercer Milenio (Coquimbo) con hormigón arquitectónico y luz vertical
+    /// Cruz del Tercer Milenio (Coquimbo) a escala real 1:1 (93 metros de altura y brazos de 40 metros)
     static func makeCruzDelMilenio() -> SCNNode {
-        if let usdz = loadUSDZIfPresent(named: "CruzDelMilenio", targetHeight: 32) { return usdz }
+        if let usdz = loadUSDZIfPresent(named: "CruzDelMilenio", targetHeight: 93) { return usdz }
         let node = SCNNode()
-        let concrete = PBRMaterialFactory.mattePBR(UIColor(red: 0.92, green: 0.94, blue: 0.96, alpha: 1), roughness: 0.48)
-        let glow = PBRMaterialFactory.emissive(UIColor(red: 1.0, green: 0.95, blue: 0.80, alpha: 1), intensity: 1.4)
+        let concrete = PBRMaterialFactory.mattePBR(UIColor(red: 0.93, green: 0.95, blue: 0.97, alpha: 1), roughness: 0.46)
+        let glow = PBRMaterialFactory.emissive(UIColor(red: 1.0, green: 0.95, blue: 0.80, alpha: 1), intensity: 1.5)
 
-        let base = SCNNode(geometry: SCNBox(width: 11, height: 3.8, length: 11, chamferRadius: 0.4))
+        let base = SCNNode(geometry: SCNBox(width: 28, height: 9.0, length: 28, chamferRadius: 0.5))
         base.geometry?.firstMaterial = concrete
-        base.position = SCNVector3(0, 1.9, 0)
+        base.position = SCNVector3(0, 4.5, 0)
         node.addChildNode(base)
 
-        let vTower = SCNNode(geometry: SCNBox(width: 3.4, height: 26, length: 3.4, chamferRadius: 0.35))
+        let vTower = SCNNode(geometry: SCNBox(width: 8.5, height: 84, length: 8.5, chamferRadius: 0.45))
         vTower.geometry?.firstMaterial = concrete
-        vTower.position = SCNVector3(0, 15.5, 0)
+        vTower.position = SCNVector3(0, 51.0, 0)
         node.addChildNode(vTower)
 
-        let arms = SCNNode(geometry: SCNBox(width: 16.5, height: 3.0, length: 3.0, chamferRadius: 0.35))
+        let arms = SCNNode(geometry: SCNBox(width: 40.0, height: 7.5, length: 7.5, chamferRadius: 0.45))
         arms.geometry?.firstMaterial = concrete
-        arms.position = SCNVector3(0, 21.5, 0)
+        arms.position = SCNVector3(0, 71.0, 0)
         node.addChildNode(arms)
 
-        let strip = SCNNode(geometry: SCNBox(width: 0.65, height: 23, length: 3.55, chamferRadius: 0.1))
+        let strip = SCNNode(geometry: SCNBox(width: 1.6, height: 76, length: 8.8, chamferRadius: 0.15))
         strip.geometry?.firstMaterial = glow
-        strip.position = SCNVector3(0, 16.0, 0)
+        strip.position = SCNVector3(0, 51.0, 0)
         node.addChildNode(strip)
 
         return node

@@ -18,7 +18,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Instalar XcodeGen
-        run: brew install xcodegen
+        run: which xcodegen || HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
 
       - name: Generar proyecto Xcode
         run: xcodegen generate

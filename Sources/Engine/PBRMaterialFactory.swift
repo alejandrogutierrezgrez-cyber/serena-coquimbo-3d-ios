@@ -144,7 +144,7 @@ enum PBRMaterialFactory {
     static func pacificOcean() -> SCNMaterial {
         let m = SCNMaterial()
         m.lightingModel = .physicallyBased
-        m.diffuse.contents = UIColor(red: 0.03, green: 0.20, blue: 0.32, alpha: 0.94)
+        m.diffuse.contents = UIColor(red: 0.03, green: 0.20, blue: 0.32, alpha: 1.0)
         m.metalness.contents = 0.55
         m.roughness.contents = 0.07
         m.clearCoat.contents = 0.9

@@ -1,57 +1,85 @@
 import SwiftUI
 import MapKit
 
-/// Mapa satelital 3D real de Apple MapKit (.hybridFlyover) sobre La Serena y Coquimbo.
-/// Se usa tanto como minimapa GPS estilo GTA V como en modo pantalla completa satelital 3D.
+/// Mapa satelital 3D de Apple MapKit (.hybridFlyover) optimizado sin thrashing de anotaciones:
+/// - Las 9 chinchetas de barrios 1:1 se agregan una sola vez en `makeUIView`.
+/// - El pin de objetivo y la cámara del minimapa se actualizan solo cuando cambian > 4 metros.
 struct HybridMapView: UIViewRepresentable {
-    let missions: [GTAMission]
-    let activeMissionId: String
+    let playerX: Float
+    let playerZ: Float
+    let objectiveX: Float
+    let objectiveZ: Float
+    let objectiveTitle: String
     let isCompactMinimap: Bool
+
+    final class Coordinator {
+        let objectivePin = MKPointAnnotation()
+        var lastCamX: Float = -99_999
+        var lastCamZ: Float = -99_999
+        var lastObjX: Float = -99_999
+        var lastObjZ: Float = -99_999
+        var lastObjTitle: String = ""
+    }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
+    }
 
     func makeUIView(context: Context) -> MKMapView {
         let map = MKMapView()
-        let config = MKHybridMapConfiguration(elevationStyle: .realistic)
-        config.pointOfInterestFilter = .includingAll
+        let config = MKHybridMapConfiguration(elevationStyle: isCompactMinimap ? .flat : .realistic)
+        config.pointOfInterestFilter = isCompactMinimap ? .excludingAll : .includingAll
         map.preferredConfiguration = config
-        map.showsUserLocation = true
+        map.showsUserLocation = !isCompactMinimap
         map.showsCompass = !isCompactMinimap
         map.isUserInteractionEnabled = !isCompactMinimap
 
-        // Cámara inclinada 3D sobre La Serena y Bahía de Coquimbo
-        let center = CLLocationCoordinate2D(latitude: -29.9290, longitude: -71.2980)
+        for sector in SectorBookmark.all {
+            let pin = MKPointAnnotation()
+            pin.coordinate = sector.coordinate
+            pin.title = sector.nombre
+            pin.subtitle = sector.detalle
+            map.addAnnotation(pin)
+        }
+
+        let objPin = context.coordinator.objectivePin
+        objPin.coordinate = SerenaGPS.worldToCoordinate(x: objectiveX, z: objectiveZ)
+        objPin.title = "🎯 \(objectiveTitle)"
+        objPin.subtitle = "Objetivo activo 1:1"
+        map.addAnnotation(objPin)
+        context.coordinator.lastObjX = objectiveX
+        context.coordinator.lastObjZ = objectiveZ
+        context.coordinator.lastObjTitle = objectiveTitle
+
+        let center = SerenaGPS.worldToCoordinate(x: playerX, z: playerZ)
         let camera = MKMapCamera(
             lookingAtCenter: center,
-            fromDistance: isCompactMinimap ? 3500 : 1400,
-            pitch: 62,
-            heading: 15
+            fromDistance: isCompactMinimap ? 1650 : 5200,
+            pitch: isCompactMinimap ? 45 : 60,
+            heading: 0
         )
         map.setCamera(camera, animated: false)
+        context.coordinator.lastCamX = playerX
+        context.coordinator.lastCamZ = playerZ
         return map
     }
 
     func updateUIView(_ uiView: MKMapView, context: Context) {
-        uiView.removeAnnotations(uiView.annotations)
-        let landmarks: [(String, String, Double, Double)] = [
-            ("🏘️ Pampa Baja", "Av. Cuatro Esquinas · La Serena", -29.9331, -71.2591),
-            ("🌄 Vista Hermosa", "Av. G. González Videla · La Serena", -29.9288, -71.2442),
-            ("🌊 Avenida del Mar", "Faro Monumental · La Serena", -29.9056, -71.2747),
-            ("🏛️ Centro de La Serena", "Plaza de Armas & Catedral", -29.9027, -71.2519),
-            ("✝️ Cruz del Tercer Milenio", "Coquimbo", -29.9478, -71.3474)
-        ]
-        for (title, sub, lat, lng) in landmarks {
-            let pin = MKPointAnnotation()
-            pin.coordinate = CLLocationCoordinate2D(latitude: lat, longitude: lng)
-            pin.title = title
-            pin.subtitle = sub
-            uiView.addAnnotation(pin)
+        let c = context.coordinator
+        if isCompactMinimap && hypot(playerX - c.lastCamX, playerZ - c.lastCamZ) > 4.0 {
+            c.lastCamX = playerX
+            c.lastCamZ = playerZ
+            let center = SerenaGPS.worldToCoordinate(x: playerX, z: playerZ)
+            let camera = MKMapCamera(lookingAtCenter: center, fromDistance: 1650, pitch: 45, heading: 0)
+            uiView.setCamera(camera, animated: false)
         }
-        for m in missions {
-            guard let first = m.steps.first else { continue }
-            let pin = MKPointAnnotation()
-            pin.coordinate = CLLocationCoordinate2D(latitude: first.lat, longitude: first.lng)
-            pin.title = "\(m.icono) \(m.titulo)"
-            pin.subtitle = m.ciudad
-            uiView.addAnnotation(pin)
+
+        if hypot(objectiveX - c.lastObjX, objectiveZ - c.lastObjZ) > 1.0 || objectiveTitle != c.lastObjTitle {
+            c.lastObjX = objectiveX
+            c.lastObjZ = objectiveZ
+            c.lastObjTitle = objectiveTitle
+            c.objectivePin.coordinate = SerenaGPS.worldToCoordinate(x: objectiveX, z: objectiveZ)
+            c.objectivePin.title = "🎯 \(objectiveTitle)"
         }
     }
 }
